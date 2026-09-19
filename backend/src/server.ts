@@ -1,0 +1,45 @@
+import { createApp } from './app.js';
+import { connectDB } from './config/db.js';
+import { ENV } from './config/env.js';
+
+const startServer = async () => {
+  try {
+    // 1. Connect Database
+    await connectDB();
+
+    // 2. Initialize App
+    const app = createApp();
+
+    // 3. Listen on Port
+    const server = app.listen(ENV.PORT, () => {
+      console.log(`
+======================================================
+  🛒  BHOMJI MART BACKEND SERVICE STARTED
+======================================================
+  📡 API Port:        ${ENV.PORT}
+  🌍 Environment:     ${ENV.NODE_ENV}
+  🔗 API Health:      http://localhost:${ENV.PORT}/api/health
+  👥 Client URL:      ${ENV.CLIENT_URL}
+  🛡️ Admin URL:       ${ENV.ADMIN_URL}
+======================================================
+      `);
+    });
+
+    // Handle graceful shutdown
+    const handleShutdown = (signal: string) => {
+      console.log(`\n[Server] ${signal} signal received. Closing HTTP server gracefully...`);
+      server.close(() => {
+        console.log('[Server] HTTP server closed.');
+        process.exit(0);
+      });
+    };
+
+    process.on('SIGINT', () => handleShutdown('SIGINT'));
+    process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+  } catch (error) {
+    console.error('[Server] Fatal startup error:', error);
+    process.exit(1);
+  }
+};
+
+startServer();

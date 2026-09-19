@@ -17,8 +17,8 @@ The system consists of three distinct components:
 
 | Phase | Focus Area | Key Deliverables | Status |
 | :--- | :--- | :--- | :--- |
-| **Phase 1** | Foundation & Architecture | Database schemas, server setup, authentication & role security | ⏳ Pending |
-| **Phase 2** | Backend Core REST APIs | Product, category, order, payment & settings endpoints | ⏳ Pending |
+| **Phase 1** | Foundation & Architecture | Database schemas, server setup, authentication & role security | ✅ Completed |
+| **Phase 2** | Backend Core REST APIs | Product, category, order, payment & settings endpoints | ✅ Completed |
 | **Phase 3** | Customer Web Application | Catalog, cart, checkout, Razorpay/COD & order tracking | ⏳ Pending |
 | **Phase 4** | Store Owner Admin Panel | Dashboard, product/stock CRUD, order status workflow & settings | ⏳ Pending |
 | **Phase 5** | Integration & E2E Testing | Multi-client testing, inventory locking, error handling & edge cases | ⏳ Pending |
@@ -31,11 +31,11 @@ The system consists of three distinct components:
 ### Phase 1: Project Setup, Architecture & Database Design
 > **Goal:** Establish a robust base architecture, database schemas, and shared security foundations.
 
-- [ ] **1.1 Workspace Setup**
+- [x] **1.1 Workspace Setup**
   - Verify and configure `frontend/` (Next.js + Tailwind CSS)
   - Initialize `backend/` with Node.js, Express, TypeScript/ESM, CORS, and dotenv
   - Initialize `admin-panel/` with React, Vite, and Tailwind CSS
-- [ ] **1.2 Database & Mongoose Schemas**
+- [x] **1.2 Database & Mongoose Schemas**
   - **`User`**: Name, email, phone, password hash, role (`customer` \| `admin`), status
   - **`Category`**: Name, slug, icon/image, description, display order, isActive
   - **`Product`**: Name, slug, category ID, images, description, MRP, selling price, unit (e.g., `500g`, `1kg`, `1L`), stock quantity, isActive
@@ -44,7 +44,7 @@ The system consists of three distinct components:
   - **`Payment`**: Order ID, transaction ID, gateway (`Razorpay`), payment status, payment payload
   - **`Settings`**: Store name, phone, address, minimum order value, standard delivery charge, free delivery threshold, serviceable pincodes
   - **`Notification`**: Type, title, message, reference ID, isRead, timestamps
-- [ ] **1.3 Authentication & Authorization Infrastructure**
+- [x] **1.3 Authentication & Authorization Infrastructure**
   - Secure JWT authentication using HTTP-only cookies
   - Role-based access control middleware (`requireAuth`, `requireAdmin`)
   - Password hashing via bcrypt
@@ -55,21 +55,21 @@ The system consists of three distinct components:
 ### Phase 2: Backend Core REST API Development
 > **Goal:** Provide all endpoints required by both the customer web app and the admin portal.
 
-- [ ] **2.1 Auth & User APIs**
+- [x] **2.1 Auth & User APIs**
   - `POST /api/auth/register` (Customer registration)
   - `POST /api/auth/login` (Customer / Admin login with cookie issuance)
   - `POST /api/auth/logout` (Cookie clearing)
   - `GET /api/auth/me` (Current user profile verification)
   - `PUT /api/auth/profile` (Update customer details)
   - `GET|POST|PUT|DELETE /api/addresses` (Customer saved addresses)
-- [ ] **2.2 Category & Product APIs**
+- [x] **2.2 Category & Product APIs**
   - `GET /api/categories` (Public listing of active categories)
   - `GET /api/products` (Catalog list with search by name, category filter, pagination)
   - `GET /api/products/:id` (Product details)
   - `POST /api/admin/categories` (Admin category CRUD)
   - `POST /api/admin/products` (Admin product CRUD & image upload support)
   - `PATCH /api/admin/products/:id/stock` (Quick stock update)
-- [ ] **2.3 Cart & Order APIs**
+- [x] **2.3 Cart & Order APIs**
   - `POST /api/orders/validate-pincode` (Verify delivery serviceability)
   - `POST /api/orders/checkout-summary` (Calculate subtotal, delivery charges, and final payable amount)
   - `POST /api/orders` (Create order, reserve/decrement stock)
@@ -77,11 +77,11 @@ The system consists of three distinct components:
   - `GET /api/orders/:id` (Customer order status & tracking)
   - `GET /api/admin/orders` (Admin order list with status filters)
   - `PATCH /api/admin/orders/:id/status` (Update order lifecycle: Pending → Confirmed → Preparing → Out for Delivery → Delivered / Cancelled)
-- [ ] **2.4 Payment & Gateway Integration**
+- [x] **2.4 Payment & Gateway Integration**
   - `POST /api/payments/razorpay/create-order` (Initialize Razorpay order)
   - `POST /api/payments/razorpay/verify` (Cryptographic signature verification & status update)
   - Support Cash on Delivery (COD) flow
-- [ ] **2.5 Store Settings & Notifications**
+- [x] **2.5 Store Settings & Notifications**
   - `GET /api/settings` (Public store config & delivery rules)
   - `PUT /api/admin/settings` (Admin store settings update)
   - `GET /api/admin/notifications` (New order notification poll / stream)

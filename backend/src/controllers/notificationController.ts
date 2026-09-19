@@ -1,0 +1,76 @@
+import { Request, Response, NextFunction } from 'express';
+import { Notification } from '../models/Notification.js';
+
+// Admin: Get notifications
+export const getNotifications = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { unreadOnly, limit = '20' } = req.query;
+
+    const query: Record<string, any> = {};
+    if (unreadOnly === 'true') {
+      query.isRead = false;
+    }
+
+    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 20));
+
+    const [notifications, unreadCount] = await Promise.all([
+      Notification.find(query).sort({ createdAt: -1 }).limit(limitNum),
+      Notification.countDocuments({ isRead: false }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      unreadCount,
+      count: notifications.length,
+      notifications,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Admin: Mark notification as read
+export const markAsRead = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    if (id === 'all') {
+      await Notification.updateMany({ isRead: false }, { $set: { isRead: true } });
+      res.status(200).json({
+        success: true,
+        message: 'All notifications marked as read',
+      });
+      return;
+    }
+
+    const notification = await Notification.findByIdAndUpdate(
+      id,
+      { isRead: true },
+      { new: true }
+    );
+
+    if (!notification) {
+      res.status(404).json({
+        success: false,
+        message: 'Notification not found',
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Notification marked as read',
+      notification,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

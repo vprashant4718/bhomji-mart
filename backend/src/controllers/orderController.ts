@@ -1,0 +1,390 @@
+import { Request, Response, NextFunction } from 'express';
+import { Order, IOrder, OrderStatus, IShippingAddressSnapshot } from '../models/Order.js';
+import { Address } from '../models/Address.js';
+import { Notification } from '../models/Notification.js';
+import { Payment } from '../models/Payment.js';
+import {
+  getStoreSettings,
+  generateOrderNumber,
+  validateAndCalculateCart,
+  decrementProductStock,
+  restoreProductStock,
+} from '../services/orderService.js';
+import { createRazorpayOrder } from '../services/razorpayService.js';
+
+// Public: Validate delivery pincode
+export const validatePincode = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { pincode } = req.body;
+    const settings = await getStoreSettings();
+
+    const isServiceable = settings.serviceablePincodes.includes(pincode);
+
+    res.status(200).json({
+      success: true,
+      pincode,
+      isServiceable,
+      message: isServiceable
+        ? `We deliver to ${pincode}!`
+        : `Sorry, we do not deliver to pincode ${pincode} yet.`,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Customer / Guest: Get checkout summary & delivery calculation
+export const getCheckoutSummary = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { items, pincode } = req.body;
+    const settings = await getStoreSettings();
+
+    // 1. Verify and calculate cart
+    const cart = await validateAndCalculateCart(items);
+
+    // 2. Check pincode serviceability if provided
+    let isPincodeServiceable = true;
+    if (pincode) {
+      isPincodeServiceable = settings.serviceablePincodes.includes(pincode);
+    }
+
+    // 3. Delivery Fee calculation
+    let deliveryFee = settings.deliveryCharge;
+    if (cart.subtotal >= settings.freeDeliveryThreshold) {
+      deliveryFee = 0; // Free delivery threshold achieved
+    }
+
+    const total = cart.subtotal + deliveryFee;
+    const isMinOrderMet = cart.subtotal >= settings.minimumOrderValue;
+
+    res.status(200).json({
+      success: true,
+      summary: {
+        itemCount: cart.items.length,
+        subtotal: cart.subtotal,
+        deliveryFee,
+        total,
+        minimumOrderValue: settings.minimumOrderValue,
+        freeDeliveryThreshold: settings.freeDeliveryThreshold,
+        isMinOrderMet,
+        isPincodeServiceable,
+        serviceablePincodes: settings.serviceablePincodes,
+      },
+      items: cart.items,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message || 'Error calculating checkout summary',
+    });
+  }
+};
+
+// Customer: Place a new order
+export const createOrder = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { items, addressId, shippingAddress, paymentMethod, notes } = req.body;
+    const userId = req.user?._id;
+
+    const settings = await getStoreSettings();
+
+    // 1. Resolve Shipping Address
+    let finalAddress: IShippingAddressSnapshot;
+
+    if (addressId) {
+      const savedAddress = await Address.findOne({ _id: addressId, user: userId });
+      if (!savedAddress) {
+        res.status(400).json({ success: false, message: 'Selected address not found' });
+        return;
+      }
+      finalAddress = {
+        recipientName: savedAddress.recipientName,
+        phone: savedAddress.phone,
+        streetAddress: savedAddress.streetAddress,
+        landmark: savedAddress.landmark,
+        pincode: savedAddress.pincode,
+        city: savedAddress.city,
+        state: savedAddress.state,
+      };
+    } else if (shippingAddress) {
+      finalAddress = shippingAddress;
+    } else {
+      res.status(400).json({
+        success: false,
+        message: 'Please provide either addressId or shippingAddress',
+      });
+      return;
+    }
+
+    // 2. Validate Pincode
+    if (!settings.serviceablePincodes.includes(finalAddress.pincode)) {
+      res.status(400).json({
+        success: false,
+        message: `Delivery is not available in pincode ${finalAddress.pincode}`,
+      });
+      return;
+    }
+
+    // 3. Validate Cart & calculate pricing
+    const cart = await validateAndCalculateCart(items);
+
+    if (cart.subtotal < settings.minimumOrderValue) {
+      res.status(400).json({
+        success: false,
+        message: `Minimum order amount is ₹${settings.minimumOrderValue}. Current subtotal: ₹${cart.subtotal}`,
+      });
+      return;
+    }
+
+    // 4. Calculate Delivery Fee
+    const deliveryFee =
+      cart.subtotal >= settings.freeDeliveryThreshold ? 0 : settings.deliveryCharge;
+    const total = cart.subtotal + deliveryFee;
+
+    // 5. Decrement Stock atomically
+    await decrementProductStock(cart.items);
+
+    // 6. Generate unique order number
+    const orderNumber = generateOrderNumber();
+
+    // 7. Save Order
+    const order = await Order.create({
+      orderNumber,
+      customer: userId,
+      items: cart.items,
+      subtotal: cart.subtotal,
+      deliveryFee,
+      total,
+      orderStatus: 'Pending',
+      paymentMethod,
+      paymentStatus: 'Pending',
+      shippingAddress: finalAddress,
+      notes,
+    });
+
+    // 8. Handle Razorpay initiation if ONLINE
+    let razorpayDetails = null;
+    if (paymentMethod === 'ONLINE') {
+      const rzpOrder = await createRazorpayOrder(total, orderNumber);
+      razorpayDetails = rzpOrder;
+
+      // Save Initial Payment Log
+      await Payment.create({
+        order: order._id,
+        customer: userId,
+        amount: total,
+        currency: 'INR',
+        gateway: 'Razorpay',
+        razorpayOrderId: rzpOrder.orderId,
+        status: 'Pending',
+      });
+    } else {
+      // Save COD Payment Log
+      await Payment.create({
+        order: order._id,
+        customer: userId,
+        amount: total,
+        currency: 'INR',
+        gateway: 'COD',
+        status: 'Pending',
+      });
+    }
+
+    // 9. Notify Admin of new order
+    await Notification.create({
+      type: 'NEW_ORDER',
+      title: 'New Order Received',
+      message: `Order #${orderNumber} placed for ₹${total} (${paymentMethod})`,
+      referenceId: order._id.toString(),
+      isRead: false,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Order created successfully',
+      order,
+      razorpay: razorpayDetails,
+    });
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      message: error.message || 'Failed to place order',
+    });
+  }
+};
+
+// Customer: My order history
+export const getMyOrders = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const orders = await Order.find({ customer: req.user?._id }).sort({ createdAt: -1 });
+    res.status(200).json({
+      success: true,
+      count: orders.length,
+      orders,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Customer & Admin: Single order detail with tracking
+export const getOrderById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const order = await Order.findById(id).populate('customer', 'name email phone');
+
+    if (!order) {
+      res.status(404).json({
+        success: false,
+        message: 'Order not found',
+      });
+      return;
+    }
+
+    // Customer can only view their own order; Admin can view any order
+    if (
+      req.user?.role !== 'admin' &&
+      order.customer._id.toString() !== req.user?._id.toString()
+    ) {
+      res.status(403).json({
+        success: false,
+        message: 'Access denied to this order',
+      });
+      return;
+    }
+
+    // Fetch related payment if exists
+    const payment = await Payment.findOne({ order: order._id });
+
+    res.status(200).json({
+      success: true,
+      order,
+      payment,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Admin: Get all orders with status filter & pagination
+export const getAdminOrders = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { status, paymentStatus, search, page = '1', limit = '50' } = req.query;
+
+    const query: Record<string, any> = {};
+
+    if (status) {
+      query.orderStatus = status;
+    }
+
+    if (paymentStatus) {
+      query.paymentStatus = paymentStatus;
+    }
+
+    if (search) {
+      query.orderNumber = { $regex: String(search), $options: 'i' };
+    }
+
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const limitNum = Math.min(200, Math.max(1, parseInt(String(limit), 10) || 50));
+    const skip = (pageNum - 1) * limitNum;
+
+    const [orders, total] = await Promise.all([
+      Order.find(query)
+        .populate('customer', 'name email phone')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limitNum),
+      Order.countDocuments(query),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      orders,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(total / limitNum),
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Admin: Update order status workflow
+export const updateOrderStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const { orderStatus, cancelReason } = req.body as {
+      orderStatus: OrderStatus;
+      cancelReason?: string;
+    };
+
+    const order = await Order.findById(id);
+
+    if (!order) {
+      res.status(404).json({
+        success: false,
+        message: 'Order not found',
+      });
+      return;
+    }
+
+    // If order is transitioned to Cancelled and wasn't already cancelled, restore product stock
+    if (orderStatus === 'Cancelled' && order.orderStatus !== 'Cancelled') {
+      await restoreProductStock(order.items);
+      order.cancelReason = cancelReason || 'Cancelled by store';
+    }
+
+    // If marked Delivered on COD, update payment status to Paid
+    if (orderStatus === 'Delivered' && order.paymentMethod === 'COD') {
+      order.paymentStatus = 'Paid';
+      await Payment.findOneAndUpdate(
+        { order: order._id },
+        { $set: { status: 'Successful' } }
+      );
+    }
+
+    order.orderStatus = orderStatus;
+    await order.save();
+
+    res.status(200).json({
+      success: true,
+      message: `Order status updated to "${orderStatus}"`,
+      order,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -1,0 +1,22 @@
+import { Router } from 'express';
+import authRoutes from './authRoutes.js';
+import addressRoutes from './addressRoutes.js';
+import categoryRoutes from './categoryRoutes.js';
+import productRoutes from './productRoutes.js';
+import orderRoutes from './orderRoutes.js';
+import paymentRoutes from './paymentRoutes.js';
+import settingsRoutes from './settingsRoutes.js';
+import adminRoutes from './adminRoutes.js';
+
+const apiRouter = Router();
+
+apiRouter.use('/auth', authRoutes);
+apiRouter.use('/addresses', addressRoutes);
+apiRouter.use('/categories', categoryRoutes);
+apiRouter.use('/products', productRoutes);
+apiRouter.use('/orders', orderRoutes);
+apiRouter.use('/payments', paymentRoutes);
+apiRouter.use('/settings', settingsRoutes);
+apiRouter.use('/admin', adminRoutes);
+
+export default apiRouter;
