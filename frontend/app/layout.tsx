@@ -14,7 +14,7 @@ import { LocationModal } from '../components/location/LocationModal';
 import { ToastContainer } from '../components/common/Toast';
 
 export const metadata: Metadata = {
-  title: 'Grocery Mart | Farm & Fresh Local Grocery Express',
+  title: 'Bhomji Mart | Farm & Fresh Local Grocery Express',
   description:
     'Fresh groceries delivered from regional certified organic growers right to your kitchen. Farm vegetables, dairy, pantry staples, and daily essentials with fast local dispatch.',
 };

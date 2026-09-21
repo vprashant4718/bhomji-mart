@@ -27,6 +27,20 @@ export const Navbar: React.FC = () => {
   const [categories, setCategories] = useState<Array<{ name: string; slug: string }>>(DEFAULT_AISLES);
   const [searchQuery, setSearchQuery] = useState('');
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [storeName, setStoreName] = useState('Bhomji Mart');
+  const [storeLogo, setStoreLogo] = useState('/images/logo.png');
+
+  // Load real store settings (name and logo) from database
+  useEffect(() => {
+    api.getSettings()
+      .then((res) => {
+        if (res.success && res.settings) {
+          if (res.settings.storeName) setStoreName(res.settings.storeName);
+          if (res.settings.storeLogo) setStoreLogo(res.settings.storeLogo);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Fetch real categories from database
   useEffect(() => {
@@ -67,7 +81,7 @@ export const Navbar: React.FC = () => {
             <div className="flex items-center gap-space-md">
               <span className="flex items-center gap-space-xs font-label-md text-label-md">
                 <span className="material-symbols-outlined text-[16px] text-secondary-container">local_shipping</span>
-                Free 2-Hour Delivery on Orders Over ₹500
+                Free 2-Hour Delivery on Orders Over ₹499
               </span>
               <span className="hidden md:inline text-on-primary-container text-body-sm font-body-sm">•</span>
               <span className="hidden md:inline text-on-primary-container text-body-sm font-body-sm">
@@ -77,16 +91,8 @@ export const Navbar: React.FC = () => {
             <div className="flex items-center gap-space-md font-label-md text-label-md">
               <span className="flex items-center gap-space-xs">
                 <span className="material-symbols-outlined text-[16px] text-secondary-container">schedule</span>
-                Open today: 7:00 AM - 9:30 PM
+                Open today: 7:00 AM - 10:00 PM
               </span>
-              <a
-                href="http://localhost:5173"
-                target="_blank"
-                rel="noreferrer"
-                className="hidden lg:inline-flex items-center gap-space-xs text-secondary-fixed hover:underline"
-              >
-                Store Admin →
-              </a>
             </div>
           </div>
         </div>
@@ -95,16 +101,23 @@ export const Navbar: React.FC = () => {
         <div className="h-20 w-full px-4 sm:px-8 flex items-center justify-between gap-space-md">
           {/* Logo & Delivery Location */}
           <div className="flex items-center gap-space-lg">
-            <Link href="/" className="flex items-center gap-space-sm group">
-              <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm group-hover:scale-105 transition-transform">
-                <span className="material-symbols-outlined text-[24px]">eco</span>
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="h-11 w-11 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden group-hover:scale-105 transition-transform p-0.5">
+                <img
+                  src={storeLogo}
+                  alt={storeName}
+                  className="h-full w-full object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/images/logo.png';
+                  }}
+                />
               </div>
               <div className="flex flex-col">
-                <span className="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">
-                  Grocery Mart
+                <span className="font-headline-sm text-headline-sm text-primary tracking-tight leading-none font-bold">
+                  {storeName}
                 </span>
-                <span className="font-label-sm text-label-sm text-secondary leading-none uppercase tracking-widest mt-0.5">
-                  Farm &amp; Fresh
+                <span className="font-label-sm text-label-sm text-secondary leading-none uppercase tracking-widest mt-1 font-semibold">
+                  Grocery Express
                 </span>
               </div>
             </Link>

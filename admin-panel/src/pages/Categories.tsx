@@ -31,8 +31,8 @@ export const Categories: React.FC = () => {
 
     try {
       setUploadingImage(true);
-      setError(null);
-      const res = await apiUploadImage(file, 'categories');
+      const folderPath = `categories/${slug.trim() || 'general'}`;
+      const res = await apiUploadImage(file, folderPath);
       if (res.success && res.url) {
         setImage(res.url);
       }

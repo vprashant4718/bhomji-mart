@@ -48,14 +48,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         <div className="flex flex-col">
           {/* Brand Logo Header */}
           <div className="h-16 px-space-md flex items-center gap-space-sm bg-surface-container-low border-b border-outline-variant/20">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-secondary-fixed">
-              <span className="material-symbols-outlined text-[20px]">local_mall</span>
+            <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center border border-outline-variant/30 overflow-hidden p-0.5 shadow-2xs">
+              <img
+                src="/images/logo.png"
+                alt="Bhomji Mart"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="flex flex-col">
-              <span className="font-title-md text-title-md text-primary tracking-tight leading-none">
-                Grocery Mart
+              <span className="font-title-md text-title-md text-primary tracking-tight leading-none font-bold">
+                Bhomji Mart
               </span>
-              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-0.5">
+              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-0.5 font-semibold">
                 Admin Console
               </span>
             </div>

@@ -56,10 +56,10 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-lg mb-space-xl">
           <div className="lg:col-span-2 flex flex-col gap-space-md pr-space-lg">
             <Link href="/" className="flex items-center gap-space-sm">
-              <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm">
-                <span className="material-symbols-outlined text-[20px]">eco</span>
+              <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden p-0.5">
+                <img src="/images/logo.png" alt="Bhomji Mart" className="h-full w-full object-contain" />
               </div>
-              <span className="font-headline-sm text-headline-sm text-primary">Grocery Mart</span>
+              <span className="font-headline-sm text-headline-sm text-primary font-bold">Bhomji Mart</span>
             </Link>
             <p className="font-body-md text-body-md text-on-surface-variant max-w-sm">
               Locally grown, hand-sorted produce and clean pantry essentials delivered to your doorstep in 45 minutes or scheduled at your convenience.
@@ -121,9 +121,9 @@ export const Footer: React.FC = () => {
         {/* Bottom strip */}
         <div className="pt-space-lg border-t border-surface-container-high/50 flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
           <div className="flex flex-wrap items-center gap-space-md">
-            <span>© 2025 Grocery Mart Direct Ltd. All rights reserved.</span>
+            <span>© 2026 Bhomji Mart. All rights reserved.</span>
             <span className="hidden sm:inline">•</span>
-            <span>Grocery Mart Express Store Active</span>
+            <span>Bhomji Mart Express Store Active</span>
           </div>
           <div className="flex items-center gap-space-md font-label-sm text-label-sm">
             <span className="text-on-surface-variant">Payment Methods: UPI • Credit &amp; Debit Cards • NetBanking • Cash on Delivery</span>

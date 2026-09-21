@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { apiGetSettings, apiUpdateSettings } from '../lib/api';
+import React, { useState, useEffect, useRef } from 'react';
+import { apiGetSettings, apiUpdateSettings, apiUploadImage } from '../lib/api';
 
 export const Settings: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'store-profile' | 'delivery-rules' | 'pincodes' | 'payments'>(
@@ -11,13 +11,37 @@ export const Settings: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   // Form fields matching backend ISettings model
-  const [storeName, setStoreName] = useState('Bhomji Grocery Mart');
+  const [storeName, setStoreName] = useState('Bhomji Mart');
+  const [storeLogo, setStoreLogo] = useState('https://res.cloudinary.com/dmhxmwlnq/image/upload/v1789971207/bhomji_mart/branding/bhomji_mart_logo.png');
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const logoFileInputRef = useRef<HTMLInputElement>(null);
+
   const [phone, setPhone] = useState('+91 98765 43210');
-  const [email, setEmail] = useState('support@grocerymart.com');
-  const [address, setAddress] = useState('12, 100ft Road, Indiranagar, Bengaluru, Karnataka 560038');
+  const [email, setEmail] = useState('support@bhomjimart.com');
+  const [address, setAddress] = useState('Bhomji Mart, Main Market, Mahapura, Ajmer Road, Jaipur, Rajasthan 302026');
   const [openingTime, setOpeningTime] = useState('07:00 AM');
   const [closingTime, setClosingTime] = useState('10:00 PM');
   const [isStoreOpen, setIsStoreOpen] = useState(true);
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsUploadingLogo(true);
+      setError(null);
+      const res = await apiUploadImage(file, 'branding');
+      if (res.success && res.url) {
+        setStoreLogo(res.url);
+        setSuccessMsg('✅ Logo uploaded to Cloudinary (folder: bhomji_mart/branding)! Click "Save Changes" to apply.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Failed to upload logo to Cloudinary.');
+    } finally {
+      setIsUploadingLogo(false);
+      if (logoFileInputRef.current) logoFileInputRef.current.value = '';
+    }
+  };
 
   const [deliveryFee, setDeliveryFee] = useState('30');
   const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState('499');
@@ -42,7 +66,8 @@ export const Settings: React.FC = () => {
       const res = await apiGetSettings();
       if (res.success && res.settings) {
         const s = res.settings;
-        setStoreName(s.storeName || 'Bhomji Grocery Mart');
+        setStoreName(s.storeName || 'Bhomji Mart');
+        if (s.storeLogo) setStoreLogo(s.storeLogo);
         setPhone(s.phone || '');
         setEmail(s.email || '');
         setAddress(s.address || '');
@@ -93,6 +118,7 @@ export const Settings: React.FC = () => {
     try {
       const payload = {
         storeName,
+        storeLogo,
         phone,
         email,
         address,
@@ -230,15 +256,73 @@ export const Settings: React.FC = () => {
               Store Profile &amp; Operating Hours
             </h2>
 
+            {/* Store Branding (Logo & Name) */}
+            <div className="p-4 rounded-xl bg-surface-container-low/70 border border-outline-variant/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="relative w-20 h-20 rounded-2xl bg-white border border-outline-variant/40 flex items-center justify-center p-1.5 shadow-sm shrink-0 overflow-hidden">
+                  <img
+                    src={storeLogo || '/images/logo.png'}
+                    alt="Store Logo"
+                    className="w-full h-full object-contain"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = '/images/logo.png';
+                    }}
+                  />
+                  {isUploadingLogo && (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white">
+                      <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-label-lg text-label-lg font-bold text-on-surface">Store Logo</span>
+                  <span className="text-xs text-on-surface-variant max-w-sm">
+                    Displayed on customer storefront navbar, footer, invoices, and mobile apps. Uploads directly to Cloudinary (folder: <code className="bg-surface-container px-1 py-0.5 rounded text-primary">bhomji_mart/branding</code>).
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  ref={logoFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLogoUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => logoFileInputRef.current?.click()}
+                  disabled={isUploadingLogo}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold shadow-xs cursor-pointer disabled:opacity-50 transition"
+                >
+                  <span className="material-symbols-outlined text-[18px]">cloud_upload</span>
+                  <span>{isUploadingLogo ? 'Uploading to Cloudinary...' : 'Upload New Logo'}</span>
+                </button>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
               <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Store Name</label>
+                <label className="font-label-md text-label-md text-on-surface font-bold">Store Name</label>
                 <input
                   type="text"
                   required
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="Bhomji Mart"
+                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary font-semibold"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label-md text-label-md text-on-surface">Logo Image URL</label>
+                <input
+                  type="url"
+                  value={storeLogo}
+                  onChange={(e) => setStoreLogo(e.target.value)}
+                  placeholder="https://res.cloudinary.com/..."
+                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary font-mono text-xs"
                 />
               </div>
 

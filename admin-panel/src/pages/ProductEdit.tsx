@@ -47,7 +47,9 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
     try {
       setUploadingImage(true);
       setError(null);
-      const res = await apiUploadImage(file, 'products');
+      const selectedCat = categories.find((c) => c._id === category || c.slug === category);
+      const catSlug = selectedCat?.slug || 'general';
+      const res = await apiUploadImage(file, `products/${catSlug}`);
       if (res.success && res.url) {
         setImageUrl(res.url);
         setIsDirty(true);

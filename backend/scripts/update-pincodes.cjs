@@ -18,7 +18,8 @@ async function run() {
     {
       $addToSet: { serviceablePincodes: { $each: jaipurPincodes } },
       $set: {
-        storeName: 'Bhomji Mart - Grocery Express',
+        storeName: 'Bhomji Mart',
+        storeLogo: 'https://res.cloudinary.com/dmhxmwlnq/image/upload/v1789971207/bhomji_mart/branding/bhomji_mart_logo.png',
         address: 'Bhomji Mart, Main Market, Mahapura, Ajmer Road, Jaipur, Rajasthan 302026'
       }
     }

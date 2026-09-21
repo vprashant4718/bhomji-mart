@@ -2,6 +2,7 @@ import mongoose, { Document, Schema, Model } from 'mongoose';
 
 export interface ISettings extends Document {
   storeName: string;
+  storeLogo?: string;
   phone: string;
   email: string;
   address: string;
@@ -21,6 +22,11 @@ const settingsSchema = new Schema<ISettings>(
       type: String,
       required: true,
       default: 'Bhomji Mart',
+      trim: true,
+    },
+    storeLogo: {
+      type: String,
+      default: 'https://res.cloudinary.com/dmhxmwlnq/image/upload/v1789971207/bhomji_mart/branding/bhomji_mart_logo.png',
       trim: true,
     },
     phone: {
