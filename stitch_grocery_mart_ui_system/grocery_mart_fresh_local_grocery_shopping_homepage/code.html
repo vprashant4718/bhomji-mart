@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-background":"#191c1b","on-secondary-container":"#007432","surface-tint":"#2e6a41","tertiary-container":"#00542e","secondary-fixed-dim":"#4ae176","tertiary":"#003b1f","error-container":"#ffdad6","surface":"#f8faf8","secondary-container":"#6bff8f","inverse-on-surface":"#eff1ef","primary-container":"#14532d","primary-fixed-dim":"#96d5a3","on-tertiary-fixed":"#00210f","background":"#f8faf8","on-tertiary":"#ffffff","surface-container":"#eceeec","on-error-container":"#93000a","on-primary-fixed-variant":"#12512c","on-secondary-fixed":"#002109","on-primary":"#ffffff","outline-variant":"#c0c9be","secondary-fixed":"#6bff8f","surface-variant":"#e1e3e1","on-primary-container":"#87c695","outline":"#717970","on-error":"#ffffff","secondary":"#006e2f","tertiary-fixed":"#8ff8b4","surface-bright":"#f8faf8","on-primary-fixed":"#00210d","on-tertiary-fixed-variant":"#00522d","primary-fixed":"#b1f2be","inverse-surface":"#2e3130","surface-container-lowest":"#ffffff","on-surface-variant":"#404941","inverse-primary":"#96d5a3","error":"#ba1a1a","tertiary-fixed-dim":"#73db9a","surface-container-low":"#f2f4f2","surface-container-highest":"#e1e3e1","primary":"#003b1b","surface-dim":"#d8dad9","on-secondary-fixed-variant":"#005321","surface-container-high":"#e6e9e7","on-secondary":"#ffffff","on-surface":"#191c1b","on-tertiary-container":"#63cc8c"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1.25rem","margin":"2rem","margin-mobile":"1rem","space-xs":"0.25rem","gutter-mobile":"0.75rem","space-xl":"2.5rem","space-md":"1rem","space-lg":"1.5rem","space-sm":"0.5rem"},"fontFamily":{"label-md":["Plus Jakarta Sans"],"display-lg-mobile":["Plus Jakarta Sans"],"body-sm":["Inter"],"headline-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"body-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"body-lg":["Inter"],"price-display":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"]},"fontSize":{"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"display-lg-mobile":["30px",{"lineHeight":"36px","letterSpacing":"-0.015em","fontWeight":"700"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"display-lg":["40px",{"lineHeight":"48px","letterSpacing":"-0.02em","fontWeight":"700"}],"title-md":["16px",{"lineHeight":"24px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"price-display":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"700"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"700"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="bg-primary text-on-primary px-margin text-body-sm font-body-sm"><div class="w-full flex items-center justify-between h-9"><div class="flex items-center gap-space-md"><span class="flex items-center gap-space-xs font-label-md text-label-md"><span class="material-symbols-outlined text-[16px] text-secondary-container">local_shipping</span>Free 2-Hour Delivery on Orders Over $35</span><span class="hidden md:inline text-on-primary-container text-body-sm font-body-sm">•</span><span class="hidden md:inline text-on-primary-container text-body-sm font-body-sm">Farm-to-fork verified organic supply</span></div><div class="flex items-center gap-space-md font-label-md text-label-md"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px] text-secondary-container">schedule</span>Open today: 7:00 AM - 9:30 PM</span><a class="hidden lg:inline-flex items-center gap-space-xs text-secondary-fixed hover:underline" data-path="admin-dashboard" href="#">Store Admin →</a></div></div></div><div class="h-20 w-full px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-sm" data-path="storefront-home" href="#"><img alt="Grocery Mart Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WL_IGVvV7LgetZ_7R3J03SvwQRP8y_kcpEQSYYp9WPKMXtKZXdclpLRnxlls8GZjamjanbVXpbM1oIbbfa-rmBVWGfOuy7FlsebwTWG2cRCup1ySCoQoeuUVTcoflFVFe2XieHtO76Ut2_0hDzwCGH3volESSLZZIeME8LRipI60FkzltN50PvK_Fx5aVG4iz9a3ou7LbZ_6agVygHtxAvA3NdmHEhwXL09WUTcaIG1AOiSmwsuRCMxlk"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">Grocery Mart</span><span class="font-label-sm text-label-sm text-secondary leading-none uppercase tracking-widest">Farm &amp; Fresh</span></div></a><div class="hidden xl:flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-sm rounded-full"><span class="material-symbols-outlined text-primary text-[20px]">location_on</span><div class="flex flex-col text-left"><span class="font-label-sm text-label-sm text-on-surface-variant">Delivering to</span><button class="font-label-md text-label-md text-on-surface hover:text-primary flex items-center gap-space-xs text-left" type="button"><span>Indiranagar, 12th Main, 560038</span><span class="material-symbols-outlined text-[14px]">expand_more</span></button></div></div></div><div class="flex-1 max-w-xl mx-space-md hidden md:block"><div class="relative flex items-center"><div class="absolute left-space-md flex items-center pointer-events-none"><span class="material-symbols-outlined text-outline text-[20px]">search</span></div><input class="w-full pl-10 pr-24 py-2.5 bg-surface-container-low rounded-full font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary" placeholder="Search heirloom tomatoes, farm eggs, cold-pressed olive oils..." type="search"/><div class="absolute right-space-sm flex items-center"><span class="bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-space-sm py-0.5 rounded-full">All Aisles</span></div></div></div><div class="flex items-center gap-space-md"><a class="hidden sm:flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm" data-path="customer-orders" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span>My Orders</span></a><a class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm" data-path="customer-account" href="#"><span class="material-symbols-outlined text-[22px]">account_circle</span><span class="hidden lg:inline">Account</span></a><a class="flex items-center gap-space-sm bg-primary text-on-primary hover:bg-primary-container px-space-md py-2.5 rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-colors" data-path="shopping-cart" href="#"><span class="material-symbols-outlined text-[20px]">shopping_bag</span><div class="flex items-center gap-space-xs"><span class="font-label-md text-label-md font-bold">$42.50</span><span class="bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-1.5 py-0.2 rounded-full">3</span></div></a><div class="flex items-center pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHyjFrY14Cn46FEE8-xj6NfkhJ5-Je1NqTGUhOUeYeyp4Hm76t9dKWr-XOOGYnCvOt1hqmtbJnmO9jeDFYi7KA2T4Z5p4Ji0tbGhmyTLzZVp3vCdBimYKYNcyWEkZkSVDqfM4zibqRSMMj7ARNj-U7UhEphQmkRCBAbQpnQWilaisTv-H34OUAUG71QQqSnkmq8n0okeyFHPRpkVimAvhG41wHu0WnLJT-tq7lYHTGXwonYigcYOrC"/></div></div></div><nav class="w-full px-margin overflow-x-auto flex items-center gap-space-xs bg-surface-container-low/70 backdrop-blur-md h-11" data-active-classes="bg-surface-container-high text-primary font-bold"><a class="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="fresh-vegetables" href="#">Fresh Vegetables</a><a class="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="farm-fruits" href="#">Farm Fruits</a><a class="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="dairy-and-eggs" href="#">Dairy &amp; Eggs</a><a class="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="bakery-and-sourdough" href="#">Bakery &amp; Sourdough</a><a class="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="pantry-staples" href="#">Pantry Staples</a><a class="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="cold-pressed-oils" href="#">Cold Pressed Oils</a><a class="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="organic-herbs" href="#">Organic Herbs &amp; Microgreens</a><a class="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="weekend-specials" href="#">Weekly Bundles</a></nav></header><main class="w-full pt-40 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- IN-FLOW SUB-HEADER QUICK ACTIONS & QUICK SEARCH FOR MOBILE ONLY -->
+<div class="md:hidden px-margin-mobile py-space-sm bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">location_on</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate max-w-[200px]">Indiranagar, 12th Main</span>
+</div>
+<span class="text-secondary font-label-sm text-label-sm font-bold bg-secondary-container/40 px-2 py-0.5 rounded-full">45-Min Hub</span>
+</div>
+<div class="relative flex items-center mt-1">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[18px] pointer-events-none">search</span>
+<input class="w-full pl-9 pr-4 py-2 bg-surface-container-lowest rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline shadow-sm focus:outline-none" placeholder="Search fresh vegetables, organic milk, atta..." type="search"/>
+</div>
+</div>
+<!-- HERO SECTION -->
+<section class="w-full px-margin-mobile lg:px-margin py-space-md lg:py-space-lg">
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-low shadow-sm">
+<div class="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[420px]">
+<!-- Left Content -->
+<div class="lg:col-span-7 p-space-lg lg:p-space-xl flex flex-col items-start z-10">
+<div class="inline-flex items-center gap-space-xs bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-sm mb-space-md">
+<span class="material-symbols-outlined text-secondary text-[18px]" style="font-variation-settings: 'FILL' 1;">eco</span>
+<span class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider">100% Certified Organic &amp; Local Growers</span>
+</div>
+<h1 class="font-display-lg-mobile lg:font-display-lg text-display-lg-mobile lg:text-display-lg text-primary tracking-tight font-bold mb-space-sm">
+            Fresh groceries.<br class="hidden sm:inline"/>
+<span class="text-secondary">Delivered to your doorstep.</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mb-space-lg">
+            Everything you need for your daily shopping, handpicked at sunrise and delivered from regional certified organic growers right to your kitchen.
+          </p>
+<div class="flex flex-wrap items-center gap-space-md w-full sm:w-auto">
+<a class="inline-flex items-center justify-center gap-space-xs bg-primary text-on-primary font-label-lg text-label-lg px-space-lg py-3 rounded-xl shadow-md hover:bg-primary-container transition-all active:scale-[0.98]" href="#popular-products">
+<span>Shop Now</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</a>
+<a class="inline-flex items-center justify-center gap-space-xs bg-surface-container-lowest text-primary font-label-lg text-label-lg px-space-lg py-3 rounded-xl shadow-sm hover:bg-surface-container transition-all" href="#offers-promotions">
+<span class="material-symbols-outlined text-secondary text-[20px]">local_offer</span>
+<span>Browse Today's Deals</span>
+</a>
+</div>
+<!-- Trust Badges Line -->
+<div class="mt-space-lg pt-space-md flex flex-wrap items-center gap-y-2 gap-x-6 text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">electric_bolt</span>
+<span>Guaranteed 45-Min Local Dispatch</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified_user</span>
+<span>Zero Preservatives</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">restart_alt</span>
+<span>Instant Replacements</span>
+</div>
+</div>
+</div>
+<!-- Right Visual Mosaic -->
+<div class="lg:col-span-5 relative h-72 sm:h-96 lg:h-full min-h-[380px] p-space-md flex items-center justify-center overflow-hidden">
+<div class="relative w-full h-full rounded-xl overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover object-center" data-alt="Vibrant top-down composition of crisp farm fresh vegetables, heirloom tomatoes, green brassica leafy vegetables, and whole grain sourdough bread on clean light textured kitchen counter with soft morning daylight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAu-cGRkgF5GWsnelydpYQ0gO64FWu6WRlkizf-SlIk3nD1SCxrwd9YdgSsoqoERSl1AHqKK0YUe_i9rknSdTp1V0BCgbnQYdeQigZ9Jh68Pnzjb4b_X-8dfRYBM-VAvhszuHLwEkBZ7Y6pQMn4RffB6YHy14PCByP3u2TLNXKlw7jxUc0xrxBUrV3zO_Q-r8bZeocIAOj_8V1WqLXZ9L6_d0aac1XvpIUYf5w7Qu4yNGBiDIeDtZ4r"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent"></div>
+<!-- Floating Overlay Tag -->
+<div class="absolute bottom-4 left-4 right-4 bg-surface-container-lowest/95 backdrop-blur-sm p-space-sm rounded-xl shadow-lg flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-10 h-10 rounded-lg bg-secondary-container/50 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">local_shipping</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-bold">Express Indiranagar Hub</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Live cold-chain dispatching</span>
+</div>
+</div>
+<span class="bg-secondary text-on-secondary font-label-sm text-label-sm px-2.5 py-1 rounded-full font-semibold">Ready</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SHOP BY CATEGORY SECTION -->
+<section class="w-full px-margin-mobile lg:px-margin py-space-lg">
+<div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-space-sm mb-space-md">
+<div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary uppercase tracking-widest font-bold">
+<span>Aisle Directory</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Shop by Category</h2>
+</div>
+<a class="inline-flex items-center gap-1 font-label-md text-label-md text-secondary hover:text-primary transition-colors font-bold group" href="#">
+<span>View All 18 Categories</span>
+<span class="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</a>
+</div>
+<!-- Category Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-3 sm:gap-space-sm">
+<!-- 1. Fruits & Veg -->
+<a class="group flex flex-col items-center text-center p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-sm hover:shadow-md" href="#">
+<div class="w-16 h-16 rounded-full bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner">
+<img class="w-12 h-12 object-contain group-hover:scale-110 transition-transform" data-alt="Fresh vibrant green broccoli, crisp celery and juicy red heirloom tomatoes basket on clean white isolated background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCMDyaWrv1HjfpJKHM--rMAf5Ld1_qM3lIxGC3atYZ5Pw6GAbsqEzdzzI-fuzN4aKx3mq9PNqFAzywRhNz-Ipd_YncfvXhEDhIJrGvSMvvrAwIYpjVYUi5njFZEiJzxDWbYIl96uSZ1rnxWBtMgg-Iect5zGUlg7mtZA0JjDpZYNcRBh_GIF4PnMm5lwdUmuHInXCXs1AxaqXFQFgy_Z2EAiP4jCq8P7GOwF5C4iaU523ntjetuv8H"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">Fruits &amp; Veg</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">140+ Items</span>
+</a>
+<!-- 2. Dairy & Bakery -->
+<a class="group flex flex-col items-center text-center p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-sm hover:shadow-md" href="#">
+<div class="w-16 h-16 rounded-full bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner">
+<img class="w-12 h-12 object-contain group-hover:scale-110 transition-transform" data-alt="Fresh glass bottle of farm whole milk and golden artisanal sourdough loaf slice isolated on white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA2Fd4DxDdo2SO5vUfG4iWxFq8_lQV1xci8OdN6eyNypuPInYSFFYZglmhtZa53qPo2wBa-1pyFysWUAT8JyEdL6faBgOdy4Xh73ACbDZIhPsovHnTQ4Li0vA1t4tFw1HX2-K8X8JJGeH3OZ9FleIPbSczgGrKzH20zpVA-pv9R9aJYal9oAyjmWNFnIk8196M2TGf-zWCvjNaL_B3CjMRlMa-siP12wBheYmYWT-s1ec6LvtxppPMw"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">Dairy &amp; Bakery</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">85+ Items</span>
+</a>
+<!-- 3. Atta & Rice -->
+<a class="group flex flex-col items-center text-center p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-sm hover:shadow-md" href="#">
+<div class="w-16 h-16 rounded-full bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner">
+<img class="w-12 h-12 object-contain group-hover:scale-110 transition-transform" data-alt="Earthy burlap pouch of fresh stone-ground whole wheat atta and aged long-grain basmati rice grains in wooden scoop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeskp7P0nYiiDwr_Z7_KFZHBwsnmSBJQ2MQ_5sU9LINS7YLLzabwDVQeUjX4W4r6Bnm12j5WPXUQey-6ikHMQ4EDSZT6Ivy209wzqQQZoeb8-vwyQv0GoR_VswYBwdwGapB1RXQv2UkM_71n9UD2yrfgFgfTTqsODvS5JiKCQV8sS4NGOGLxEkModsib8XAoXoxzk6QYtvfTzHtr3BhBbGiJyt2Ft1X1LslR-ujnnB1ARtnRt5b6f-"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">Atta &amp; Rice</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">60+ Items</span>
+</a>
+<!-- 4. Dal & Pulses -->
+<a class="group flex flex-col items-center text-center p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-sm hover:shadow-md" href="#">
+<div class="w-16 h-16 rounded-full bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner">
+<img class="w-12 h-12 object-contain group-hover:scale-110 transition-transform" data-alt="Ceramic bowl of golden yellow organic unpolished toor dal and red masoor lentils on white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBQnqQ0FVvOKXLOKS49D3FB-yH5S5oNn1z2ncdkTY-ibG6wMREmjg3KnuvIMjv_G-QEXn_nWjzCVtGHQO8ve6VhojpXBAPEhHS1MVcnAiNHSdU0XJjY-hoM04d054qa2ku_0RnNslRQQgLWdTiN1BkBOc-QH0KI6RWn1VQTXtCvDxqJuIP0iGBUAXQPd2W7ualyqTUsM7GSbWOjsLmXkcsc_HALA23u6_GwuyON6i--z0JKa3_JvbN"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">Dal &amp; Pulses</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">48+ Items</span>
+</a>
+<!-- 5. Oil & Ghee -->
+<a class="group flex flex-col items-center text-center p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-sm hover:shadow-md" href="#">
+<div class="w-16 h-16 rounded-full bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner">
+<img class="w-12 h-12 object-contain group-hover:scale-110 transition-transform" data-alt="Glass decanter bottle of extra virgin cold pressed mustard oil and glass jar of golden pure cow bilona ghee" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9rZpUYZgyGurYls7IMYOEZP6gvoz3SyejaE8F8fEw6qWUEqUGbdGoPAuGLNL11iQjYKHT7tK9q44F6kQIaq7VXvEadwIb2SkY_cdJjuYW3hHGRKJ2ogaFnsL0FeT0VWyiRZftDG12U6NqmPBID4_76N4bfHHnrshVlsffZXTOjZU5tr1mqQs3UqrVZcD4KOFzMjPL5o34bOaJ1tNOdyGzs6NCiHrAL5a3kC7WsB2Q9Vb5aGDltkGk"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">Oil &amp; Ghee</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">34+ Items</span>
+</a>
+<!-- 6. Snacks & Munch -->
+<a class="group flex flex-col items-center text-center p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-sm hover:shadow-md" href="#">
+<div class="w-16 h-16 rounded-full bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner">
+<img class="w-12 h-12 object-contain group-hover:scale-110 transition-transform" data-alt="Roasted spiced cashews, almonds and crunchy baked ragi chips in small ceramic dipping bowl" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBD8DE0q6Ug7pc28qZ71KkjMdaxq-DtVjeO6QSEAMC1zDWUGjt-SV5OfXHeb4HCPhjLrcCSFtiX9fpZkIssPZjisVC2E15ML9f4QpV2mJyIf448wNK_BotNA5RO8-fXVcPSFVNv06ovkW7qJHhKnyLMG7pDDK4dqIyJ7CwQv1swBGmWREvY2p4e4R3O99a7uadYMpStnkbr1jI9J2NFXoA941-SImR7FxV024lLmxkVBacq_93FZuJT"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">Snacks</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">72+ Items</span>
+</a>
+<!-- 7. Beverages -->
+<a class="group flex flex-col items-center text-center p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-sm hover:shadow-md" href="#">
+<div class="w-16 h-16 rounded-full bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner">
+<img class="w-12 h-12 object-contain group-hover:scale-110 transition-transform" data-alt="Fresh green tender coconut with straw and amber organic ginger brew kombucha bottle on bright surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2kDkMb2CwbllyczdNS6sLhSlaVEw3sUY0sASp7N6K7gkrYSUf6KnML-4WOBh8lO_oW79kAJIU2Uawz05D8nkfGp7R7QiQsA-0JC9_mcoJUfkdkGAnUA1X1gwKxAR7AbjmB4dcVTN2MvjG30uPO217d3vvJ1uG0jgL2v19hHBIKtPFI7D9mZ8_oz3wZSA-qKK8EB6hEh-6m6dJsM967qCPpO5tr1QnPFEKDAM3uMx4hOXtU2Aw40jq"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">Beverages</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">50+ Items</span>
+</a>
+<!-- 8. Personal Care -->
+<a class="group flex flex-col items-center text-center p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-sm hover:shadow-md" href="#">
+<div class="w-16 h-16 rounded-full bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner">
+<img class="w-12 h-12 object-contain group-hover:scale-110 transition-transform" data-alt="Handcrafted ayurvedic neem botanical soap bar tied with natural jute twine and herbal essential oil dropper" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCckj2kUCbrTK7Yz52r3BHJcY99UvMmn5ruOuXID00x0tdekX80mXceR4Sdy8zUtKnCtImO85Je3hiJIdD0MjJfPmBOTl3hjzTZ37sfbqziCgUltFrOHl3eaRxMHAbcfAi_hsl1sWYhCCr_6bUiJf9INbLJLmbyLpBl6wadojbHDgbRi7kkRuihjpYh2nx8uANOosV7m5t2S6X4uayqlVGM8-UNXZeq4BXNCwAmkIB0bqPQnofhNxrn"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">Personal Care</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">42+ Items</span>
+</a>
+<!-- 9. Household -->
+<a class="group flex flex-col items-center text-center p-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-sm hover:shadow-md" href="#">
+<div class="w-16 h-16 rounded-full bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner">
+<img class="w-12 h-12 object-contain group-hover:scale-110 transition-transform" data-alt="Plant-based eco liquid cleaner spray bottle and unbleached bamboo fiber kitchen roll on neat surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSmI5DaKjLTyWvUkQTNLFnpzZOr8UJPprnF3qn5ZyrgZu7HM4BxQfLVRbqsFSy6F8DRkHuuTPkmXzQMbUc7CoOpMa-9ZBM7pq5I3KeOuaffHCsdUhy7Lh9e9CuYHyAqHcTFIB8IL76CGXZ_dShHUVtwgKXc6oO3CNVSgVxl6nQ8AzMMxWvMcpvUX-aNwTOiaC5e9I7CyzVuyTBsia-rqv0JefT9MJ5RqeI7j9f12amtZK6q4-rcI5u"/>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">Household</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">38+ Items</span>
+</a>
+</div>
+</section>
+<!-- OFFERS & PROMOTIONS SECTION -->
+<section class="w-full px-margin-mobile lg:px-margin py-space-lg" id="offers-promotions">
+<div class="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-space-xs mb-space-md">
+<div>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-bold">Smart Kitchen Savings</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Fresh deals for your everyday needs</h2>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Discounts applied automatically at checkout</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Promo Card 1: Morning Harvest -->
+<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-tertiary text-on-primary p-space-lg flex flex-col justify-between shadow-md">
+<div class="flex flex-col gap-space-xs z-10">
+<span class="inline-block bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2.5 py-1 rounded-full font-bold w-max">Morning Harvest Deal</span>
+<h3 class="font-headline-md text-headline-md font-bold mt-2 leading-tight">Flat 20% OFF</h3>
+<p class="font-body-md text-body-md text-on-primary-container max-w-[240px]">On Organic Seasonal Fruits &amp; Farm Greens harvest.</p>
+</div>
+<div class="pt-space-lg z-10 flex items-center justify-between">
+<div class="bg-primary-container/90 px-3 py-1.5 rounded-lg flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-primary-container">Use Code:</span>
+<span class="font-label-md text-label-md font-bold tracking-widest text-secondary-fixed">FRESH20</span>
+</div>
+<button class="bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-bold flex items-center gap-1 transition-colors">
+<span>Claim</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+</div>
+<div class="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-surface-tint/20 blur-2xl pointer-events-none"></div>
+</div>
+<!-- Promo Card 2: Pantry Stock-up -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-low text-on-surface p-space-lg flex flex-col justify-between shadow-sm">
+<div class="flex flex-col gap-space-xs z-10">
+<span class="inline-block bg-surface-container-high text-primary font-label-sm text-label-sm px-2.5 py-1 rounded-full font-bold w-max">Pantry Stock-up</span>
+<h3 class="font-headline-md text-headline-md font-bold text-primary mt-2 leading-tight">Save up to $15</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-[240px]">On Wood Pressed Oils &amp; Pure Bilona Cow Ghee combos.</p>
+</div>
+<div class="pt-space-lg z-10 flex items-center justify-between">
+<div class="flex items-center gap-1.5 font-label-md text-label-md text-secondary font-bold">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span>Bundle &amp; Save</span>
+</div>
+<button class="bg-primary text-on-primary hover:bg-primary-container px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-bold transition-colors">
+            Explore Combos
+          </button>
+</div>
+<div class="absolute right-0 bottom-0 translate-x-4 translate-y-4 opacity-10 text-primary pointer-events-none">
+<span class="material-symbols-outlined text-[140px]">oil_barrel</span>
+</div>
+</div>
+<!-- Promo Card 3: First Order Welcome -->
+<div class="relative overflow-hidden rounded-2xl bg-surface-container-high text-on-surface p-space-lg flex flex-col justify-between shadow-sm">
+<div class="flex flex-col gap-space-xs z-10">
+<span class="inline-block bg-primary text-on-primary font-label-sm text-label-sm px-2.5 py-1 rounded-full font-bold w-max">Welcome Neighbor</span>
+<h3 class="font-headline-md text-headline-md font-bold text-primary mt-2 leading-tight">$10 Instant Credit</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-[240px]">Credited instantly on your first local order over $35.</p>
+</div>
+<div class="pt-space-lg z-10 flex items-center justify-between">
+<div class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px] text-secondary">verified</span>
+<span>Auto applied</span>
+</div>
+<button class="bg-surface-container-lowest text-primary hover:bg-surface-bright px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-bold shadow-sm transition-colors">
+            Start Basket
+          </button>
+</div>
+<div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-secondary-container/20 blur-xl pointer-events-none"></div>
+</div>
+</div>
+</section>
+<!-- POPULAR PRODUCTS SECTION -->
+<section class="w-full px-margin-mobile lg:px-margin py-space-lg" id="popular-products">
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md mb-space-md">
+<div>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-bold">Top Daily Picks</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Popular Products</h2>
+</div>
+<!-- Filter Pills -->
+<div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0" id="filter-pill-container">
+<button class="filter-pill active px-4 py-1.5 rounded-full font-label-md text-label-md whitespace-nowrap bg-primary text-on-primary shadow-sm transition-colors" data-filter="all">All</button>
+<button class="filter-pill px-4 py-1.5 rounded-full font-label-md text-label-md whitespace-nowrap bg-surface-container-lowest text-on-surface-variant hover:text-on-surface shadow-sm transition-colors" data-filter="produce">Fresh Produce</button>
+<button class="filter-pill px-4 py-1.5 rounded-full font-label-md text-label-md whitespace-nowrap bg-surface-container-lowest text-on-surface-variant hover:text-on-surface shadow-sm transition-colors" data-filter="essentials">Daily Essentials</button>
+<button class="filter-pill px-4 py-1.5 rounded-full font-label-md text-label-md whitespace-nowrap bg-surface-container-lowest text-on-surface-variant hover:text-on-surface shadow-sm transition-colors" data-filter="value">Best Value</button>
+</div>
+</div>
+<!-- Product Grid: 4 cols on desktop, 2 on mobile -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-space-sm sm:gap-space-md">
+<!-- Product 1: Hass Avocados -->
+<div class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-sm sm:p-space-md shadow-sm hover:shadow-md transition-all duration-200 group">
+<div>
+<!-- Thumbnail & Badges -->
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center mb-space-sm">
+<span class="absolute top-2 left-2 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold">18% OFF</span>
+<button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-container-lowest/80 hover:bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:text-error transition-colors">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+</button>
+<img class="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform" data-alt="Two ripe Hass avocados, one whole with textured dark skin and one halved showing vibrant green flesh and brown seed, isolated on studio white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9t2OJQk1HAuYOHkW024buLi3HQZ3RWOnOyoNXryVR470iqQ3G_uG4PHmsQwvktAzm-83rO7RXH2MmyKCrrmkdQ6zP0m-_MNG4XArl0DRd86JfkAf7ngWkITJoW-Vf1ClGPZKmPiQq-3cshz3hqQp9syyn7gwySnf9wgBuhC1kkaK5YPxdO-rbSDcYhdXoASPBLbzvKGQ7ikyVkZyV-70VZ_XDaXdNH1oCWJ_OIVlQzYbqlURpSOGs"/>
+</div>
+<span class="inline-block bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm mb-1">Pack of 2 pcs</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold line-clamp-2 leading-snug">Organic Hass Avocados</h3>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5">
+<span class="font-price-display text-price-display text-on-surface font-bold">$3.80</span>
+<span class="font-body-sm text-body-sm text-outline line-through">$4.50</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">$1.90/pc</span>
+</div>
+<button class="cart-action-btn flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg shadow-sm font-label-md text-label-md font-bold transition-all">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Product 2: A2 Cow Milk (With Stepper Active State) -->
+<div class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-sm sm:p-space-md shadow-sm hover:shadow-md transition-all duration-200 group">
+<div>
+<!-- Thumbnail & Badges -->
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center mb-space-sm">
+<span class="absolute top-2 left-2 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold">10% OFF</span>
+<span class="absolute top-2 right-2 bg-primary text-on-primary font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold">Farm Fresh</span>
+<img class="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform" data-alt="Traditional glass dairy bottle filled with fresh creamy whole A2 cow milk with eco foil seal on white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTk94OSRn6RhVOYLcQelO-UF2AfDeNPVE1Gw-xw4u03SCPXWsmrm2WKeS8cwnjgYSZwF4Cm8jRGS8VqcEQFOnZrt4Lui6bVA05xjAkiecemRWyQ3zifJZeNyEXt8M9MHiX7xYIzBwMFAWYwtO8WB22GnHDmI6n7eIyPQASmYLhqGb5ujZYsYb9UUZ6nrtvPsfgIvH3fogH90TYdPftFgFmtguT_svWNbIdPdO7cmhoaSPl7QyO210u"/>
+</div>
+<span class="inline-block bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm mb-1">1 Litre Glass Bottle</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold line-clamp-2 leading-snug">Farm Fresh A2 Cow Milk</h3>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5">
+<span class="font-price-display text-price-display text-on-surface font-bold">$1.90</span>
+<span class="font-body-sm text-body-sm text-outline line-through">$2.10</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">$1.90/L</span>
+</div>
+<!-- Quantity Stepper Example -->
+<div class="flex items-center bg-primary text-on-primary rounded-lg shadow-sm px-1 py-1 font-label-md text-label-md">
+<button aria-label="Decrease quantity" class="w-6 h-6 flex items-center justify-center hover:bg-primary-container rounded transition-colors">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<span class="px-2 font-bold">2</span>
+<button aria-label="Increase quantity" class="w-6 h-6 flex items-center justify-center hover:bg-primary-container rounded transition-colors">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product 3: Sharbati Atta -->
+<div class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-sm sm:p-space-md shadow-sm hover:shadow-md transition-all duration-200 group">
+<div>
+<!-- Thumbnail & Badges -->
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center mb-space-sm">
+<span class="absolute top-2 left-2 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold">15% OFF</span>
+<img class="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform" data-alt="Eco craft paper sack bag of Sharbati whole wheat flour chakki fresh atta packaging on white studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYrWMNKgxdV0mc47wzgHIEZHL1E3mqoFJN2DWRvl8fVSklMXqbAtxRquqnjKpYAxt5Y2bsUL4O6GjVaZmu0J3C6KcBSBwM-nbrJlCdqg2ODqT6NbQy00RgeS-Lodf1QfQ9irPu0Q5gVRBR6hDrHIk59kZo6NyRdBi4-OpDHztBT9z-qMJ0muv5ZgBZ4tR-HEYUbm563tniFsC2iBxpY9oxHjuNeTZ484czCB5Y24-czEToE81EYMbC"/>
+</div>
+<span class="inline-block bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm mb-1">5kg Eco Bag</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold line-clamp-2 leading-snug">Chakki Fresh Sharbati Whole Wheat Atta</h3>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5">
+<span class="font-price-display text-price-display text-on-surface font-bold">$6.40</span>
+<span class="font-body-sm text-body-sm text-outline line-through">$7.50</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">$1.28/kg</span>
+</div>
+<button class="cart-action-btn flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg shadow-sm font-label-md text-label-md font-bold transition-all">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Product 4: Cold Pressed Mustard Oil -->
+<div class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-sm sm:p-space-md shadow-sm hover:shadow-md transition-all duration-200 group">
+<div>
+<!-- Thumbnail & Badges -->
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center mb-space-sm">
+<span class="absolute top-2 left-2 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold">15% OFF</span>
+<img class="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform" data-alt="Dark amber glass square bottle of cold pressed raw virgin mustard kachi ghani oil with wooden cap on clean white setup" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXZeVee6ez4vuoTdzql8y_DAvpx0KOdviUUj8daG4EXejFNhq-2PONYYwhqKWnub1vPsP3U4BKeONfNMHmx8d_0uUBaa6NOk5RGevltI5jjSOPzPIeuGttbo7r7fu3T6zDHlLWZcZZqx0CHe-I_cwMnVSHgRljojZOZQlhf_QwToZQgERllLWoMhqMBMKsZtg_dla5ZTS83iI7kMmZ9ZP70ah7924if4bn7_hsrvT3pcgHVE-ycIuH"/>
+</div>
+<span class="inline-block bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm mb-1">1 Litre Glass</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold line-clamp-2 leading-snug">Cold Pressed Extra Virgin Mustard Oil</h3>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5">
+<span class="font-price-display text-price-display text-on-surface font-bold">$6.40</span>
+<span class="font-body-sm text-body-sm text-outline line-through">$7.50</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">$6.40/L</span>
+</div>
+<button class="cart-action-btn flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg shadow-sm font-label-md text-label-md font-bold transition-all">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Product 5: Sweet Cherry Tomatoes -->
+<div class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-sm sm:p-space-md shadow-sm hover:shadow-md transition-all duration-200 group">
+<div>
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center mb-space-sm">
+<span class="absolute top-2 left-2 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold">17% OFF</span>
+<img class="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform" data-alt="Clear biodegradable punnet basket filled with glossy ruby red sweet cherry tomatoes with green stems still attached" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-02h_Hz5pdMH5x7IX8Jx73vaq7TwepZeRu8qPmTM2_jrNmnzGXosJFkvgoSJaH6Ycvz_AfHoXI6uZA8-9LQbvLSsY45QekASnwhTHQHRs988FrvIQvPG8bP7yTBUN6nA23HnO-kbzQgHlkmnWB4LhSEoKFm6CcKa5s-X0f7GUPs2lpHsde53kO7p5f3XTLBLxWAvgp59EbqLSQxBlvkmRqjkxdYnWRpbg8R959x-Zu0oEJgQsCUzn"/>
+</div>
+<span class="inline-block bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm mb-1">250g Punnet</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold line-clamp-2 leading-snug">Sweet Cherry Tomatoes</h3>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5">
+<span class="font-price-display text-price-display text-on-surface font-bold">$2.50</span>
+<span class="font-body-sm text-body-sm text-outline line-through">$3.00</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">$1.00/100g</span>
+</div>
+<button class="cart-action-btn flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg shadow-sm font-label-md text-label-md font-bold transition-all">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Product 6: Unpolished Toor Dal -->
+<div class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-sm sm:p-space-md shadow-sm hover:shadow-md transition-all duration-200 group">
+<div>
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center mb-space-sm">
+<span class="absolute top-2 left-2 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold">18% OFF</span>
+<img class="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform" data-alt="Recyclable paper standup pouch filled with natural unpolished yellow pigeon pea toor dal lentils on white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBb9L3M1bjfjPhyEPLDoYaioE1a_Vl6j8Vr6xitDUGc1fw1fTm3T6hBTGrAJDCmsEDYS540JSlecftgDI7D8vjReDlWOCv1Q4LTNnfr_cB61pc0_smBNvtiA0n-vRzyFk9FWFJFfNBWIPrJQW8eLeIJWAQpOAKfwJAisAuxZp9KjJ0fTXmSeaqzKv6Z80_Hy-ksoWnqd0SMSGqi9dPimsxIGKJ3CBfZn4Pn1jVrt6VAyyPDfP1LI6hs"/>
+</div>
+<span class="inline-block bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm mb-1">1kg Eco Pack</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold line-clamp-2 leading-snug">Organic Unpolished Toor Dal</h3>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5">
+<span class="font-price-display text-price-display text-on-surface font-bold">$3.20</span>
+<span class="font-body-sm text-body-sm text-outline line-through">$3.90</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">$3.20/kg</span>
+</div>
+<button class="cart-action-btn flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg shadow-sm font-label-md text-label-md font-bold transition-all">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Product 7: Artisanal Sourdough Boule -->
+<div class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-sm sm:p-space-md shadow-sm hover:shadow-md transition-all duration-200 group">
+<div>
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center mb-space-sm">
+<span class="absolute top-2 left-2 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold">14% OFF</span>
+<span class="absolute top-2 right-2 bg-surface-container-high text-on-surface font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold">Baked 5 AM</span>
+<img class="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform" data-alt="Crusty freshly baked artisanal sourdough boule bread with scored ear pattern and flour dusting on isolated studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCatjaUTRbUlT_Xjy_dp771WboKWSwbFv18yZxr-zP8KT7loxoz4QLR7vFkePucjWvelBfbIqpdZZ13ujTOKVecpLPn8ns31QUIZyCO8ByWTBEcHm_tghoicJIvwnLD3WLzBKYNuKzw_aKUYpw_lO3gj_IoieE2xfzufkgHJ4q61ocwYsSoohfMIfR01BPIocckmi19o9sLp69U0PkL5Yfs2sKSphRJJcplLonbo6Wm2EgTi1lHe-gB"/>
+</div>
+<span class="inline-block bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm mb-1">500g Fresh Loaf</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold line-clamp-2 leading-snug">Artisanal Sourdough Boule</h3>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5">
+<span class="font-price-display text-price-display text-on-surface font-bold">$4.10</span>
+<span class="font-body-sm text-body-sm text-outline line-through">$4.80</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">$0.82/100g</span>
+</div>
+<button class="cart-action-btn flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg shadow-sm font-label-md text-label-md font-bold transition-all">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+<!-- Product 8: Farm Organic Eggs -->
+<div class="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-space-sm sm:p-space-md shadow-sm hover:shadow-md transition-all duration-200 group">
+<div>
+<div class="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center mb-space-sm">
+<span class="absolute top-2 left-2 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold">12% OFF</span>
+<img class="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform" data-alt="Cardboard molded pulp carton with 6 brown free-range organic farm hen eggs on pristine white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuASWlYukeVE7bnM6rwGU4yaEHxtY9FjKQp_2GOTo2hLEeyarXI40Q4ZzrFd_uCzMw3smkW0-6g_0kJb4swE58uaFmpLr_Oeyujc9cMdS5KhK31YMP5V-TlTUKeGgSME6PPVEo_Hi0Xd-wh2_z6Q7jnuHCs3or5AiiYDBa6uNR3KBJzVI3Qr5NnComFdjC-aXeJFJHQvLFpbIjxytF33NlxO0XTRem_ZIrTgzRKBZBZ14Qwfx8DJWDvK"/>
+</div>
+<span class="inline-block bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm mb-1">Brown, Pack of 6</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold line-clamp-2 leading-snug">Farm Free-Range Organic Eggs</h3>
+</div>
+<div class="mt-space-md pt-space-xs flex items-center justify-between gap-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5">
+<span class="font-price-display text-price-display text-on-surface font-bold">$2.80</span>
+<span class="font-body-sm text-body-sm text-outline line-through">$3.20</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">$0.46/egg</span>
+</div>
+<button class="cart-action-btn flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg shadow-sm font-label-md text-label-md font-bold transition-all">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Add</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- WHY SHOP WITH US SECTION -->
+<section class="w-full px-margin-mobile lg:px-margin py-space-xl">
+<div class="text-center max-w-2xl mx-auto mb-space-lg">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-bold">Neighborhood Standards</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-1">Why Shop with Grocery Mart</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">Engineered for clean conscious eating with modern logistical precision.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Feature 1 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/40 text-secondary flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">agriculture</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold mb-1">Fresh Farm Sourcing</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Direct farm-to-shelf sourcing within 24 hours of harvest, skipping middlemen and multi-day storage.</p>
+</div>
+<div class="mt-space-md pt-space-xs font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span>Audit Verified</span>
+<span class="material-symbols-outlined text-[14px]">done_all</span>
+</div>
+</div>
+<!-- Feature 2 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/40 text-secondary flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">electric_moped</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold mb-1">Fast Local Delivery</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Temperature-controlled active cold chain delivery to your doorstep in 45 minutes or scheduled slots.</p>
+</div>
+<div class="mt-space-md pt-space-xs font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span>Zone #04 Express Hub</span>
+<span class="material-symbols-outlined text-[14px]">near_me</span>
+</div>
+</div>
+<!-- Feature 3 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/40 text-secondary flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold mb-1">Secure Payments</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">100% encrypted instant checkout with UPI, Credit Cards, Apple Pay, NetBanking, and Cash on Delivery.</p>
+</div>
+<div class="mt-space-md pt-space-xs font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span>PCI-DSS Compliant</span>
+<span class="material-symbols-outlined text-[14px]">lock</span>
+</div>
+</div>
+<!-- Feature 4 -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/40 text-secondary flex items-center justify-center mb-space-md">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">sync</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold mb-1">Easy Ordering</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">One-click reorders, custom weekly milk and veggie subscriptions, plus an instant replacement guarantee.</p>
+</div>
+<div class="mt-space-md pt-space-xs font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span>Zero Questions Asked</span>
+<span class="material-symbols-outlined text-[14px]">thumb_up</span>
+</div>
+</div>
+</div>
+</section>
+<!-- TRUST & LOCAL PROMISE STRIP -->
+<section class="w-full px-margin-mobile lg:px-margin pb-space-xl">
+<div class="w-full rounded-2xl bg-primary text-on-primary p-space-lg lg:p-space-xl shadow-md">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg items-center divide-y md:divide-y-0 lg:divide-x divide-primary-container">
+<div class="flex items-center gap-space-md pt-space-sm md:pt-0">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">store</span>
+</div>
+<div>
+<div class="font-label-lg text-label-lg font-bold">Local Neighborhood Store</div>
+<div class="font-body-sm text-body-sm text-on-primary-container">Indiranagar Hub #04 Active</div>
+</div>
+</div>
+<div class="flex items-center gap-space-md pt-space-sm md:pt-0 lg:pl-space-lg">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">verified</span>
+</div>
+<div>
+<div class="font-label-lg text-label-lg font-bold">100% Certified Organic</div>
+<div class="font-body-sm text-body-sm text-on-primary-container">Zero chemical pesticides</div>
+</div>
+</div>
+<div class="flex items-center gap-space-md pt-space-sm md:pt-0 lg:pl-space-lg">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">compost</span>
+</div>
+<div>
+<div class="font-label-lg text-label-lg font-bold">Zero Waste Packaging</div>
+<div class="font-body-sm text-body-sm text-on-primary-container">Plastic-free craft crates</div>
+</div>
+</div>
+<div class="flex items-center gap-space-md pt-space-sm md:pt-0 lg:pl-space-lg">
+<div class="w-12 h-12 rounded-xl bg-primary-container text-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">currency_exchange</span>
+</div>
+<div>
+<div class="font-label-lg text-label-lg font-bold">Instant 60-Sec Refund</div>
+<div class="font-body-sm text-body-sm text-on-primary-container">No questions return policy</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- STORE LOCATOR & LIVE DISPATCH MAP STRIP -->
+<section class="w-full px-margin-mobile lg:px-margin pb-space-lg">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md bg-surface-container-lowest rounded-2xl p-space-md shadow-sm items-center">
+<div class="lg:col-span-4 p-space-sm lg:p-space-md">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest font-bold">Physical Hub &amp; Farm Depots</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold mt-1">Order pickup or live cold-chain express</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">
+          Prefer to pick up on your drive home? Order ahead and our staff will load temperature-sealed crates into your vehicle in under 2 minutes.
+        </p>
+<div class="mt-space-md flex flex-col gap-2 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">location_on</span>
+<span>Plot 42, 12th Main Road, HAL 2nd Stage, Indiranagar</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">alarm</span>
+<span>Pickup Drive-Thru: 6:30 AM – 10:00 PM Daily</span>
+</div>
+</div>
+</div>
+<div class="lg:col-span-8">
+<div class="w-full h-56 sm:h-72 rounded-xl bg-cover bg-center shadow-inner" data-location="Indiranagar, Bangalore, Karnataka, India" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAUd2ZdbBSA6SRIvPv4zffkCytHZ5q7lPKSvQLHgTIcqUPXQMVRRO8g8ml-lTJjh84RPxMjpbPsFwYqyG7Kc2W6OXzLTssp4mqFHarxnp1sfb3NvuiZVaOJNwocNo2AJD_36iwRgyNsU2EzINgtdM7us9_cW_ok9bObNxPxa983sv_sQ7QI10dNltGMCJGRYm4j9nq3SHsDliYamV-IaAwiwLfa1EtMCi2JAhf_OMVo6iSv23e-m9Dn')"></div>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Simple interactive filter tabs logic
+  document.addEventListener('DOMContentLoaded', function() {
+    const filterButtons = document.querySelectorAll('#filter-pill-container button');
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-primary', 'text-on-primary');
+          b.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+        });
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+      });
+    });
+
+    // Quick add to cart toggle simulation
+    const addButtons = document.querySelectorAll('.cart-action-btn');
+    addButtons.forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const span = this.querySelector('span:last-child');
+        if (span && span.textContent === 'Add') {
+          span.textContent = 'Added';
+          this.classList.add('bg-secondary-container', 'text-on-secondary-container');
+          setTimeout(() => {
+            span.textContent = 'Add';
+            this.classList.remove('bg-secondary-container', 'text-on-secondary-container');
+          }, 2000);
+        }
+      });
+    });
+  });
+</script></main><footer class="w-full bg-surface-container-low mt-space-xl"><div class="w-full px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-lg mb-space-xl"><div class="lg:col-span-2 flex flex-col gap-space-md pr-space-lg"><div class="flex items-center gap-space-sm"><img alt="Grocery Mart Logo" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WL_IGVvV7LgetZ_7R3J03SvwQRP8y_kcpEQSYYp9WPKMXtKZXdclpLRnxlls8GZjamjanbVXpbM1oIbbfa-rmBVWGfOuy7FlsebwTWG2cRCup1ySCoQoeuUVTcoflFVFe2XieHtO76Ut2_0hDzwCGH3volESSLZZIeME8LRipI60FkzltN50PvK_Fx5aVG4iz9a3ou7LbZ_6agVygHtxAvA3NdmHEhwXL09WUTcaIG1AOiSmwsuRCMxlk"/><span class="font-headline-sm text-headline-sm text-primary">Grocery Mart</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-sm">Locally grown, hand-sorted produce and clean pantry essentials delivered to your doorstep in 2 hours or scheduled at your convenience.</p><div class="flex items-center gap-space-md pt-space-xs"><div class="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary bg-surface-container px-space-sm py-1 rounded-full"><span class="material-symbols-outlined text-[16px]">verified</span>100% Certified Organic</div><div class="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary bg-surface-container px-space-sm py-1 rounded-full"><span class="material-symbols-outlined text-[16px]">recycling</span>Zero Waste Packaging</div></div></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-sm">Produce &amp; Aisles</h4><ul class="space-y-space-xs font-body-md text-body-md text-on-surface-variant"><li><a class="hover:text-primary transition-colors" data-path="fresh-vegetables" href="#">Root &amp; Leafy Greens</a></li><li><a class="hover:text-primary transition-colors" data-path="farm-fruits" href="#">Seasonal Orchard Fruits</a></li><li><a class="hover:text-primary transition-colors" data-path="dairy-and-eggs" href="#">Artisanal Cheeses &amp; Milk</a></li><li><a class="hover:text-primary transition-colors" data-path="bakery-and-sourdough" href="#">Slow-Ferment Sourdough</a></li><li><a class="hover:text-primary transition-colors" data-path="cold-pressed-oils" href="#">Extra Virgin Wood Pressed</a></li></ul></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-sm">Customer Care</h4><ul class="space-y-space-xs font-body-md text-body-md text-on-surface-variant"><li><a class="hover:text-primary transition-colors" data-path="delivery-faq" href="#">Delivery Zones &amp; Slots</a></li><li><a class="hover:text-primary transition-colors" data-path="organic-promise" href="#">Quality &amp; Farm Audits</a></li><li><a class="hover:text-primary transition-colors" data-path="customer-orders" href="#">Track Live Order</a></li><li><a class="hover:text-primary transition-colors" data-path="support-chat" href="#">Returns &amp; Instant Refunds</a></li><li><a class="hover:text-primary transition-colors" data-path="corporate-orders" href="#">Bulk &amp; Institutional</a></li></ul></div><div class="flex flex-col gap-space-sm"><h4 class="font-title-md text-title-md text-on-surface">Fresh Harvest News</h4><p class="font-body-sm text-body-sm text-on-surface-variant">Receive seasonal box releases, farm harvest updates, and weekly exclusive discount codes.</p><div class="flex flex-col gap-space-xs"><input class="w-full px-space-md py-2 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Enter your email" type="email"/><button class="w-full bg-primary text-on-primary font-label-md text-label-md py-2 rounded-lg hover:bg-primary-container transition-colors" type="button">Subscribe</button></div></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm"><div class="flex flex-wrap items-center gap-space-md"><span>© 2025 Grocery Mart Direct Ltd. All rights reserved.</span><span class="hidden sm:inline">•</span><span>Express Hub: Indiranagar Zone #4</span></div><div class="flex items-center gap-space-md font-label-sm text-label-sm"><span class="text-on-surface-variant">Payment Methods: UPI • Apple Pay • Visa • Mastercard • NetBanking</span></div></div></div></footer></body></html>

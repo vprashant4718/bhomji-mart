@@ -94,6 +94,8 @@ const productSchema = new Schema<IProduct>(
 
 // Compound text index for search queries
 productSchema.index({ name: 'text', description: 'text' });
+productSchema.index({ isActive: 1, category: 1 });
+productSchema.index({ isActive: 1, isPopular: -1 });
 
 productSchema.pre('validate', function (next) {
   if (this.name && (!this.slug || this.isModified('name'))) {

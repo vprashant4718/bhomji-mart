@@ -1,0 +1,310 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
+import { useLocation } from '../../context/LocationContext';
+import { api } from '../../lib/api';
+const DEFAULT_AISLES = [
+  { name: 'Atta, Rice & Dals', slug: 'atta-rice-dals' },
+  { name: 'Dairy, Bread & Eggs', slug: 'dairy-bread-eggs' },
+  { name: 'Fresh Fruits & Vegetables', slug: 'fruits-vegetables' },
+  { name: 'Oils & Masalas', slug: 'oils-masalas' },
+  { name: 'Snacks & Munchies', slug: 'snacks-munchies' },
+  { name: 'Beverages', slug: 'beverages' },
+  { name: 'Instant Food', slug: 'instant-food' },
+  { name: 'Cleaning & Household', slug: 'household-care' },
+];
+
+export const Navbar: React.FC = () => {
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const { itemCount, subtotal, openCartDrawer } = useCart();
+  const { location, openLocationModal } = useLocation();
+
+  const [categories, setCategories] = useState<Array<{ name: string; slug: string }>>(DEFAULT_AISLES);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
+  // Fetch real categories from database
+  useEffect(() => {
+    async function loadNavCategories() {
+      try {
+        const res = await api.getCategories();
+        if (res.success && res.categories && res.categories.length > 0) {
+          setCategories(res.categories.map((c: any) => ({ name: c.name, slug: c.slug })));
+        }
+      } catch (err) {
+        // Fallback to default
+      }
+    }
+    loadNavCategories();
+  }, []);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleOutside = () => setIsUserMenuOpen(false);
+    window.addEventListener('click', handleOutside);
+    return () => window.removeEventListener('click', handleOutside);
+  }, []);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
+
+  return (
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+        {/* Top notification announcement bar */}
+        <div className="bg-primary text-on-primary px-4 sm:px-8 text-body-sm font-body-sm">
+          <div className="w-full flex items-center justify-between h-9">
+            <div className="flex items-center gap-space-md">
+              <span className="flex items-center gap-space-xs font-label-md text-label-md">
+                <span className="material-symbols-outlined text-[16px] text-secondary-container">local_shipping</span>
+                Free 2-Hour Delivery on Orders Over ₹500
+              </span>
+              <span className="hidden md:inline text-on-primary-container text-body-sm font-body-sm">•</span>
+              <span className="hidden md:inline text-on-primary-container text-body-sm font-body-sm">
+                Farm-to-fork verified organic supply
+              </span>
+            </div>
+            <div className="flex items-center gap-space-md font-label-md text-label-md">
+              <span className="flex items-center gap-space-xs">
+                <span className="material-symbols-outlined text-[16px] text-secondary-container">schedule</span>
+                Open today: 7:00 AM - 9:30 PM
+              </span>
+              <a
+                href="http://localhost:5173"
+                target="_blank"
+                rel="noreferrer"
+                className="hidden lg:inline-flex items-center gap-space-xs text-secondary-fixed hover:underline"
+              >
+                Store Admin →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Navbar */}
+        <div className="h-20 w-full px-4 sm:px-8 flex items-center justify-between gap-space-md">
+          {/* Logo & Delivery Location */}
+          <div className="flex items-center gap-space-lg">
+            <Link href="/" className="flex items-center gap-space-sm group">
+              <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm group-hover:scale-105 transition-transform">
+                <span className="material-symbols-outlined text-[24px]">eco</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">
+                  Grocery Mart
+                </span>
+                <span className="font-label-sm text-label-sm text-secondary leading-none uppercase tracking-widest mt-0.5">
+                  Farm &amp; Fresh
+                </span>
+              </div>
+            </Link>
+
+            {/* Delivering To pill */}
+            <div
+              onClick={(e) => {
+                e.stopPropagation();
+                openLocationModal();
+              }}
+              className="hidden md:flex items-center gap-space-xs bg-surface-container-low hover:bg-surface-container px-space-md py-space-sm rounded-full cursor-pointer transition-all border border-surface-container shadow-2xs hover:shadow-xs group"
+              title="Click to change delivery pincode or detect current location"
+            >
+              <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                <span className="material-symbols-outlined text-[16px]">location_on</span>
+              </div>
+              <div className="flex flex-col text-left">
+                <div className="flex items-center gap-1">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">Delivering to</span>
+                  {!location.isServiceable && (
+                    <span className="text-[10px] bg-error-container text-on-error-container font-bold px-1.5 rounded-full">
+                      Unavailable
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="font-label-md text-label-md text-on-surface group-hover:text-primary flex items-center gap-1 text-left font-bold"
+                >
+                  <span className="truncate max-w-[170px]">
+                    {location.area || location.city}, {location.pincode}
+                  </span>
+                  <span className="material-symbols-outlined text-[16px] text-outline group-hover:text-primary transition-colors">
+                    expand_more
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Search bar */}
+          <form onSubmit={handleSearch} className="flex-1 max-w-xl mx-space-md hidden md:block">
+            <div className="relative flex items-center">
+              <div className="absolute left-space-md flex items-center pointer-events-none">
+                <span className="material-symbols-outlined text-outline text-[20px]">search</span>
+              </div>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search heirloom tomatoes, farm eggs, cold-pressed olive oils..."
+                className="w-full pl-10 pr-24 py-2.5 bg-surface-container-low rounded-full font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition-all"
+              />
+              <div className="absolute right-space-sm flex items-center">
+                <span className="bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-space-sm py-0.5 rounded-full">
+                  All Aisles
+                </span>
+              </div>
+            </div>
+          </form>
+
+          {/* Right Action Icons */}
+          <div className="flex items-center gap-space-md">
+            <Link
+              href="/orders"
+              className="hidden sm:flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm"
+            >
+              <span className="material-symbols-outlined text-[20px]">receipt_long</span>
+              <span>My Orders</span>
+            </Link>
+
+            {/* Account / User */}
+            <div className="relative" onClick={(e) => e.stopPropagation()}>
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm"
+                >
+                  <div className="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs uppercase">
+                    {user.name.charAt(0)}
+                  </div>
+                  <span className="hidden lg:inline truncate max-w-[100px]">{user.name}</span>
+                  <span className="material-symbols-outlined text-[16px]">expand_more</span>
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm"
+                >
+                  <span className="material-symbols-outlined text-[22px]">account_circle</span>
+                  <span className="hidden lg:inline">Sign In</span>
+                </Link>
+              )}
+
+              {/* Account Dropdown */}
+              {isUserMenuOpen && user && (
+                <div className="absolute right-0 mt-2 w-56 bg-surface-container-lowest rounded-2xl shadow-xl border border-surface-container py-2 animate-in fade-in z-50">
+                  <div className="px-4 py-2.5 border-b border-surface-container-low">
+                    <p className="text-label-sm font-label-sm text-on-surface-variant">Signed in as</p>
+                    <p className="text-label-md font-label-md text-on-surface font-bold truncate">{user.name}</p>
+                    <p className="text-body-sm font-body-sm text-on-surface-variant truncate">{user.email}</p>
+                  </div>
+                  <Link
+                    href="/orders"
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-2 text-body-md text-on-surface hover:bg-surface-container-low font-medium"
+                  >
+                    <span className="material-symbols-outlined text-[18px] text-secondary">receipt_long</span>
+                    My Orders
+                  </Link>
+                  <Link
+                    href="/profile"
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-4 py-2 text-body-md text-on-surface hover:bg-surface-container-low font-medium"
+                  >
+                    <span className="material-symbols-outlined text-[18px] text-secondary">person</span>
+                    Profile &amp; Addresses
+                  </Link>
+                  {user.role === 'admin' && (
+                    <a
+                      href="http://localhost:5173"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2.5 px-4 py-2 text-body-md text-primary font-bold hover:bg-surface-container-low"
+                    >
+                      <span className="material-symbols-outlined text-[18px] text-primary">admin_panel_settings</span>
+                      Admin Dashboard
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      logout();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-4 py-2 text-body-md text-error hover:bg-error-container/20 font-medium text-left border-t border-surface-container-low mt-1"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">logout</span>
+                    Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Shopping Cart Pill */}
+            <button
+              type="button"
+              onClick={openCartDrawer}
+              className="flex items-center gap-space-sm bg-primary text-on-primary hover:bg-primary-container px-space-md py-2.5 rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-all active:scale-95"
+            >
+              <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
+              <div className="flex items-center gap-space-xs">
+                <span className="font-label-md text-label-md font-bold">₹{subtotal.toFixed(0)}</span>
+                <span className="bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-1.5 py-0.2 rounded-full font-bold">
+                  {itemCount}
+                </span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Location Quick Bar */}
+        <div
+          onClick={openLocationModal}
+          className="md:hidden flex items-center justify-between px-4 py-1.5 bg-surface-container-low border-t border-surface-container text-xs cursor-pointer hover:bg-surface-container transition-colors"
+        >
+          <div className="flex items-center gap-1.5 text-on-surface truncate">
+            <span className="material-symbols-outlined text-[16px] text-primary shrink-0">location_on</span>
+            <span className="text-on-surface-variant font-medium">Delivering to:</span>
+            <span className="font-bold truncate">{location.area || location.city}, {location.pincode}</span>
+            {!location.isServiceable && (
+              <span className="text-[10px] bg-error-container text-on-error-container font-bold px-1.5 rounded-full">
+                Unavailable
+              </span>
+            )}
+          </div>
+          <span className="material-symbols-outlined text-[16px] text-primary shrink-0">expand_more</span>
+        </div>
+
+        {/* Sub-Aisles Horizontal Bar */}
+        <nav className="w-full px-4 sm:px-8 overflow-x-auto flex items-center gap-space-xs bg-surface-container-low/80 backdrop-blur-md h-11 border-t border-surface-container-high/40">
+          <Link
+            href="/products"
+            className="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors"
+          >
+            All Products
+          </Link>
+          {categories.map((aisle) => (
+            <Link
+              key={aisle.slug}
+              href={`/products?category=${aisle.slug}`}
+              className="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors"
+            >
+              {aisle.name}
+            </Link>
+          ))}
+        </nav>
+      </header>
+
+    </>
+  );
+};

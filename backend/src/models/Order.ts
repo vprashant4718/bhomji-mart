@@ -170,5 +170,9 @@ const orderSchema = new Schema<IOrder>(
   }
 );
 
+// Compound indexes for user order history & admin dashboard performance
+orderSchema.index({ customer: 1, createdAt: -1 });
+orderSchema.index({ orderStatus: 1, createdAt: -1 });
+
 export const Order: Model<IOrder> =
   mongoose.models.Order || mongoose.model<IOrder>('Order', orderSchema);

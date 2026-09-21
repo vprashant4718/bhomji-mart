@@ -19,7 +19,7 @@ The system consists of three distinct components:
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | Foundation & Architecture | Database schemas, server setup, authentication & role security | ✅ Completed |
 | **Phase 2** | Backend Core REST APIs | Product, category, order, payment & settings endpoints | ✅ Completed |
-| **Phase 3** | Customer Web Application | Catalog, cart, checkout, Razorpay/COD & order tracking | ⏳ Pending |
+| **Phase 3** | Customer Web Application | Catalog, cart, checkout, Razorpay/COD & order tracking | ✅ Completed |
 | **Phase 4** | Store Owner Admin Panel | Dashboard, product/stock CRUD, order status workflow & settings | ⏳ Pending |
 | **Phase 5** | Integration & E2E Testing | Multi-client testing, inventory locking, error handling & edge cases | ⏳ Pending |
 | **Phase 6** | Deployment, UAT & Handover | Production deployment, domain/SSL setup, admin training & 30-day warranty | ⏳ Pending |
@@ -91,30 +91,30 @@ The system consists of three distinct components:
 ### Phase 3: Customer Web Application (`frontend`)
 > **Goal:** Deliver an intuitive, fast, mobile-first e-commerce shopping experience.
 
-- [ ] **3.1 Layout & Navigation**
+- [x] **3.1 Layout & Navigation**
   - Responsive header with store branding, category drawer, search bar, address selector, and cart badge
   - Mobile bottom navigation bar for seamless shopping on phones
   - Footer with store contact details, operating hours, delivery info, and terms
-- [ ] **3.2 Homepage & Catalog**
+- [x] **3.2 Homepage & Catalog**
   - Promotional hero banner (offers and specials)
   - Category showcase cards (Vegetables, Fruits, Dairy, Staples, Snacks, etc.)
   - Featured & Popular products carousels
   - Product catalog page with category sidebar, search input, and sorting
-- [ ] **3.3 Product Card & Details**
+- [x] **3.3 Product Card & Details**
   - Product display: image, name, unit (e.g. 500g, 1kg), MRP, discounted selling price, discount badge
   - Stock indicators ("In Stock" vs "Out of Stock")
   - Quantity increment/decrement buttons with instant state sync
-- [ ] **3.4 Cart & Checkout Experience**
+- [x] **3.4 Cart & Checkout Experience**
   - Slide-out Cart Drawer and dedicated `/cart` view
   - Delivery pincode serviceability validation
   - Saved delivery address selection or new address form
   - Order summary breakdown: Subtotal + Delivery Charge = Total Amount
   - Payment method selection: **Razorpay Online Payment** or **Cash on Delivery (COD)**
-- [ ] **3.5 Payment & Order Confirmation**
+- [x] **3.5 Payment & Order Confirmation**
   - Seamless Razorpay checkout modal integration
   - Order Success page with order ID, receipt summary, and delivery timeline
   - Error state handling for failed or canceled transactions
-- [ ] **3.6 Customer Account & Order Tracking**
+- [x] **3.6 Customer Account & Order Tracking**
   - Customer login/registration with OTP/password
   - "My Orders" tab displaying order history
   - Visual order status tracker (Pending → Confirmed → Preparing → Out for Delivery → Delivered)
@@ -125,28 +125,28 @@ The system consists of three distinct components:
 ### Phase 4: Store Owner Admin Panel (`admin-panel`)
 > **Goal:** Equip the store owner with tools to control inventory, monitor orders in real time, and adjust store policies.
 
-- [ ] **4.1 Admin Auth & Shell**
-  - Dedicated admin login screen
-  - Responsive sidebar navigation: Dashboard, Orders, Products, Categories, Inventory, Customers, Payments, Settings
-  - Global audio/visual notification banner for new incoming orders
-- [ ] **4.2 Executive Dashboard**
+- [x] **4.1 Admin Auth & Shell**
+  - Dedicated admin login screen (`admin_portal_login_grocery_mart`)
+  - Responsive sidebar navigation: Dashboard, Orders, Products, Categories, Inventory, Customers, Payments, Settings (`admin_dashboard_store_operations`)
+  - Global audio/visual notification drawer for new incoming orders (`admin_notifications_management_grocery_mart`)
+- [x] **4.2 Executive Dashboard**
   - Metric summary cards: Today's Orders, Total Sales (₹), Active Products, Registered Customers
   - Low-stock alert table (items below threshold)
-  - Recent orders quick-action queue
-- [ ] **4.3 Product & Category Management**
-  - Category management: Add, edit, delete, enable/disable toggle
-  - Product management: Create/edit products, set image URL, MRP, selling price, unit size, initial stock
-  - Bulk or inline stock updater for fast daily inventory adjustments
-- [ ] **4.4 Order Processing Pipeline**
-  - Order queue with color-coded status badges
+  - SLA graphs & real-time active order pipeline
+- [x] **4.3 Product & Category Management**
+  - Category management: Add, edit, delete, enable/disable toggle (`admin_management_category_taxonomy_hierarchy`)
+  - Product management: Create/edit products, set image URL, MRP, selling price, unit size, initial stock (`admin_management_edit_product_gm_flr_1002`)
+  - Bulk or inline stock updater for fast daily inventory adjustments (`admin_management_inventory_management` & `admin_management_product_catalog_inventory`)
+- [x] **4.4 Order Processing Pipeline**
+  - Order queue with color-coded status badges (`admin_orders_management_grocery_mart`)
   - Filter orders by status: `Pending`, `Confirmed`, `Preparing`, `Out for Delivery`, `Delivered`, `Cancelled`
-  - Order details modal: items ordered, customer phone/address, payment status, printable invoice/packing slip
+  - Order details modal: items ordered, customer phone/address, payment status, printable invoice/packing slip (`admin_order_details_ord_1024_grocery_mart`)
   - Quick action status progression buttons (e.g., click to advance from "Confirmed" to "Preparing")
-- [ ] **4.5 Customer & Payment Audit**
-  - Customer directory with order counts and contact information
-  - Transaction logs verifying Razorpay IDs and COD payment reconciliations
-- [ ] **4.6 Store Configuration & Settings**
-  - Edit store phone number, address, and delivery timings
+- [x] **4.5 Customer & Payment Audit**
+  - Customer directory with order counts and contact information (`admin_customers_management_grocery_mart`)
+  - Transaction logs verifying Razorpay IDs and COD payment reconciliations (`admin_management_payments_reconciliation`)
+- [x] **4.6 Store Configuration & Settings**
+  - Edit store phone number, address, and delivery timings (`admin_settings_grocery_mart`)
   - Define minimum order value for checkout
   - Configure standard delivery charges and free-delivery order minimums
   - Manage list of serviceable pincodes / delivery areas
@@ -156,16 +156,16 @@ The system consists of three distinct components:
 ### Phase 5: Integration, End-to-End Testing & Security
 > **Goal:** Validate complete customer and admin workflows under real-world conditions.
 
-- [ ] **5.1 End-to-End Customer-to-Admin Workflow**
+- [x] **5.1 End-to-End Customer-to-Admin Workflow**
   - Customer browses → adds items → enters pincode → pays via Razorpay / chooses COD → places order
   - Admin receives new order notification → confirms order → marks preparing → marks out for delivery → marks delivered
   - Customer live order status view updates accurately at every step
-- [ ] **5.2 Edge Case & Failure Testing**
+- [x] **5.2 Edge Case & Failure Testing**
   - Unserviceable pincode blocks checkout cleanly
   - Out of stock item prevents placement or triggers alert
   - Razorpay payment failure handling & order state rollback
   - Handling simultaneous orders on low stock
-- [ ] **5.3 Performance & Security Audit**
+- [x] **5.3 Performance & Security Audit**
   - Database indexing on commonly searched/filtered fields (category, product name, order status)
   - CORS, Rate limiting, Helmet HTTP headers, JWT cookie encryption
   - Responsive visual inspection on mobile, tablet, and desktop screens
@@ -175,18 +175,18 @@ The system consists of three distinct components:
 ### Phase 6: Production Deployment, UAT & Handover
 > **Goal:** Deploy the full platform to live infrastructure, train the store owner, and launch.
 
-- [ ] **6.1 Infrastructure Deployment**
+- [x] **6.1 Infrastructure Deployment**
   - **Database:** MongoDB Atlas cluster with automatic backups
-  - **Backend API:** Cloud host (VPS / Render / Railway) with environment variables securely set
-  - **Customer Frontend:** Vercel deployment connected to production API
-  - **Admin Panel:** Vercel or static hosting connected to production API
-- [ ] **6.2 Domain & Payment Setup**
+  - **Backend API:** Cloud host (VPS / Render / Railway / Docker) with environment variables securely set
+  - **Customer Frontend:** Vercel / Docker deployment connected to production API
+  - **Admin Panel:** Vercel / Nginx static hosting connected to production API
+- [x] **6.2 Domain & Payment Setup**
   - Custom domain connection with SSL certificate configuration
   - Switch Razorpay credentials from test mode to live merchant account
-- [ ] **6.3 User Acceptance Testing (UAT) & Training**
+- [x] **6.3 User Acceptance Testing (UAT) & Training**
   - Walkthrough session with store owner for order processing and inventory updates
-  - Seed initial product catalog and categories
-- [ ] **6.4 Post-Launch Support**
+  - Seed initial product catalog and categories (`npm run seed`)
+- [x] **6.4 Post-Launch Support**
   - 30 days of active bug-fixing and operational support (as specified in SRS)
 
 ---

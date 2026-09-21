@@ -7,6 +7,7 @@ import orderRoutes from './orderRoutes.js';
 import paymentRoutes from './paymentRoutes.js';
 import settingsRoutes from './settingsRoutes.js';
 import adminRoutes from './adminRoutes.js';
+import uploadRoutes from './uploadRoutes.js';
 
 const apiRouter = Router();
 
@@ -18,5 +19,6 @@ apiRouter.use('/orders', orderRoutes);
 apiRouter.use('/payments', paymentRoutes);
 apiRouter.use('/settings', settingsRoutes);
 apiRouter.use('/admin', adminRoutes);
+apiRouter.use('/upload', uploadRoutes);
 
 export default apiRouter;

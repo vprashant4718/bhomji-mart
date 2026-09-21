@@ -34,10 +34,25 @@ import {
 import { updateOrderStatusSchema } from '../validations/orderValidation.js';
 import { updateSettingsSchema } from '../validations/settingsValidation.js';
 
+import {
+  getDashboardStats,
+  getAdminCustomers,
+  getAdminPayments,
+} from '../controllers/adminController.js';
+
 const router = Router();
 
 // Protect ALL routes under /api/admin with JWT auth + Admin role
 router.use(requireAuth, requireAdmin);
+
+// Operations Telemetry & Dashboard Stats
+router.get('/stats', getDashboardStats);
+
+// Customer Directory
+router.get('/customers', getAdminCustomers);
+
+// Payments & Reconciliation
+router.get('/payments', getAdminPayments);
 
 // Category Management
 router.get('/categories', getAdminCategories);

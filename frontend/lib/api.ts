@@ -1,0 +1,197 @@
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+
+interface RequestOptions extends RequestInit {
+  data?: any;
+}
+
+async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+  const { data, headers, ...customConfig } = options;
+
+  // Retrieve token from localStorage as fallback for cross-domain dev
+  const token = typeof window !== 'undefined' ? localStorage.getItem('bm_token') : null;
+
+  const defaultHeaders: HeadersInit = {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...headers,
+  };
+
+  const config: RequestInit = {
+    ...customConfig,
+    headers: defaultHeaders,
+    credentials: 'include', // Ensures HTTP-only cookie is sent
+  };
+
+  if (data) {
+    config.body = JSON.stringify(data);
+  }
+
+  const url = `${API_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+
+  const response = await fetch(url, config);
+
+  const result = await response.json().catch(() => ({
+    success: false,
+    message: 'Failed to parse JSON response from server',
+  }));
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Something went wrong with the request');
+  }
+
+  return result as T;
+}
+
+export const api = {
+  // Auth
+  register: (data: { name: string; email: string; phone: string; password: string }) =>
+    request<{ success: boolean; token: string; user: any }>('/auth/register', {
+      method: 'POST',
+      data,
+    }),
+
+  login: (data: { email: string; password: string }) =>
+    request<{ success: boolean; token: string; user: any }>('/auth/login', {
+      method: 'POST',
+      data,
+    }),
+
+  logout: () =>
+    request<{ success: boolean; message: string }>('/auth/logout', {
+      method: 'POST',
+    }),
+
+  getMe: () =>
+    request<{ success: boolean; user: any }>('/auth/me', {
+      method: 'GET',
+    }),
+
+  updateProfile: (data: { name?: string; phone?: string }) =>
+    request<{ success: boolean; user: any }>('/auth/profile', {
+      method: 'PUT',
+      data,
+    }),
+
+  // Addresses
+  getAddresses: () =>
+    request<{ success: boolean; count: number; addresses: any[] }>('/addresses', {
+      method: 'GET',
+    }),
+
+  createAddress: (data: any) =>
+    request<{ success: boolean; address: any }>('/addresses', {
+      method: 'POST',
+      data,
+    }),
+
+  updateAddress: (id: string, data: any) =>
+    request<{ success: boolean; address: any }>(`/addresses/${id}`, {
+      method: 'PUT',
+      data,
+    }),
+
+  deleteAddress: (id: string) =>
+    request<{ success: boolean; message: string }>(`/addresses/${id}`, {
+      method: 'DELETE',
+    }),
+
+  // Categories
+  getCategories: () =>
+    request<{ success: boolean; count: number; categories: any[] }>('/categories', {
+      method: 'GET',
+    }),
+
+  // Products
+  getProducts: (params?: Record<string, any>) => {
+    const query = params
+      ? '?' +
+        Object.entries(params)
+          .filter(([_, v]) => v !== undefined && v !== null && v !== '')
+          .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+          .join('&')
+      : '';
+    return request<{
+      success: boolean;
+      products: any[];
+      pagination: { total: number; page: number; limit: number; pages: number };
+    }>(`/products${query}`, { method: 'GET' });
+  },
+
+  getProductBySlugOrId: (idOrSlug: string) =>
+    request<{ success: boolean; product: any }>(`/products/${idOrSlug}`, {
+      method: 'GET',
+    }),
+
+  // Settings & Pincode
+  getSettings: () =>
+    request<{ success: boolean; settings: any }>('/settings', {
+      method: 'GET',
+    }),
+
+  validatePincode: (pincode: string) =>
+    request<{ success: boolean; pincode: string; isServiceable: boolean; message: string }>(
+      '/orders/validate-pincode',
+      { method: 'POST', data: { pincode } }
+    ),
+
+  // Orders & Cart
+  getCheckoutSummary: (items: Array<{ productId: string; quantity: number }>, pincode?: string) =>
+    request<{
+      success: boolean;
+      summary: {
+        itemCount: number;
+        subtotal: number;
+        deliveryFee: number;
+        total: number;
+        minimumOrderValue: number;
+        freeDeliveryThreshold: number;
+        isMinOrderMet: boolean;
+        isPincodeServiceable: boolean;
+        serviceablePincodes: string[];
+      };
+      items: any[];
+    }>('/orders/checkout-summary', { method: 'POST', data: { items, pincode } }),
+
+  createOrder: (data: {
+    items: Array<{ productId: string; quantity: number }>;
+    addressId?: string;
+    shippingAddress?: any;
+    paymentMethod: 'COD' | 'ONLINE';
+    notes?: string;
+  }) =>
+    request<{
+      success: boolean;
+      message?: string;
+      order: any;
+      razorpay?: { orderId: string; amount: number; currency: string; keyId: string; isMock: boolean };
+    }>('/orders', { method: 'POST', data }),
+
+  getMyOrders: () =>
+    request<{ success: boolean; count: number; orders: any[] }>('/orders/my-orders', {
+      method: 'GET',
+    }),
+
+  getOrderById: (id: string) =>
+    request<{ success: boolean; order: any; payment: any }>(`/orders/${id}`, {
+      method: 'GET',
+    }),
+
+  // Payments
+  createRazorpayOrder: (orderId: string) =>
+    request<{ success: boolean; razorpay: any; order: any }>('/payments/razorpay/create-order', {
+      method: 'POST',
+      data: { orderId },
+    }),
+
+  verifyRazorpayPayment: (data: {
+    orderId: string;
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+  }) =>
+    request<{ success: boolean; message: string; order: any }>('/payments/razorpay/verify', {
+      method: 'POST',
+      data,
+    }),
+};

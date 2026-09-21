@@ -3,8 +3,10 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
+import mongoose from 'mongoose';
 import { ENV } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { apiLimiter } from './middleware/rateLimiter.js';
 import apiRouter from './routes/index.js';
 
 export const createApp = (): Application => {
@@ -53,17 +55,27 @@ export const createApp = (): Application => {
 
   // Health check endpoint
   app.get('/api/health', (_req: Request, res: Response) => {
+    const dbStatusMap: Record<number, string> = {
+      0: 'disconnected',
+      1: 'connected',
+      2: 'connecting',
+      3: 'disconnecting',
+    };
+    const dbState = dbStatusMap[mongoose.connection.readyState] || 'unknown';
+
     res.status(200).json({
       success: true,
       message: 'Bhomji Mart Grocery API is operating smoothly',
       timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.floor(process.uptime()),
+      database: dbState,
       environment: ENV.NODE_ENV,
       version: '1.0.0',
     });
   });
 
-  // Mount API modules
-  app.use('/api', apiRouter);
+  // Mount API modules with rate limiting
+  app.use('/api', apiLimiter, apiRouter);
 
 
   // 404 Route Not Found

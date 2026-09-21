@@ -14,10 +14,12 @@ import {
   updateProfileSchema,
 } from '../validations/authValidation.js';
 
+import { authLimiter } from '../middleware/rateLimiter.js';
+
 const router = Router();
 
-router.post('/register', validateRequest(registerSchema), register);
-router.post('/login', validateRequest(loginSchema), login);
+router.post('/register', authLimiter, validateRequest(registerSchema), register);
+router.post('/login', authLimiter, validateRequest(loginSchema), login);
 router.post('/logout', logout);
 router.get('/me', requireAuth, getMe);
 router.put('/profile', requireAuth, validateRequest(updateProfileSchema), updateProfile);

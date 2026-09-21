@@ -1,0 +1,497 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  apiGetAdminCategories,
+  apiCreateCategory,
+  apiUpdateCategory,
+  apiDeleteCategory,
+  apiUploadImage,
+} from '../lib/api';
+
+export const Categories: React.FC = () => {
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<any | null>(null);
+
+  // Form states
+  const [name, setName] = useState('');
+  const [slug, setSlug] = useState('');
+  const [image, setImage] = useState('');
+  const [description, setDescription] = useState('');
+  const [displayOrder, setDisplayOrder] = useState('1');
+  const [isActive, setIsActive] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploadingImage(true);
+      setError(null);
+      const res = await apiUploadImage(file, 'categories');
+      if (res.success && res.url) {
+        setImage(res.url);
+      }
+    } catch (err: any) {
+      setError(err.message || 'Failed to upload image. Please try again.');
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      setLoading(true);
+      const res = await apiGetAdminCategories();
+      if (res.success && res.categories) {
+        setCategories(res.categories);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const openAddModal = () => {
+    setEditingCategory(null);
+    setName('');
+    setSlug('');
+    setImage('');
+    setDescription('');
+    setDisplayOrder(String(categories.length + 1));
+    setIsActive(true);
+    setError(null);
+    setModalOpen(true);
+  };
+
+  const openEditModal = (cat: any) => {
+    setEditingCategory(cat);
+    setName(cat.name);
+    setSlug(cat.slug);
+    setImage(cat.image || '');
+    setDescription(cat.description || '');
+    setDisplayOrder(String(cat.displayOrder || 1));
+    setIsActive(cat.isActive ?? true);
+    setError(null);
+    setModalOpen(true);
+  };
+
+  const handleNameChange = (val: string) => {
+    setName(val);
+    if (!editingCategory) {
+      setSlug(
+        val
+          .toLowerCase()
+          .replace(/[^\w ]+/g, '')
+          .replace(/ +/g, '-')
+      );
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSaving(true);
+
+    try {
+      const payload = {
+        name,
+        slug: slug.trim() || undefined,
+        image: image.trim() || undefined,
+        description: description.trim() || undefined,
+        displayOrder: Number(displayOrder) || 1,
+        isActive,
+      };
+
+      if (editingCategory) {
+        await apiUpdateCategory(editingCategory._id, payload);
+      } else {
+        await apiCreateCategory(payload);
+      }
+
+      setModalOpen(false);
+      fetchCategories();
+    } catch (err: any) {
+      setError(err.message || 'Failed to save category');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this category? Associated products may be affected.')) return;
+    try {
+      await apiDeleteCategory(id);
+      setCategories((prev) => prev.filter((c) => c._id !== id));
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete category');
+    }
+  };
+
+  return (
+    <div className="flex flex-col w-full gap-space-lg">
+      {/* Page Header & Action Bar */}
+      <header className="p-space-lg bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
+        <div>
+          <div className="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm mb-1 uppercase tracking-wider">
+            <span>Catalog Architecture</span>
+            <span className="material-symbols-outlined text-[14px]">chevron_right</span>
+            <span className="text-primary font-semibold">Taxonomy Matrix</span>
+          </div>
+          <div className="flex items-center gap-space-sm">
+            <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Categories</h1>
+            <span className="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+              Live Storefront Map
+            </span>
+          </div>
+          <p className="font-body-md text-body-md text-on-surface-variant mt-1">
+            Organize taxonomy, product collections, and storefront aisle navigation for Indiranagar Hub #04
+          </p>
+        </div>
+
+        {/* Action CTAs */}
+        <div className="flex flex-wrap items-center gap-space-sm">
+          <button
+            onClick={openAddModal}
+            className="inline-flex items-center gap-space-xs px-space-lg py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-all shadow-md font-label-md text-label-md cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[20px]">add_circle</span>
+            <span>+ Add Category</span>
+          </button>
+        </div>
+      </header>
+
+      {/* KPI Metric Strip */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-space-md">
+        <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex items-center justify-between">
+          <div>
+            <span className="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">
+              Total Categories
+            </span>
+            <div className="flex items-baseline gap-space-xs mt-1">
+              <span className="font-headline-md text-headline-md text-primary font-bold">
+                {categories.length}
+              </span>
+              <span className="font-label-sm text-label-sm text-secondary font-semibold">Aisles</span>
+            </div>
+          </div>
+          <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+            <span className="material-symbols-outlined text-[24px]">category</span>
+          </div>
+        </div>
+
+        <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex items-center justify-between">
+          <div>
+            <span className="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">
+              Active on Storefront
+            </span>
+            <div className="flex items-baseline gap-space-xs mt-1">
+              <span className="font-headline-md text-headline-md text-secondary font-bold">
+                {categories.filter((c) => c.isActive).length}
+              </span>
+              <span className="font-label-sm text-label-sm text-secondary font-semibold">Published</span>
+            </div>
+          </div>
+          <div className="w-10 h-10 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary">
+            <span className="material-symbols-outlined text-[24px]">visibility</span>
+          </div>
+        </div>
+
+        <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex items-center justify-between">
+          <div>
+            <span className="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">
+              Taxonomy Hierarchy
+            </span>
+            <div className="flex items-baseline gap-space-xs mt-1">
+              <span className="font-headline-md text-headline-md text-on-surface font-bold">100%</span>
+              <span className="font-label-sm text-label-sm text-on-surface-variant">Synchronized</span>
+            </div>
+          </div>
+          <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+            <span className="material-symbols-outlined text-[24px]">account_tree</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Categories Table */}
+      <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left font-body-sm text-body-sm">
+            <thead>
+              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant font-label-sm uppercase tracking-wider">
+                <th className="py-3 px-space-md">Order</th>
+                <th className="py-3 px-space-md">Category / Aisle</th>
+                <th className="py-3 px-space-md">Slug URL</th>
+                <th className="py-3 px-space-md">Status</th>
+                <th className="py-3 px-space-md text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant/10">
+              {loading ? (
+                <tr>
+                  <td colSpan={5} className="py-12 text-center text-on-surface-variant">
+                    Loading category taxonomy...
+                  </td>
+                </tr>
+              ) : categories.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-12 text-center text-on-surface-variant">
+                    No categories found. Click "+ Add Category" to create the first aisle.
+                  </td>
+                </tr>
+              ) : (
+                categories
+                  .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
+                  .map((cat) => (
+                    <tr key={cat._id} className="hover:bg-surface-container-low/40 transition-colors">
+                      <td className="py-3 px-space-md font-bold text-on-surface-variant">
+                        #{cat.displayOrder || 1}
+                      </td>
+
+                      <td className="py-3 px-space-md">
+                        <div className="flex items-center gap-space-sm">
+                          <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden shrink-0 border border-outline-variant/30">
+                            {cat.image ? (
+                              <img src={cat.image} alt={cat.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="material-symbols-outlined text-outline text-[20px]">
+                                category
+                              </span>
+                            )}
+                          </div>
+                          <div>
+                            <span className="font-title-md text-body-md text-on-surface font-semibold">
+                              {cat.name}
+                            </span>
+                            {cat.description && (
+                              <p className="text-[11px] text-on-surface-variant truncate max-w-xs">
+                                {cat.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-space-md font-mono text-[12px] text-on-surface-variant">
+                        /category/{cat.slug}
+                      </td>
+
+                      <td className="py-3 px-space-md">
+                        {cat.isActive ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-[11px] font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                            Live
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-[11px]">
+                            Hidden
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-space-md text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => openEditModal(cat)}
+                            className="p-1.5 rounded-lg text-primary hover:bg-primary-fixed transition-colors cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">edit</span>
+                          </button>
+                          <button
+                            onClick={() => handleDelete(cat._id)}
+                            className="p-1.5 rounded-lg text-error hover:bg-error-container transition-colors cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Add / Edit Category Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden border border-outline-variant/30 animate-in fade-in zoom-in-95">
+            <div className="p-space-lg bg-surface-container-low border-b border-outline-variant/20 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary text-[22px]">category</span>
+                <h3 className="font-headline-sm text-title-md text-on-surface font-bold">
+                  {editingCategory ? 'Edit Category' : 'Create New Category'}
+                </h3>
+              </div>
+              <button
+                onClick={() => setModalOpen(false)}
+                className="p-1 rounded-lg hover:bg-surface-container text-on-surface-variant cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-space-lg flex flex-col gap-space-md">
+              {error && (
+                <div className="p-space-sm rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[18px] text-error">error</span>
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label-md text-label-md text-on-surface">Category Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => handleNameChange(e.target.value)}
+                  placeholder="e.g., Dairy & Breakfast"
+                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-space-md">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label-md text-label-md text-on-surface">URL Slug</label>
+                  <input
+                    type="text"
+                    required
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    placeholder="dairy-breakfast"
+                    className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface font-mono text-sm outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label-md text-label-md text-on-surface">Display Sort Order</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={displayOrder}
+                    onChange={(e) => setDisplayOrder(e.target.value)}
+                    className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="font-label-md text-label-md text-on-surface">Category Image</label>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploadingImage}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-secondary-container text-on-secondary-container hover:bg-secondary/20 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">
+                      {uploadingImage ? 'progress_activity' : 'cloud_upload'}
+                    </span>
+                    <span>{uploadingImage ? 'Uploading...' : 'Upload Image'}</span>
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={image}
+                    onChange={(e) => setImage(e.target.value)}
+                    placeholder="Upload image from device or paste URL..."
+                    className="flex-1 bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  {image && (
+                    <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-surface-container shrink-0 bg-surface-container-lowest">
+                      <img src={image} alt="Preview" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setImage('')}
+                        className="absolute inset-0 bg-black/40 text-white flex items-center justify-center opacity-0 hover:opacity-100 transition"
+                        title="Remove image"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">close</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <span className="text-[11px] text-on-surface-variant">
+                  Click &ldquo;Upload Image&rdquo; to pick a photo from your computer/phone.
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="font-label-md text-label-md text-on-surface">Short Description</label>
+                <textarea
+                  rows={2}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Fresh morning essentials, milk, butter, and paneer..."
+                  className="w-full bg-surface-container-low px-4 py-2 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+                <div>
+                  <span className="font-title-md text-body-md text-on-surface font-semibold">
+                    Category Active
+                  </span>
+                  <p className="font-body-sm text-[11px] text-on-surface-variant">
+                    Show this aisle on storefront navigation
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsActive(!isActive)}
+                  className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+                    isActive ? 'bg-secondary' : 'bg-outline-variant'
+                  }`}
+                >
+                  <div
+                    className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                      isActive ? 'translate-x-6' : 'translate-x-0'
+                    }`}
+                  ></div>
+                </button>
+              </div>
+
+              <div className="flex items-center justify-end gap-space-sm pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-space-md py-2 rounded-lg text-on-surface hover:bg-surface-container font-label-md text-label-md cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-space-lg py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md shadow-md cursor-pointer disabled:opacity-50"
+                >
+                  {saving ? 'Saving...' : editingCategory ? 'Update Category' : 'Create Category'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
