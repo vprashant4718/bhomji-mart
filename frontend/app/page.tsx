@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { HeroBanner } from '../components/home/HeroBanner';
 import { CategoryGrid } from '../components/home/CategoryGrid';
 import { FlashDeals } from '../components/home/FlashDeals';
+import { HomeProductFeed } from '../components/home/HomeProductFeed';
 import { TrustPillars } from '../components/home/TrustPillars';
 import { api } from '../lib/api';
 import { Category, Product } from '../lib/types';
@@ -46,19 +47,6 @@ export default function HomePage() {
 
   return (
     <div className="w-full px-4 sm:px-8 flex flex-col">
-      {/* Mobile Location Sub-bar */}
-      <div className="md:hidden -mx-4 -mt-4 px-4 py-2.5 bg-surface-container-low flex items-center justify-between border-b border-surface-container mb-2">
-        <div className="flex items-center gap-1.5 text-body-sm font-body-sm text-on-surface">
-          <span className="material-symbols-outlined text-primary text-[18px]">location_on</span>
-          <span className="font-label-md text-label-md font-semibold truncate max-w-[200px]">
-            Express Local Hub (560038)
-          </span>
-        </div>
-        <span className="text-secondary font-label-sm text-label-sm font-bold bg-secondary-container/40 px-2.5 py-0.5 rounded-full">
-          45-Min Hub
-        </span>
-      </div>
-
       {/* Hero Banner */}
       <HeroBanner />
 
@@ -98,6 +86,9 @@ export default function HomePage() {
               </p>
             </div>
           )}
+
+          {/* Infinite Scroll Products Catalog Feed */}
+          <HomeProductFeed categories={categories} />
 
           {/* Trust Pillars & Physical Store Map Strip */}
           <TrustPillars />

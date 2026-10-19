@@ -23,6 +23,11 @@ export const getDashboardStats = async (
     const todaySales = todayOrders.reduce((sum, order) => sum + (order.total || 0), 0);
     const todayOrderCount = todayOrders.length;
 
+    // Total store revenue and orders
+    const allValidOrders = await Order.find({ orderStatus: { $ne: 'Cancelled' } });
+    const totalRevenue = allValidOrders.reduce((sum, order) => sum + (order.total || 0), 0);
+    const totalOrdersCount = await Order.countDocuments();
+
     // Yesterday's orders & revenue for growth calculation
     const yesterdayOrders = await Order.find({
       createdAt: { $gte: startOfYesterday, $lt: startOfToday },
@@ -46,6 +51,8 @@ export const getDashboardStats = async (
     res.status(200).json({
       success: true,
       stats: {
+        totalRevenue,
+        totalOrders: totalOrdersCount,
         todaySales,
         yesterdaySales,
         todayOrderCount,

@@ -88,7 +88,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                <h2 className="text-base sm:text-lg text-on-surface font-bold font-mono">
                   Order #{order.orderNumber}
                 </h2>
                 <span
@@ -100,7 +100,7 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 </span>
               </div>
               <p className="font-body-sm text-[12px] text-on-surface-variant">
-                Placed on {new Date(order.createdAt).toLocaleString()} • Indiranagar Hub #04
+                Placed on {new Date(order.createdAt).toLocaleString()} • Bhomji Mart Store
               </p>
             </div>
           </div>

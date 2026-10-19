@@ -154,112 +154,112 @@ export const Settings: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col w-full gap-space-lg">
+    <div className="flex flex-col w-full gap-4">
       {/* Top Context Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-outline-variant/20">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-space-sm flex-wrap">
-            <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-surface-container-lowest p-3.5 sm:p-4 rounded-xl shadow-2xs border border-outline-variant/20">
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">
               Store Settings &amp; Operations
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
-              <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-              Hub #04 Active • All systems operational
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+              Bhomji Mart Online • Active
             </span>
           </div>
-          <p className="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-            Configure your store identity, delivery logistics, minimum checkout values, and serviceable pincode regions.
+          <p className="text-xs text-on-surface-variant max-w-2xl">
+            Configure store identity, delivery logistics, minimum checkout values, and serviceable pincode regions.
           </p>
         </div>
 
         <button
           onClick={() => handleSave()}
           disabled={saving}
-          className="flex items-center gap-2 px-space-lg py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md shadow-md cursor-pointer transition-all self-start md:self-auto disabled:opacity-50"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container text-xs font-semibold shadow-xs cursor-pointer transition-all self-start md:self-auto disabled:opacity-50"
         >
-          <span className="material-symbols-outlined text-[18px]">save</span>
+          <span className="material-symbols-outlined text-[16px]">save</span>
           <span>{saving ? 'Saving...' : 'Save Changes'}</span>
         </button>
       </div>
 
       {error && (
-        <div className="p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm flex items-center gap-2">
-          <span className="material-symbols-outlined text-[20px] text-error">error</span>
+        <div className="p-2.5 rounded-lg bg-error-container text-on-error-container text-xs flex items-center gap-2">
+          <span className="material-symbols-outlined text-[18px] text-error">error</span>
           <span>{error}</span>
         </div>
       )}
 
       {successMsg && (
-        <div className="p-space-md rounded-lg bg-secondary-container text-on-secondary-container font-body-sm text-body-sm flex items-center gap-2">
-          <span className="material-symbols-outlined text-[20px] text-secondary">check_circle</span>
+        <div className="p-2.5 rounded-lg bg-secondary-container text-on-secondary-container text-xs flex items-center gap-2">
+          <span className="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
           <span>{successMsg}</span>
         </div>
       )}
 
       {/* Main Navigation Tabs */}
-      <div className="w-full bg-surface-container-lowest rounded-xl p-1.5 shadow-sm border border-outline-variant/20 flex items-center gap-1 overflow-x-auto">
+      <div className="w-full bg-surface-container-lowest rounded-xl p-1 shadow-2xs border border-outline-variant/20 flex items-center gap-1 overflow-x-auto">
         <button
           onClick={() => setActiveTab('store-profile')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-title-md text-body-md transition-colors cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
             activeTab === 'store-profile'
-              ? 'bg-primary-container text-on-primary font-bold shadow-xs'
+              ? 'bg-primary-container text-on-primary font-bold shadow-2xs'
               : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">store</span>
+          <span className="material-symbols-outlined text-[16px]">store</span>
           <span>Store Identity</span>
         </button>
 
         <button
           onClick={() => setActiveTab('delivery-rules')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-title-md text-body-md transition-colors cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
             activeTab === 'delivery-rules'
-              ? 'bg-primary-container text-on-primary font-bold shadow-xs'
+              ? 'bg-primary-container text-on-primary font-bold shadow-2xs'
               : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">local_shipping</span>
+          <span className="material-symbols-outlined text-[16px]">local_shipping</span>
           <span>Delivery &amp; Logistics</span>
         </button>
 
         <button
           onClick={() => setActiveTab('pincodes')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-title-md text-body-md transition-colors cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
             activeTab === 'pincodes'
-              ? 'bg-primary-container text-on-primary font-bold shadow-xs'
+              ? 'bg-primary-container text-on-primary font-bold shadow-2xs'
               : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">pin_drop</span>
+          <span className="material-symbols-outlined text-[16px]">pin_drop</span>
           <span>Serviceable Pincodes ({serviceablePincodes.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('payments')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-title-md text-body-md transition-colors cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
             activeTab === 'payments'
-              ? 'bg-primary-container text-on-primary font-bold shadow-xs'
+              ? 'bg-primary-container text-on-primary font-bold shadow-2xs'
               : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">payments</span>
+          <span className="material-symbols-outlined text-[16px]">payments</span>
           <span>Payment Methods</span>
         </button>
       </div>
 
       {/* Tab Panels */}
-      <form onSubmit={handleSave} className="flex flex-col gap-space-lg">
+      <form onSubmit={handleSave} className="flex flex-col gap-4">
         {/* 1. STORE PROFILE */}
         {activeTab === 'store-profile' && (
-          <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
-            <h2 className="font-title-md text-title-md text-on-surface font-bold border-b border-outline-variant/20 pb-2">
+          <div className="bg-surface-container-lowest rounded-xl p-3.5 sm:p-4 shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
+            <h2 className="text-xs sm:text-sm font-bold text-on-surface border-b border-outline-variant/20 pb-2">
               Store Profile &amp; Operating Hours
             </h2>
 
             {/* Store Branding (Logo & Name) */}
-            <div className="p-4 rounded-xl bg-surface-container-low/70 border border-outline-variant/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="relative w-20 h-20 rounded-2xl bg-white border border-outline-variant/40 flex items-center justify-center p-1.5 shadow-sm shrink-0 overflow-hidden">
+            <div className="p-3 rounded-xl bg-surface-container-low/70 border border-outline-variant/30 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="relative w-14 h-14 rounded-xl bg-white border border-outline-variant/40 flex items-center justify-center p-1 shadow-2xs shrink-0 overflow-hidden">
                   <img
                     src={storeLogo || '/images/logo.png'}
                     alt="Store Logo"
@@ -270,14 +270,14 @@ export const Settings: React.FC = () => {
                   />
                   {isUploadingLogo && (
                     <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white">
-                      <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+                      <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
                     </div>
                   )}
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-label-lg text-label-lg font-bold text-on-surface">Store Logo</span>
-                  <span className="text-xs text-on-surface-variant max-w-sm">
-                    Displayed on customer storefront navbar, footer, invoices, and mobile apps. Uploads directly to Cloudinary (folder: <code className="bg-surface-container px-1 py-0.5 rounded text-primary">bhomji_mart/branding</code>).
+                  <span className="text-xs font-bold text-on-surface">Store Logo</span>
+                  <span className="text-[11px] text-on-surface-variant max-w-sm">
+                    Displayed on storefront, invoices, and apps. Cloudinary folder: <code className="bg-surface-container px-1 py-0.5 rounded text-primary text-[10px]">bhomji_mart/branding</code>
                   </span>
                 </div>
               </div>
@@ -294,106 +294,106 @@ export const Settings: React.FC = () => {
                   type="button"
                   onClick={() => logoFileInputRef.current?.click()}
                   disabled={isUploadingLogo}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold shadow-xs cursor-pointer disabled:opacity-50 transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container text-xs font-bold shadow-2xs cursor-pointer disabled:opacity-50 transition"
                 >
-                  <span className="material-symbols-outlined text-[18px]">cloud_upload</span>
-                  <span>{isUploadingLogo ? 'Uploading to Cloudinary...' : 'Upload New Logo'}</span>
+                  <span className="material-symbols-outlined text-[16px]">cloud_upload</span>
+                  <span>{isUploadingLogo ? 'Uploading...' : 'Upload Logo'}</span>
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface font-bold">Store Name</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-on-surface font-semibold">Store Name</label>
                 <input
                   type="text"
                   required
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
                   placeholder="Bhomji Mart"
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary font-semibold"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary font-semibold"
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Logo Image URL</label>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-on-surface font-medium">Logo Image URL</label>
                 <input
                   type="url"
                   value={storeLogo}
                   onChange={(e) => setStoreLogo(e.target.value)}
                   placeholder="https://res.cloudinary.com/..."
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary font-mono text-xs"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary font-mono text-[11px]"
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Support Contact Phone</label>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-on-surface font-medium">Support Contact Phone</label>
                 <input
                   type="text"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Corporate Email</label>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-on-surface font-medium">Corporate Email</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Dispatch Hub Address</label>
+              <div className="flex flex-col gap-1 sm:col-span-2">
+                <label className="text-xs text-on-surface font-medium">Dispatch Hub Address</label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Daily Opening Time</label>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-on-surface font-medium">Daily Opening Time</label>
                 <input
                   type="text"
                   value={openingTime}
                   onChange={(e) => setOpeningTime(e.target.value)}
                   placeholder="07:00 AM"
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Daily Closing Time</label>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-on-surface font-medium">Daily Closing Time</label>
                 <input
                   type="text"
                   value={closingTime}
                   onChange={(e) => setClosingTime(e.target.value)}
                   placeholder="10:00 PM"
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-xl bg-surface-container-low mt-2">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low mt-1">
               <div>
-                <span className="font-title-md text-body-md text-on-surface font-semibold block">
+                <span className="text-xs text-on-surface font-semibold block">
                   Accept Live Orders
                 </span>
-                <span className="font-body-sm text-[12px] text-on-surface-variant">
+                <span className="text-[11px] text-on-surface-variant">
                   When toggled OFF, customers will be prevented from placing new orders
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsStoreOpen(!isStoreOpen)}
-                className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+                className={`w-11 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer ${
                   isStoreOpen ? 'bg-secondary' : 'bg-outline-variant'
                 }`}
               >
@@ -409,16 +409,16 @@ export const Settings: React.FC = () => {
 
         {/* 2. DELIVERY & LOGISTICS */}
         {activeTab === 'delivery-rules' && (
-          <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
-            <h2 className="font-title-md text-title-md text-on-surface font-bold border-b border-outline-variant/20 pb-2">
+          <div className="bg-surface-container-lowest rounded-xl p-3.5 sm:p-4 shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
+            <h2 className="text-xs sm:text-sm font-bold text-on-surface border-b border-outline-variant/20 pb-2">
               Delivery Fee &amp; Order Value Thresholds
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Standard Delivery Fee (₹)</label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-on-surface font-medium">Standard Delivery Fee (₹)</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant text-xs">
                     ₹
                   </span>
                   <input
@@ -427,20 +427,20 @@ export const Settings: React.FC = () => {
                     required
                     value={deliveryFee}
                     onChange={(e) => setDeliveryFee(e.target.value)}
-                    className="w-full bg-surface-container-low pl-8 pr-4 py-2.5 rounded-lg text-body-md font-bold text-primary outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full bg-surface-container-low pl-6 pr-3 py-1.5 rounded-lg text-xs font-bold text-primary outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
-                <span className="font-body-sm text-[11px] text-on-surface-variant">
-                  Applied when order total is below free delivery threshold
+                <span className="text-[10px] text-on-surface-variant">
+                  Applied when order is below threshold
                 </span>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-on-surface font-medium">
                   Free Delivery Threshold (₹)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant text-xs">
                     ₹
                   </span>
                   <input
@@ -449,20 +449,20 @@ export const Settings: React.FC = () => {
                     required
                     value={freeDeliveryThreshold}
                     onChange={(e) => setFreeDeliveryThreshold(e.target.value)}
-                    className="w-full bg-surface-container-low pl-8 pr-4 py-2.5 rounded-lg text-body-md font-bold text-primary outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full bg-surface-container-low pl-6 pr-3 py-1.5 rounded-lg text-xs font-bold text-primary outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
-                <span className="font-body-sm text-[11px] text-on-surface-variant">
-                  Orders equal to or above this amount get free shipping
+                <span className="text-[10px] text-on-surface-variant">
+                  Orders above this get free delivery
                 </span>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-on-surface font-medium">
                   Minimum Checkout Value (₹)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 font-bold text-on-surface-variant text-xs">
                     ₹
                   </span>
                   <input
@@ -471,11 +471,11 @@ export const Settings: React.FC = () => {
                     required
                     value={minOrderValue}
                     onChange={(e) => setMinOrderValue(e.target.value)}
-                    className="w-full bg-surface-container-low pl-8 pr-4 py-2.5 rounded-lg text-body-md font-bold text-primary outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full bg-surface-container-low pl-6 pr-3 py-1.5 rounded-lg text-xs font-bold text-primary outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
-                <span className="font-body-sm text-[11px] text-on-surface-variant">
-                  Cart subtotal required to proceed to checkout
+                <span className="text-[10px] text-on-surface-variant">
+                  Cart subtotal minimum required
                 </span>
               </div>
             </div>
@@ -484,11 +484,11 @@ export const Settings: React.FC = () => {
 
         {/* 3. SERVICEABLE PINCODES */}
         {activeTab === 'pincodes' && (
-          <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
-            <h2 className="font-title-md text-title-md text-on-surface font-bold border-b border-outline-variant/20 pb-2">
+          <div className="bg-surface-container-lowest rounded-xl p-3.5 sm:p-4 shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
+            <h2 className="text-xs sm:text-sm font-bold text-on-surface border-b border-outline-variant/20 pb-2">
               Serviceable Delivery Pincodes
             </h2>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
+            <p className="text-xs text-on-surface-variant">
               Only delivery addresses located within these postal codes will be accepted at checkout.
             </p>
 
@@ -500,31 +500,31 @@ export const Settings: React.FC = () => {
                 value={newPincode}
                 onChange={(e) => setNewPincode(e.target.value)}
                 placeholder="Enter 6-digit pincode..."
-                className="flex-1 bg-surface-container-low px-4 py-2 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                className="flex-1 bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
               />
               <button
                 type="button"
                 onClick={handleAddPincode}
-                className="px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container text-xs font-semibold cursor-pointer"
               >
                 + Add
               </button>
             </div>
 
             {/* Pincode Tag Cloud */}
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="flex flex-wrap gap-1.5 pt-1">
               {serviceablePincodes.map((code) => (
                 <div
                   key={code}
-                  className="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-lg border border-outline-variant/30 font-mono text-sm font-semibold text-on-surface"
+                  className="flex items-center gap-1.5 bg-surface-container-low px-2.5 py-1 rounded-lg border border-outline-variant/30 font-mono text-xs font-semibold text-on-surface"
                 >
                   <span>{code}</span>
                   <button
                     type="button"
                     onClick={() => handleRemovePincode(code)}
-                    className="text-on-surface-variant hover:text-error cursor-pointer"
+                    className="text-on-surface-variant hover:text-error cursor-pointer flex items-center"
                   >
-                    <span className="material-symbols-outlined text-[16px]">close</span>
+                    <span className="material-symbols-outlined text-[14px]">close</span>
                   </button>
                 </div>
               ))}
@@ -534,21 +534,21 @@ export const Settings: React.FC = () => {
 
         {/* 4. PAYMENT METHODS */}
         {activeTab === 'payments' && (
-          <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
-            <h2 className="font-title-md text-title-md text-on-surface font-bold border-b border-outline-variant/20 pb-2">
+          <div className="bg-surface-container-lowest rounded-xl p-3.5 sm:p-4 shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
+            <h2 className="text-xs sm:text-sm font-bold text-on-surface border-b border-outline-variant/20 pb-2">
               Payment Gateway Methods
             </h2>
 
-            <div className="flex items-center justify-between p-4 rounded-xl bg-surface-container-low">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[22px]">credit_card</span>
+            <div className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[18px]">credit_card</span>
                 </div>
                 <div>
-                  <span className="font-title-md text-body-md text-on-surface font-semibold block">
+                  <span className="text-xs text-on-surface font-semibold block">
                     Razorpay Online Gateway (UPI, Cards, NetBanking)
                   </span>
-                  <span className="font-body-sm text-[12px] text-on-surface-variant">
+                  <span className="text-[11px] text-on-surface-variant">
                     Secured payment processing with instant verification
                   </span>
                 </div>
@@ -556,7 +556,7 @@ export const Settings: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsRazorpayEnabled(!isRazorpayEnabled)}
-                className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+                className={`w-11 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer ${
                   isRazorpayEnabled ? 'bg-secondary' : 'bg-outline-variant'
                 }`}
               >
@@ -568,16 +568,16 @@ export const Settings: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-xl bg-surface-container-low">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[22px]">local_shipping</span>
+            <div className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[18px]">local_shipping</span>
                 </div>
                 <div>
-                  <span className="font-title-md text-body-md text-on-surface font-semibold block">
+                  <span className="text-xs text-on-surface font-semibold block">
                     Cash on Delivery (COD)
                   </span>
-                  <span className="font-body-sm text-[12px] text-on-surface-variant">
+                  <span className="text-[11px] text-on-surface-variant">
                     Collect physical cash payment from customer upon delivery handoff
                   </span>
                 </div>
@@ -585,7 +585,7 @@ export const Settings: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsCodEnabled(!isCodEnabled)}
-                className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+                className={`w-11 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer ${
                   isCodEnabled ? 'bg-secondary' : 'bg-outline-variant'
                 }`}
               >

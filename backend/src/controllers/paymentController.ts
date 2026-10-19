@@ -72,7 +72,10 @@ export const verifyRazorpayPaymentEndpoint = async (
   try {
     const { orderId, razorpayOrderId, razorpayPaymentId, razorpaySignature } = req.body;
 
-    const order = await Order.findById(orderId);
+    const order = await Order.findOne({
+      _id: orderId,
+      customer: req.user?._id,
+    });
 
     if (!order) {
       res.status(404).json({

@@ -9,6 +9,7 @@ export const addressSchema = z.object({
     pincode: z.string().regex(/^\d{6}$/, 'Pincode must be a 6-digit number'),
     city: z.string().min(2).max(100).default('Local City'),
     state: z.string().min(2).max(100).default('Rajasthan'),
+    label: z.enum(['Home', 'Work', 'Other']).optional().default('Home'),
     isDefault: z.boolean().optional().default(false),
   }),
 });

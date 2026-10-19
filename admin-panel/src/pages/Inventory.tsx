@@ -89,19 +89,19 @@ export const Inventory: React.FC = () => {
             <span className="material-symbols-outlined text-[14px]">chevron_right</span>
             <span className="font-title-md text-title-md text-on-surface">Inventory</span>
           </div>
-          <div className="flex items-center gap-space-sm mt-1 flex-wrap">
-            <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">Inventory</h1>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
-              <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-              <span>Indiranagar Hub #04 Live Stock</span>
+          <div className="flex items-center gap-space-sm mt-0.5 flex-wrap">
+            <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">Inventory</h1>
+            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+              <span>Bhomji Mart Live Stock</span>
             </div>
           </div>
-          <p className="font-body-md text-body-md text-on-surface-variant">
+          <p className="text-xs text-on-surface-variant">
             Real-time replenishment monitoring, rapid stock adjustments, and SKU safety thresholds
           </p>
         </div>
 
-        <div className="flex items-center gap-space-sm self-start md:self-auto flex-wrap">
+        <div className="flex items-center gap-2 self-start md:self-auto flex-wrap">
           <button
             onClick={() => {
               const csvContent =
@@ -121,9 +121,9 @@ export const Inventory: React.FC = () => {
               link.click();
               document.body.removeChild(link);
             }}
-            className="flex items-center gap-space-xs px-space-md py-2.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors font-label-md text-label-md shadow-xs cursor-pointer border border-outline-variant/30"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors text-xs font-semibold shadow-2xs cursor-pointer border border-outline-variant/30"
           >
-            <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
               file_download
             </span>
             <span>Export Stock Ledger</span>
@@ -133,98 +133,114 @@ export const Inventory: React.FC = () => {
               if (products.length > 0) setInwardProductId(products[0]._id);
               setInwardModalOpen(true);
             }}
-            className="flex items-center gap-space-xs px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-md text-label-md shadow-md cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors text-xs font-semibold shadow-xs cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]">add_box</span>
+            <span className="material-symbols-outlined text-[16px]">add_box</span>
             <span>+ Quick Inward Refill</span>
           </button>
         </div>
       </div>
 
       {/* SUMMARY KPI CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Card 1: Total SKUs */}
-        <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20 flex flex-col justify-between">
+        <div className="bg-surface-container-lowest rounded-xl p-3 sm:p-3.5 shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
                 Total Tracked SKUs
               </span>
-              <span className="font-headline-lg text-headline-lg text-on-surface mt-1 font-bold">
-                {totalCount}
-              </span>
+              {loading ? (
+                <div className="h-5 w-14 bg-surface-container rounded-md animate-pulse mt-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-on-surface mt-0.5 font-bold">
+                  {totalCount}
+                </span>
+              )}
             </div>
-            <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined text-[22px]">inventory_2</span>
+            <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined text-[18px]">inventory_2</span>
             </div>
           </div>
-          <span className="font-body-sm text-[12px] text-on-surface-variant mt-2">
+          <span className="text-[10px] text-on-surface-variant mt-1.5">
             Across {categories.length} store aisles
           </span>
         </div>
 
         {/* Card 2: In Stock */}
-        <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-outline-variant/20 flex flex-col justify-between">
+        <div className="bg-surface-container-lowest rounded-xl p-3 sm:p-3.5 shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
                 Healthy Stock
               </span>
-              <span className="font-headline-lg text-headline-lg text-secondary mt-1 font-bold">
-                {inStockCount}
-              </span>
+              {loading ? (
+                <div className="h-5 w-14 bg-surface-container rounded-md animate-pulse mt-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-secondary mt-0.5 font-bold">
+                  {inStockCount}
+                </span>
+              )}
             </div>
-            <div className="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
-              <span className="material-symbols-outlined text-[22px]">verified</span>
+            <div className="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">verified</span>
             </div>
           </div>
-          <span className="font-body-sm text-[12px] text-secondary mt-2">&gt; 10 units buffer</span>
+          <span className="text-[10px] text-secondary mt-1.5">&gt; 10 units buffer</span>
         </div>
 
         {/* Card 3: Low Stock */}
         <div
           onClick={() => setStatusFilter(statusFilter === 'low' ? 'all' : 'low')}
-          className={`bg-surface-container-lowest rounded-xl p-space-md shadow-sm border flex flex-col justify-between cursor-pointer transition-all ${
+          className={`bg-surface-container-lowest rounded-xl p-3 sm:p-3.5 shadow-2xs border flex flex-col justify-between cursor-pointer transition-all ${
             statusFilter === 'low' ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-outline-variant/20'
           }`}
         >
           <div className="flex items-start justify-between">
             <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm text-amber-800 uppercase tracking-wider">
+              <span className="text-[10px] text-amber-800 uppercase tracking-wider font-semibold">
                 Low Stock Warning
               </span>
-              <span className="font-headline-lg text-headline-lg text-amber-800 mt-1 font-bold">
-                {lowStockCount}
-              </span>
+              {loading ? (
+                <div className="h-5 w-14 bg-surface-container rounded-md animate-pulse mt-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-amber-800 mt-0.5 font-bold">
+                  {lowStockCount}
+                </span>
+              )}
             </div>
-            <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
-              <span className="material-symbols-outlined text-[22px]">warning</span>
+            <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">warning</span>
             </div>
           </div>
-          <span className="font-body-sm text-[12px] text-amber-800 mt-2">&le; 10 units remaining</span>
+          <span className="text-[10px] text-amber-800 mt-1.5">&le; 10 units remaining</span>
         </div>
 
         {/* Card 4: Out of Stock */}
         <div
           onClick={() => setStatusFilter(statusFilter === 'out' ? 'all' : 'out')}
-          className={`bg-surface-container-lowest rounded-xl p-space-md shadow-sm border flex flex-col justify-between cursor-pointer transition-all ${
+          className={`bg-surface-container-lowest rounded-xl p-3 sm:p-3.5 shadow-2xs border flex flex-col justify-between cursor-pointer transition-all ${
             statusFilter === 'out' ? 'border-error ring-2 ring-error/20' : 'border-outline-variant/20'
           }`}
         >
           <div className="flex items-start justify-between">
             <div className="flex flex-col">
-              <span className="font-label-sm text-label-sm text-error uppercase tracking-wider">
+              <span className="text-[10px] text-error uppercase tracking-wider font-semibold">
                 Depleted / Stockout
               </span>
-              <span className="font-headline-lg text-headline-lg text-error mt-1 font-bold">
-                {outOfStockCount}
-              </span>
+              {loading ? (
+                <div className="h-5 w-14 bg-surface-container rounded-md animate-pulse mt-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-error mt-0.5 font-bold">
+                  {outOfStockCount}
+                </span>
+              )}
             </div>
-            <div className="w-10 h-10 rounded-lg bg-error-container text-on-error-container flex items-center justify-center">
-              <span className="material-symbols-outlined text-[22px]">block</span>
+            <div className="w-8 h-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">block</span>
             </div>
           </div>
-          <span className="font-body-sm text-[12px] text-error mt-2">Immediate refill needed</span>
+          <span className="text-[10px] text-error mt-1.5">Zero inventory alert</span>
         </div>
       </div>
 
@@ -296,27 +312,50 @@ export const Inventory: React.FC = () => {
       {/* RAPID STOCK EDITOR TABLE */}
       <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left font-body-sm text-body-sm">
+          <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant font-label-sm uppercase tracking-wider">
-                <th className="py-3 px-space-md">Product / SKU</th>
-                <th className="py-3 px-space-md">Category</th>
-                <th className="py-3 px-space-md">Unit</th>
-                <th className="py-3 px-space-md">Current Stock</th>
-                <th className="py-3 px-space-md text-center">Quick Adjust</th>
-                <th className="py-3 px-space-md text-right">Status</th>
+              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">
+                <th className="py-2 px-3">Product / SKU</th>
+                <th className="py-2 px-3">Category</th>
+                <th className="py-2 px-3">Unit</th>
+                <th className="py-2 px-3">Current Stock</th>
+                <th className="py-2 px-3 text-center">Quick Adjust</th>
+                <th className="py-2 px-3 text-right">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/10">
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-on-surface-variant">
-                    Loading inventory records...
-                  </td>
-                </tr>
+                [...Array(6)].map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="py-2 px-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-surface-container shrink-0"></div>
+                        <div>
+                          <div className="h-3.5 bg-surface-container rounded w-32"></div>
+                          <div className="h-2.5 bg-surface-container rounded w-20 mt-1"></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-4 bg-surface-container rounded-full w-20"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-12"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-16"></div>
+                    </td>
+                    <td className="py-2 px-3 text-center">
+                      <div className="h-6 bg-surface-container rounded-lg w-24 mx-auto"></div>
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      <div className="h-4 bg-surface-container rounded-full w-16 ml-auto"></div>
+                    </td>
+                  </tr>
+                ))
               ) : filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-on-surface-variant">
+                  <td colSpan={6} className="py-10 text-center text-on-surface-variant text-xs">
                     No matching inventory SKUs found.
                   </td>
                 </tr>
@@ -327,36 +366,36 @@ export const Inventory: React.FC = () => {
 
                   return (
                     <tr key={p._id} className="hover:bg-surface-container-low/40 transition-colors">
-                      <td className="py-3 px-space-md">
-                        <div className="flex items-center gap-space-sm">
-                          <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden shrink-0 border border-outline-variant/30">
+                      <td className="py-2 px-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-md bg-surface-container flex items-center justify-center overflow-hidden shrink-0 border border-outline-variant/30">
                             {p.images?.[0] ? (
                               <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover" />
                             ) : (
-                              <span className="material-symbols-outlined text-outline text-[18px]">
+                              <span className="material-symbols-outlined text-outline text-[16px]">
                                 image
                               </span>
                             )}
                           </div>
                           <div>
-                            <span className="font-title-md text-body-md text-on-surface font-semibold truncate max-w-xs block">
+                            <span className="text-xs text-on-surface font-semibold truncate max-w-xs block">
                               {p.name}
                             </span>
-                            <span className="font-mono text-[11px] text-on-surface-variant">
+                            <span className="font-mono text-[10px] text-on-surface-variant">
                               SKU: {p.slug}
                             </span>
                           </div>
                         </div>
                       </td>
 
-                      <td className="py-3 px-space-md text-on-surface-variant">
+                      <td className="py-2 px-3 text-on-surface-variant text-xs">
                         {p.category?.name || 'Uncategorized'}
                       </td>
 
-                      <td className="py-3 px-space-md font-medium text-on-surface">{p.unit}</td>
+                      <td className="py-2 px-3 font-medium text-on-surface text-xs">{p.unit}</td>
 
                       {/* Interactive Stock Number Counter */}
-                      <td className="py-3 px-space-md">
+                      <td className="py-2 px-3">
                         <div className="flex items-center gap-1.5">
                           <button
                             onClick={() => handleAdjust(p._id, p.stockQuantity - 1)}

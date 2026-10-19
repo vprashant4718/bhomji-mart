@@ -9,7 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 export const MobileBottomNav: React.FC = () => {
   const pathname = usePathname();
   const { itemCount, openCartDrawer } = useCart();
-  const { user, openAuthModal } = useAuth();
+  const { user } = useAuth();
 
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md border-t border-surface-container px-4 py-2 flex items-center justify-around shadow-lg">
@@ -60,14 +60,15 @@ export const MobileBottomNav: React.FC = () => {
           <span className="font-label-sm text-[11px]">Orders</span>
         </Link>
       ) : (
-        <button
-          type="button"
-          onClick={() => openAuthModal('login')}
-          className="flex flex-col items-center gap-0.5 text-xs text-on-surface-variant font-medium"
+        <Link
+          href="/login"
+          className={`flex flex-col items-center gap-0.5 text-xs ${
+            pathname.startsWith('/login') ? 'text-primary font-bold' : 'text-on-surface-variant font-medium'
+          }`}
         >
           <span className="material-symbols-outlined text-[22px]">account_circle</span>
           <span className="font-label-sm text-[11px]">Sign In</span>
-        </button>
+        </Link>
       )}
     </nav>
   );

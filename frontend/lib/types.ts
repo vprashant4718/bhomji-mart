@@ -44,7 +44,18 @@ export interface Address {
   pincode: string;
   city: string;
   state: string;
+  label?: 'Home' | 'Work' | 'Other';
   isDefault: boolean;
+}
+
+export interface NotificationItem {
+  _id: string;
+  type: 'NEW_ORDER' | 'LOW_STOCK' | 'ORDER_CANCELLED' | 'GENERAL' | 'ORDER_STATUS';
+  title: string;
+  message: string;
+  referenceId?: string;
+  isRead: boolean;
+  createdAt: string;
 }
 
 export interface OrderItem {

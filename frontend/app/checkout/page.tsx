@@ -18,7 +18,7 @@ declare global {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { user, isLoading: isAuthLoading, openAuthModal } = useAuth();
+  const { user, isLoading: isAuthLoading } = useAuth();
   const { items, subtotal, clearCart } = useCart();
   const { showToast } = useToast();
   const { location } = useLocation();
@@ -50,9 +50,9 @@ export default function CheckoutPage() {
   // Ensure user is authenticated
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      openAuthModal('login');
+      router.replace('/login?redirect=/checkout');
     }
-  }, [user, isAuthLoading, openAuthModal]);
+  }, [user, isAuthLoading, router]);
 
   // Load saved addresses
   useEffect(() => {
@@ -208,6 +208,17 @@ export default function CheckoutPage() {
       setIsPlacingOrder(false);
     }
   };
+
+  if (isAuthLoading || !user) {
+    return (
+      <div className="py-28 flex flex-col items-center justify-center text-on-surface-variant">
+        <span className="material-symbols-outlined text-[36px] text-primary animate-spin mb-2">
+          progress_activity
+        </span>
+        <p className="font-label-md text-label-md">Preparing checkout...</p>
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (

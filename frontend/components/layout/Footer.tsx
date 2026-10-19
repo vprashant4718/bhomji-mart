@@ -1,132 +1,267 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
 
 export const Footer: React.FC = () => {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email.trim()) {
+      setSubscribed(true);
+      setEmail('');
+    }
+  };
+
   return (
-    <footer className="w-full bg-surface-container-low mt-space-xl border-t border-surface-container-high/60">
-      {/* Trust & Local Promise Strip */}
-      <div className="w-full px-4 sm:px-8 pt-space-xl pb-space-lg">
-        <div className="w-full rounded-2xl bg-primary text-on-primary p-space-lg lg:p-space-xl shadow-md">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg items-center divide-y md:divide-y-0 lg:divide-x divide-primary-container">
-            <div className="flex items-center gap-space-md pt-space-sm md:pt-0">
-              <div className="w-12 h-12 rounded-xl bg-primary-container text-secondary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[26px]">store</span>
+    <footer className="w-full bg-[#f8faf8] border-t border-outline-variant/25 mt-16 sm:mt-24">
+      {/* Top Value Pillars Strip */}
+      <div className="w-full border-b border-outline-variant/15 bg-surface-container-lowest/90">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 shadow-2xs">
+                <span className="material-symbols-outlined text-[26px]">electric_bolt</span>
               </div>
               <div>
-                <div className="font-label-lg text-label-lg font-bold">Local Neighborhood Store</div>
-                <div className="font-body-sm text-body-sm text-on-primary-container">Express Local Hub Active</div>
+                <h4 className="text-sm font-extrabold text-on-surface leading-snug">45-Min Express Delivery</h4>
+                <p className="text-[11px] text-on-surface-variant mt-0.5">Dispatched from neighborhood dark store</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-space-md pt-space-sm md:pt-0 lg:pl-space-lg">
-              <div className="w-12 h-12 rounded-xl bg-primary-container text-secondary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[26px]">verified</span>
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0 shadow-2xs">
+                <span className="material-symbols-outlined text-[26px]">eco</span>
               </div>
               <div>
-                <div className="font-label-lg text-label-lg font-bold">100% Certified Organic</div>
-                <div className="font-body-sm text-body-sm text-on-primary-container">Zero chemical pesticides</div>
+                <h4 className="text-sm font-extrabold text-on-surface leading-snug">100% Certified Clean</h4>
+                <p className="text-[11px] text-on-surface-variant mt-0.5">Farm fresh with zero chemical spray</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-space-md pt-space-sm md:pt-0 lg:pl-space-lg">
-              <div className="w-12 h-12 rounded-xl bg-primary-container text-secondary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[26px]">compost</span>
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 shadow-2xs">
+                <span className="material-symbols-outlined text-[26px]">recycling</span>
               </div>
               <div>
-                <div className="font-label-lg text-label-lg font-bold">Zero Waste Packaging</div>
-                <div className="font-body-sm text-body-sm text-on-primary-container">Plastic-free craft crates</div>
+                <h4 className="text-sm font-extrabold text-on-surface leading-snug">Eco-Friendly Packaging</h4>
+                <p className="text-[11px] text-on-surface-variant mt-0.5">Plastic-free recyclable craft crates</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-space-md pt-space-sm md:pt-0 lg:pl-space-lg">
-              <div className="w-12 h-12 rounded-xl bg-primary-container text-secondary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[26px]">currency_exchange</span>
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0 shadow-2xs">
+                <span className="material-symbols-outlined text-[26px]">published_with_changes</span>
               </div>
               <div>
-                <div className="font-label-lg text-label-lg font-bold">Instant 60-Sec Refund</div>
-                <div className="font-body-sm text-body-sm text-on-primary-container">No questions return policy</div>
+                <h4 className="text-sm font-extrabold text-on-surface leading-snug">Instant 60-Sec Refund</h4>
+                <p className="text-[11px] text-on-surface-variant mt-0.5">No questions asked return guarantee</p>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main Footer Links */}
-      <div className="w-full px-4 sm:px-8 py-space-xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-lg mb-space-xl">
-          <div className="lg:col-span-2 flex flex-col gap-space-md pr-space-lg">
-            <Link href="/" className="flex items-center gap-space-sm">
-              <div className="h-9 w-9 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden p-0.5">
+      {/* Main Footer Links & Information */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-12 sm:pt-16 pb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 pb-12 border-b border-outline-variant/15">
+          {/* Column 1: Brand & Contact (4 Cols) */}
+          <div className="lg:col-span-4 flex flex-col gap-3">
+            <Link href="/" className="flex items-center gap-3 group w-max">
+              <div className="h-12 w-12 rounded-2xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden p-1 group-hover:scale-105 transition-transform shrink-0">
                 <img src="/images/logo.png" alt="Bhomji Mart" className="h-full w-full object-contain" />
               </div>
-              <span className="font-headline-sm text-headline-sm text-primary font-bold">Bhomji Mart</span>
-            </Link>
-            <p className="font-body-md text-body-md text-on-surface-variant max-w-sm">
-              Locally grown, hand-sorted produce and clean pantry essentials delivered to your doorstep in 45 minutes or scheduled at your convenience.
-            </p>
-            <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
-              <div className="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary bg-surface-container px-space-sm py-1 rounded-full">
-                <span className="material-symbols-outlined text-[16px]">verified</span>
-                100% Certified Organic
+              <div className="flex flex-col">
+                <span className="text-2xl sm:text-3xl font-black text-primary tracking-tight leading-none">
+                  Bhomji Mart
+                </span>
+                <span className="text-[10px] text-secondary font-bold uppercase tracking-widest bg-secondary-container/30 px-2 py-0.5 rounded-full w-max mt-1">
+                  Grocery Express
+                </span>
               </div>
-              <div className="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary bg-surface-container px-space-sm py-1 rounded-full">
-                <span className="material-symbols-outlined text-[16px]">recycling</span>
-                Zero Waste Packaging
+            </Link>
+
+            <p className="text-xs text-on-surface-variant/85 leading-relaxed max-w-sm mt-1">
+              Your trusted neighborhood quick-commerce grocery store. Delivering farm-fresh harvests, pure dairy, cold-pressed oils, and daily pantry staples in under 45 minutes.
+            </p>
+
+            <div className="flex flex-col gap-2 pt-2 text-xs text-on-surface-variant/90">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-secondary text-[17px] shrink-0">support_agent</span>
+                <span>Helpline: <strong className="text-on-surface font-semibold">1800-246-654</strong> (7 AM – 10 PM)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary text-[17px] shrink-0">mail</span>
+                <span>Support: <strong className="text-on-surface font-semibold">care@bhomjimart.com</strong></span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-secondary text-[17px] shrink-0">verified</span>
+                <span>FSSAI License: <strong className="text-on-surface font-semibold">10022043000128</strong></span>
               </div>
             </div>
           </div>
 
-          <div>
-            <h4 className="font-title-md text-title-md text-on-surface mb-space-sm font-bold">Produce &amp; Aisles</h4>
-            <ul className="space-y-space-xs font-body-md text-body-md text-on-surface-variant">
-              <li><Link className="hover:text-primary transition-colors" href="/products?category=fresh-vegetables">Fresh Vegetables</Link></li>
-              <li><Link className="hover:text-primary transition-colors" href="/products?category=farm-fruits">Seasonal Orchard Fruits</Link></li>
-              <li><Link className="hover:text-primary transition-colors" href="/products?category=dairy-and-eggs">Artisanal Cheeses &amp; Milk</Link></li>
-              <li><Link className="hover:text-primary transition-colors" href="/products?category=bakery-and-sourdough">Slow-Ferment Sourdough</Link></li>
-              <li><Link className="hover:text-primary transition-colors" href="/products?category=oil-and-ghee">Extra Virgin Wood Pressed</Link></li>
+          {/* Column 2: Fresh Aisles (2.5 Cols) */}
+          <div className="lg:col-span-2 flex flex-col gap-3">
+            <div className="pb-1 border-b border-primary/20 w-max">
+              <h4 className="text-xs font-black uppercase tracking-widest text-primary">
+                Fresh Aisles
+              </h4>
+            </div>
+            <ul className="space-y-2 pt-1 text-xs text-on-surface-variant">
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/products?category=fruits-vegetables">
+                  Fresh Vegetables &amp; Fruits
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/products?category=dairy-bread-eggs">
+                  Dairy, Milk &amp; Farm Eggs
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/products?category=atta-rice-dals">
+                  Atta, Basmati Rice &amp; Dals
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/products?category=oils-masalas">
+                  Cold Pressed Oils &amp; Spices
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/products?category=snacks-munchies">
+                  Snacks, Biscuits &amp; Munchies
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/products?category=beverages">
+                  Tea, Coffee &amp; Fruit Juices
+                </Link>
+              </li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="font-title-md text-title-md text-on-surface mb-space-sm font-bold">Customer Care</h4>
-            <ul className="space-y-space-xs font-body-md text-body-md text-on-surface-variant">
-              <li><Link className="hover:text-primary transition-colors" href="/orders">Track Live Order</Link></li>
-              <li><Link className="hover:text-primary transition-colors" href="/cart">Your Shopping Cart</Link></li>
-              <li><Link className="hover:text-primary transition-colors" href="/profile">Addresses &amp; Profile</Link></li>
-              <li><a className="hover:text-primary transition-colors" href="http://localhost:5173" target="_blank" rel="noreferrer">Store Operations Admin</a></li>
+          {/* Column 3: Customer Care (2.5 Cols) */}
+          <div className="lg:col-span-2 flex flex-col gap-3">
+            <div className="pb-1 border-b border-primary/20 w-max">
+              <h4 className="text-xs font-black uppercase tracking-widest text-primary">
+                Customer Care
+              </h4>
+            </div>
+            <ul className="space-y-2 pt-1 text-xs text-on-surface-variant">
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/orders">
+                  Track Live Orders
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/addresses">
+                  Saved Delivery Addresses
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/buy-again">
+                  Buy Again &amp; Staples
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/help">
+                  Help Center &amp; FAQs
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/help">
+                  Instant Refund &amp; Returns
+                </Link>
+              </li>
+              <li>
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/help">
+                  Terms of Service &amp; Privacy
+                </Link>
+              </li>
             </ul>
           </div>
 
-          <div className="flex flex-col gap-space-sm">
-            <h4 className="font-title-md text-title-md text-on-surface font-bold">Fresh Harvest News</h4>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Receive seasonal box releases, farm harvest updates, and weekly exclusive discount codes.
+          {/* Column 4: Newsletter & Harvest Updates (4 Cols) */}
+          <div className="lg:col-span-4 flex flex-col gap-3">
+            <div className="pb-1 border-b border-primary/20 w-max">
+              <h4 className="text-xs font-black uppercase tracking-widest text-primary">
+                Weekly Harvest News
+              </h4>
+            </div>
+            <p className="text-xs text-on-surface-variant/85 leading-relaxed pt-1">
+              Subscribe for seasonal orchard harvests, exclusive farm releases, and daily instant discount coupons.
             </p>
-            <div className="flex flex-col gap-space-xs">
-              <input
-                className="w-full px-space-md py-2 bg-surface-container-lowest rounded-lg font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary border border-surface-container-high"
-                placeholder="Enter your email"
-                type="email"
-              />
-              <button
-                className="w-full bg-primary text-on-primary font-label-md text-label-md py-2 rounded-lg hover:bg-primary-container transition-colors font-bold shadow-sm"
-                type="button"
-              >
-                Subscribe
-              </button>
+
+            <form onSubmit={handleSubscribe} className="flex flex-col gap-2 mt-1">
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">
+                  mail
+                </span>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email address"
+                  className="w-full bg-surface-container-lowest text-on-surface placeholder:text-outline text-xs pl-9 pr-24 py-2.5 rounded-xl border border-surface-container focus:outline-none focus:ring-2 focus:ring-primary transition-all"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-primary hover:bg-primary-container text-on-primary text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-2xs"
+                >
+                  Subscribe
+                </button>
+              </div>
+              {subscribed && (
+                <div className="flex items-center gap-1.5 text-xs text-secondary font-semibold animate-in fade-in">
+                  <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                  <span>Thanks for subscribing! Check your inbox soon.</span>
+                </div>
+              )}
+            </form>
+
+            <div className="mt-1 p-3 rounded-xl bg-surface-container-lowest border border-surface-container flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[20px]">verified_user</span>
+              </div>
+              <div className="text-[11px] text-on-surface-variant">
+                <strong className="text-on-surface block font-semibold">256-Bit SSL Encrypted</strong>
+                All transactions &amp; cards protected by bank-grade security.
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom strip */}
-        <div className="pt-space-lg border-t border-surface-container-high/50 flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm">
-          <div className="flex flex-wrap items-center gap-space-md">
-            <span>© 2026 Bhomji Mart. All rights reserved.</span>
-            <span className="hidden sm:inline">•</span>
-            <span>Bhomji Mart Express Store Active</span>
+        {/* Bottom Bar: Copyright & Payment Badges */}
+        <div className="pt-8 pb-20 md:pb-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-on-surface-variant/80">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-center md:text-left text-[11px]">
+            <span>&copy; {new Date().getFullYear()} Bhomji Mart Online Pvt. Ltd. All rights reserved.</span>
+            <span className="hidden sm:inline">&bull;</span>
+            <span>Crafted with care in India</span>
           </div>
-          <div className="flex items-center gap-space-md font-label-sm text-label-sm">
-            <span className="text-on-surface-variant">Payment Methods: UPI • Credit &amp; Debit Cards • NetBanking • Cash on Delivery</span>
+
+          {/* Payment Badges */}
+          <div className="flex items-center gap-1.5 flex-wrap justify-center">
+            <span className="text-[10px] font-medium mr-1 text-on-surface-variant/70 uppercase tracking-wider">Payments:</span>
+            <span className="px-2 py-0.5 rounded-md bg-surface-container-lowest border border-surface-container text-[10px] font-bold text-on-surface shadow-2xs">
+              UPI
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-surface-container-lowest border border-surface-container text-[10px] font-bold text-on-surface shadow-2xs">
+              GPay / PhonePe
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-surface-container-lowest border border-surface-container text-[10px] font-bold text-on-surface shadow-2xs">
+              RuPay
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-surface-container-lowest border border-surface-container text-[10px] font-bold text-on-surface shadow-2xs">
+              Visa / MC
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-surface-container-lowest border border-surface-container text-[10px] font-bold text-on-surface shadow-2xs">
+              Cash on Delivery
+            </span>
           </div>
         </div>
       </div>

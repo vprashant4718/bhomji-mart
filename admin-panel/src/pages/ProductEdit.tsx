@@ -185,28 +185,28 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
             <div className="flex items-center gap-space-xs">
               <button
                 onClick={() => onNavigate('products')}
-                className="inline-flex items-center gap-1 font-label-md text-label-md text-secondary transition-colors hover:text-primary cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs text-secondary transition-colors hover:text-primary cursor-pointer font-medium"
               >
-                <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                <span className="material-symbols-outlined text-[15px]">arrow_back</span>
                 <span>Back to Products</span>
               </button>
-              <span className="text-outline-variant">/</span>
-              <span className="font-label-md text-label-md text-on-surface-variant">
+              <span className="text-outline-variant text-xs">/</span>
+              <span className="text-xs text-on-surface-variant">
                 {isEditing ? 'Edit SKU' : 'New Product'}
               </span>
-              <span className="text-outline-variant">/</span>
-              <span className="font-label-md text-label-md text-on-surface font-semibold">
+              <span className="text-outline-variant text-xs">/</span>
+              <span className="text-xs text-on-surface font-semibold">
                 {slug || 'draft'}
               </span>
             </div>
             <div className="flex flex-wrap items-baseline gap-space-md">
-              <h1 className="font-headline-lg text-headline-lg text-on-surface">
+              <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">
                 {name || 'Untitled SKU'}
               </h1>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-space-sm py-0.5 font-label-sm text-label-sm ${
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                   isActive
-                    ? 'bg-primary-fixed text-on-primary-fixed-variant font-semibold'
+                    ? 'bg-primary-fixed text-on-primary-fixed-variant'
                     : 'bg-surface-container text-on-surface-variant'
                 }`}
               >
@@ -218,20 +218,20 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
             </div>
           </div>
 
-          <div className="flex items-center gap-space-sm">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => onNavigate('products')}
-              className="flex items-center gap-1.5 rounded-lg bg-surface-container-lowest px-space-md py-2 font-label-md text-label-md text-on-surface shadow-sm transition-colors hover:bg-surface-container border border-outline-variant/30 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-lg bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold text-on-surface shadow-2xs transition-colors hover:bg-surface-container border border-outline-variant/30 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]">close</span>
+              <span className="material-symbols-outlined text-[16px]">close</span>
               <span>Cancel</span>
             </button>
             <button
               onClick={() => handleSave()}
               disabled={saving}
-              className="flex items-center gap-2 rounded-lg bg-primary px-space-lg py-2 font-label-md text-label-md text-on-primary shadow-md hover:bg-primary-container transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary shadow-2xs hover:bg-primary-container transition-all cursor-pointer disabled:opacity-50"
             >
-              <span className="material-symbols-outlined text-[18px]">check</span>
+              <span className="material-symbols-outlined text-[16px]">check</span>
               <span>{saving ? 'Saving...' : isEditing ? 'Update SKU' : 'Publish Product'}</span>
             </button>
           </div>
@@ -257,33 +257,33 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
         {/* LEFT COLUMN: Main Form Inputs (8 COLS) */}
         <div className="lg:col-span-8 flex flex-col gap-space-lg">
           {/* Card 1: Basic Information */}
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
-            <h2 className="font-title-md text-title-md text-on-surface font-bold border-b border-outline-variant/20 pb-2">
+          <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
+            <h2 className="text-xs sm:text-sm font-bold text-primary border-b border-outline-variant/20 pb-2">
               Basic Product Details
             </h2>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="font-label-md text-label-md text-on-surface">Product Name *</label>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-on-surface">Product Name *</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder="e.g., Aashirvaad Sharbati Select Whole Wheat Atta"
-                className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Category *</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-on-surface">Category *</label>
                 <select
                   value={category}
                   onChange={(e) => {
                     setCategory(e.target.value);
                     setIsDirty(true);
                   }}
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
                 >
                   {categories.map((c) => (
                     <option key={c._id} value={c._id}>
@@ -293,8 +293,8 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                 </select>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-on-surface">
                   Pack Unit / Quantity *
                 </label>
                 <input
@@ -306,13 +306,13 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                     setIsDirty(true);
                   }}
                   placeholder="e.g. 500g, 1 kg, 1 L, Pack of 6"
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
                 />
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="font-label-md text-label-md text-on-surface">URL Slug / SKU Code</label>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-on-surface">URL Slug / SKU Code</label>
               <input
                 type="text"
                 value={slug}
@@ -321,36 +321,36 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                   setIsDirty(true);
                 }}
                 placeholder="e.g. aashirvaad-sharbati-atta-1kg"
-                className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface font-mono text-sm outline-none focus:ring-2 focus:ring-primary"
+                className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface font-mono outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="font-label-md text-label-md text-on-surface">Description &amp; Highlights</label>
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-on-surface">Description &amp; Highlights</label>
               <textarea
-                rows={4}
+                rows={3}
                 value={description}
                 onChange={(e) => {
                   setDescription(e.target.value);
                   setIsDirty(true);
                 }}
                 placeholder="Nutritional breakdown, cold storage instructions, origin details..."
-                className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
               />
             </div>
           </div>
 
           {/* Card 2: Pricing & Inventory */}
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
-            <h2 className="font-title-md text-title-md text-on-surface font-bold border-b border-outline-variant/20 pb-2">
+          <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
+            <h2 className="text-xs sm:text-sm font-bold text-primary border-b border-outline-variant/20 pb-2">
               Pricing &amp; Live Stock Levels
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Selling Price (₹) *</label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-on-surface">Selling Price (₹) *</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant font-bold">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant font-bold text-xs">
                     ₹
                   </span>
                   <input
@@ -362,15 +362,15 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                       setSellingPrice(e.target.value);
                       setIsDirty(true);
                     }}
-                    className="w-full bg-surface-container-low pl-8 pr-4 py-2.5 rounded-lg text-body-md font-bold text-primary outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full bg-surface-container-low pl-6 pr-3 py-1.5 rounded-lg text-xs font-bold text-primary outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Maximum Retail Price (₹) *</label>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-on-surface">MRP (₹) *</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant font-bold">
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant font-bold text-xs">
                     ₹
                   </span>
                   <input
@@ -382,13 +382,13 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                       setMrp(e.target.value);
                       setIsDirty(true);
                     }}
-                    className="w-full bg-surface-container-low pl-8 pr-4 py-2.5 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full bg-surface-container-low pl-6 pr-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="font-label-md text-label-md text-on-surface">Current Stock Units *</label>
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-on-surface">Current Stock Units *</label>
                 <input
                   type="number"
                   min="0"
@@ -398,14 +398,14 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                     setStockQuantity(e.target.value);
                     setIsDirty(true);
                   }}
-                  className="w-full bg-surface-container-low px-4 py-2.5 rounded-lg text-body-md font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
                 />
               </div>
             </div>
 
             {discountPercent > 0 && (
-              <div className="flex items-center gap-2 p-3 bg-secondary-container/30 rounded-lg text-on-secondary-container text-body-sm">
-                <span className="material-symbols-outlined text-[20px] text-secondary">percent</span>
+              <div className="flex items-center gap-2 p-2.5 bg-secondary-container/30 rounded-lg text-on-secondary-container text-xs">
+                <span className="material-symbols-outlined text-[16px] text-secondary">percent</span>
                 <span>
                   Customer Discount: <strong className="font-bold">{discountPercent}% OFF</strong> (Saved ₹
                   {Number(mrp) - Number(sellingPrice)} per unit)
@@ -418,21 +418,21 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
         {/* RIGHT COLUMN: Media & Settings (4 COLS) */}
         <div className="lg:col-span-4 flex flex-col gap-space-lg">
           {/* Media Card */}
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
-            <h2 className="font-title-md text-title-md text-on-surface font-bold border-b border-outline-variant/20 pb-2">
+          <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
+            <h2 className="text-xs sm:text-sm font-bold text-primary border-b border-outline-variant/20 pb-2">
               Product Imagery
             </h2>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <label className="font-label-md text-label-md text-on-surface">Product Image</label>
+                <label className="text-xs font-semibold text-on-surface">Product Image</label>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingImage}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-secondary-container text-on-secondary-container hover:bg-secondary/20 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-secondary-container text-on-secondary-container hover:bg-secondary/20 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
                 >
-                  <span className="material-symbols-outlined text-[16px]">
+                  <span className="material-symbols-outlined text-[14px]">
                     {uploadingImage ? 'progress_activity' : 'cloud_upload'}
                   </span>
                   <span>{uploadingImage ? 'Uploading...' : 'Upload Image'}</span>
@@ -455,10 +455,10 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                     setIsDirty(true);
                   }}
                   placeholder="Upload image from device or paste URL..."
-                  className="w-full bg-surface-container-low px-3 py-2 rounded-lg text-body-sm text-on-surface outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
                 />
               </div>
-              <span className="text-[11px] text-on-surface-variant">
+              <span className="text-[10px] text-on-surface-variant">
                 Upload JPG/PNG from device or paste image URL.
               </span>
             </div>
@@ -469,16 +469,16 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                 <img
                   src={imageUrl}
                   alt="Product preview"
-                  className="w-full h-full object-contain p-4"
+                  className="w-full h-full object-contain p-3"
                   onError={(e) => {
                     (e.target as any).src =
                       'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&auto=format&fit=crop&q=80';
                   }}
                 />
               ) : (
-                <div className="flex flex-col items-center justify-center text-outline gap-2 p-4 text-center">
-                  <span className="material-symbols-outlined text-[48px]">add_photo_alternate</span>
-                  <span className="font-body-sm text-body-sm">
+                <div className="flex flex-col items-center justify-center text-outline gap-1.5 p-4 text-center">
+                  <span className="material-symbols-outlined text-[36px]">add_photo_alternate</span>
+                  <span className="text-xs text-on-surface-variant">
                     Enter valid image URL to preview product asset
                   </span>
                 </div>
@@ -487,17 +487,17 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
           </div>
 
           {/* Visibility & Store Status Card */}
-          <div className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-outline-variant/20 flex flex-col gap-space-md">
-            <h2 className="font-title-md text-title-md text-on-surface font-bold border-b border-outline-variant/20 pb-2">
+          <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
+            <h2 className="text-xs sm:text-sm font-bold text-primary border-b border-outline-variant/20 pb-2">
               Visibility &amp; Channel
             </h2>
 
-            <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+            <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
               <div className="flex flex-col">
-                <span className="font-title-md text-body-md text-on-surface font-semibold">
+                <span className="text-xs text-on-surface font-semibold">
                   Publish to Storefront
                 </span>
-                <span className="font-body-sm text-[12px] text-on-surface-variant">
+                <span className="text-[11px] text-on-surface-variant">
                   Visible to retail customers
                 </span>
               </div>
@@ -507,13 +507,13 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                   setIsActive(!isActive);
                   setIsDirty(true);
                 }}
-                className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors cursor-pointer ${
+                className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer ${
                   isActive ? 'bg-secondary' : 'bg-outline-variant'
                 }`}
               >
                 <div
                   className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                    isActive ? 'translate-x-6' : 'translate-x-0'
+                    isActive ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 ></div>
               </button>

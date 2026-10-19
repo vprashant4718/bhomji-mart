@@ -141,111 +141,139 @@ export const Categories: React.FC = () => {
   return (
     <div className="flex flex-col w-full gap-space-lg">
       {/* Page Header & Action Bar */}
-      <header className="p-space-lg bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md">
+      <header className="p-3.5 sm:p-4 bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <div className="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm mb-1 uppercase tracking-wider">
+          <div className="flex items-center gap-space-xs text-on-surface-variant text-[10px] mb-0.5 uppercase tracking-wider font-semibold">
             <span>Catalog Architecture</span>
-            <span className="material-symbols-outlined text-[14px]">chevron_right</span>
+            <span className="material-symbols-outlined text-[12px]">chevron_right</span>
             <span className="text-primary font-semibold">Taxonomy Matrix</span>
           </div>
-          <div className="flex items-center gap-space-sm">
-            <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Categories</h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">Categories</h1>
+            <span className="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-semibold">
               Live Storefront Map
             </span>
           </div>
-          <p className="font-body-md text-body-md text-on-surface-variant mt-1">
-            Organize taxonomy, product collections, and storefront aisle navigation for Indiranagar Hub #04
+          <p className="text-xs text-on-surface-variant mt-0.5">
+            Organize taxonomy, product collections, and storefront aisle navigation for Bhomji Mart
           </p>
         </div>
 
         {/* Action CTAs */}
-        <div className="flex flex-wrap items-center gap-space-sm">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={openAddModal}
-            className="inline-flex items-center gap-space-xs px-space-lg py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-all shadow-md font-label-md text-label-md cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-all shadow-xs text-xs font-semibold cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]">add_circle</span>
+            <span className="material-symbols-outlined text-[16px]">add_circle</span>
             <span>+ Add Category</span>
           </button>
         </div>
       </header>
 
       {/* KPI Metric Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-space-md">
-        <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex items-center justify-between">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="p-3 sm:p-3.5 rounded-xl bg-surface-container-lowest shadow-2xs border border-outline-variant/20 flex items-center justify-between">
           <div>
-            <span className="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">
+            <span className="text-[10px] text-on-surface-variant block uppercase tracking-wider font-semibold">
               Total Categories
             </span>
-            <div className="flex items-baseline gap-space-xs mt-1">
-              <span className="font-headline-md text-headline-md text-primary font-bold">
-                {categories.length}
-              </span>
-              <span className="font-label-sm text-label-sm text-secondary font-semibold">Aisles</span>
-            </div>
+            {loading ? (
+              <div className="h-5 w-12 bg-surface-container rounded-md animate-pulse my-1" />
+            ) : (
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-base sm:text-lg text-primary font-bold">
+                  {categories.length}
+                </span>
+                <span className="text-[10px] text-secondary font-semibold">Aisles</span>
+              </div>
+            )}
           </div>
-          <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-[24px]">category</span>
+          <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+            <span className="material-symbols-outlined text-[18px]">category</span>
           </div>
         </div>
 
-        <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex items-center justify-between">
+        <div className="p-3 sm:p-3.5 rounded-xl bg-surface-container-lowest shadow-2xs border border-outline-variant/20 flex items-center justify-between">
           <div>
-            <span className="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">
+            <span className="text-[10px] text-on-surface-variant block uppercase tracking-wider font-semibold">
               Active on Storefront
             </span>
-            <div className="flex items-baseline gap-space-xs mt-1">
-              <span className="font-headline-md text-headline-md text-secondary font-bold">
-                {categories.filter((c) => c.isActive).length}
-              </span>
-              <span className="font-label-sm text-label-sm text-secondary font-semibold">Published</span>
-            </div>
+            {loading ? (
+              <div className="h-5 w-12 bg-surface-container rounded-md animate-pulse my-1" />
+            ) : (
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-base sm:text-lg text-secondary font-bold">
+                  {categories.filter((c) => c.isActive).length}
+                </span>
+                <span className="text-[10px] text-secondary font-semibold">Published</span>
+              </div>
+            )}
           </div>
-          <div className="w-10 h-10 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary">
-            <span className="material-symbols-outlined text-[24px]">visibility</span>
+          <div className="w-8 h-8 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary">
+            <span className="material-symbols-outlined text-[18px]">visibility</span>
           </div>
         </div>
 
-        <div className="p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex items-center justify-between">
+        <div className="p-3 sm:p-3.5 rounded-xl bg-surface-container-lowest shadow-2xs border border-outline-variant/20 flex items-center justify-between col-span-2 md:col-span-1">
           <div>
-            <span className="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">
+            <span className="text-[10px] text-on-surface-variant block uppercase tracking-wider font-semibold">
               Taxonomy Hierarchy
             </span>
-            <div className="flex items-baseline gap-space-xs mt-1">
-              <span className="font-headline-md text-headline-md text-on-surface font-bold">100%</span>
-              <span className="font-label-sm text-label-sm text-on-surface-variant">Synchronized</span>
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-base sm:text-lg text-on-surface font-bold">100%</span>
+              <span className="text-[10px] text-on-surface-variant">Synchronized</span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
-            <span className="material-symbols-outlined text-[24px]">account_tree</span>
+          <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+            <span className="material-symbols-outlined text-[18px]">account_tree</span>
           </div>
         </div>
       </div>
 
       {/* Categories Table */}
-      <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 overflow-hidden">
+      <div className="bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left font-body-sm text-body-sm">
+          <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant font-label-sm uppercase tracking-wider">
-                <th className="py-3 px-space-md">Order</th>
-                <th className="py-3 px-space-md">Category / Aisle</th>
-                <th className="py-3 px-space-md">Slug URL</th>
-                <th className="py-3 px-space-md">Status</th>
-                <th className="py-3 px-space-md text-right">Actions</th>
+              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant text-[11px] font-bold uppercase tracking-wider">
+                <th className="py-2 px-3">Order</th>
+                <th className="py-2 px-3">Category / Aisle</th>
+                <th className="py-2 px-3">Slug URL</th>
+                <th className="py-2 px-3">Status</th>
+                <th className="py-2 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/10">
               {loading ? (
-                <tr>
-                  <td colSpan={5} className="py-12 text-center text-on-surface-variant">
-                    Loading category taxonomy...
-                  </td>
-                </tr>
+                [...Array(5)].map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-6"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-surface-container shrink-0"></div>
+                        <div>
+                          <div className="h-3.5 bg-surface-container rounded w-28"></div>
+                          <div className="h-2.5 bg-surface-container rounded w-16 mt-1"></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-24"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-4 bg-surface-container rounded-full w-14"></div>
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      <div className="h-6 bg-surface-container rounded-lg w-14 ml-auto"></div>
+                    </td>
+                  </tr>
+                ))
               ) : categories.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-on-surface-variant">
+                  <td colSpan={5} className="py-10 text-center text-on-surface-variant text-xs">
                     No categories found. Click "+ Add Category" to create the first aisle.
                   </td>
                 </tr>
@@ -254,27 +282,27 @@ export const Categories: React.FC = () => {
                   .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
                   .map((cat) => (
                     <tr key={cat._id} className="hover:bg-surface-container-low/40 transition-colors">
-                      <td className="py-3 px-space-md font-bold text-on-surface-variant">
+                      <td className="py-2 px-3 font-bold text-on-surface-variant text-xs">
                         #{cat.displayOrder || 1}
                       </td>
 
-                      <td className="py-3 px-space-md">
-                        <div className="flex items-center gap-space-sm">
-                          <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden shrink-0 border border-outline-variant/30">
+                      <td className="py-2 px-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden shrink-0 border border-outline-variant/30">
                             {cat.image ? (
                               <img src={cat.image} alt={cat.name} className="w-full h-full object-cover" />
                             ) : (
-                              <span className="material-symbols-outlined text-outline text-[20px]">
+                              <span className="material-symbols-outlined text-outline text-[16px]">
                                 category
                               </span>
                             )}
                           </div>
                           <div>
-                            <span className="font-title-md text-body-md text-on-surface font-semibold">
+                            <span className="text-xs text-on-surface font-semibold block">
                               {cat.name}
                             </span>
                             {cat.description && (
-                              <p className="text-[11px] text-on-surface-variant truncate max-w-xs">
+                              <p className="text-[10px] text-on-surface-variant truncate max-w-xs">
                                 {cat.description}
                               </p>
                             )}
@@ -282,36 +310,36 @@ export const Categories: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="py-3 px-space-md font-mono text-[12px] text-on-surface-variant">
+                      <td className="py-2 px-3 font-mono text-[11px] text-on-surface-variant">
                         /category/{cat.slug}
                       </td>
 
-                      <td className="py-3 px-space-md">
+                      <td className="py-2 px-3">
                         {cat.isActive ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-semibold">
                             <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                             Live
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-[11px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[10px]">
                             Hidden
                           </span>
                         )}
                       </td>
 
-                      <td className="py-3 px-space-md text-right">
+                      <td className="py-2 px-3 text-right">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => openEditModal(cat)}
-                            className="p-1.5 rounded-lg text-primary hover:bg-primary-fixed transition-colors cursor-pointer"
+                            className="p-1 rounded-lg text-primary hover:bg-primary-fixed transition-colors cursor-pointer"
                           >
-                            <span className="material-symbols-outlined text-[18px]">edit</span>
+                            <span className="material-symbols-outlined text-[16px]">edit</span>
                           </button>
                           <button
                             onClick={() => handleDelete(cat._id)}
-                            className="p-1.5 rounded-lg text-error hover:bg-error-container transition-colors cursor-pointer"
+                            className="p-1 rounded-lg text-error hover:bg-error-container/40 transition-colors cursor-pointer"
                           >
-                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                            <span className="material-symbols-outlined text-[16px]">delete</span>
                           </button>
                         </div>
                       </td>

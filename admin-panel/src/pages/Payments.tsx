@@ -42,23 +42,23 @@ export const Payments: React.FC = () => {
   return (
     <div className="flex flex-col w-full gap-space-lg">
       {/* Top Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-md bg-surface-container-lowest p-space-lg rounded-xl shadow-sm border border-outline-variant/20">
-        <div className="flex flex-col gap-space-xs">
-          <div className="flex items-center gap-space-xs">
-            <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-surface-container-lowest p-3.5 sm:p-4 rounded-xl shadow-2xs border border-outline-variant/20">
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">
               Payments &amp; Reconciliation
             </h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
               Live Feed
             </span>
           </div>
-          <p className="font-body-md text-body-md text-on-surface-variant max-w-3xl">
-            Real-time payment reconciliations, customer transaction ledger, and cash-on-delivery settlements for Indiranagar Hub #04.
+          <p className="text-xs text-on-surface-variant max-w-2xl">
+            Real-time payment reconciliations, customer transaction ledger, and cash-on-delivery settlements for Bhomji Mart.
           </p>
         </div>
 
-        <div className="flex items-center gap-space-sm self-start lg:self-center shrink-0">
+        <div className="flex items-center gap-2 self-start lg:self-center shrink-0">
           <button
             onClick={() => {
               const csvContent =
@@ -79,9 +79,9 @@ export const Payments: React.FC = () => {
               link.click();
               document.body.removeChild(link);
             }}
-            className="inline-flex items-center gap-2 px-space-md py-2.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-xs transition-all cursor-pointer border border-outline-variant/30"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold shadow-2xs transition-all cursor-pointer border border-outline-variant/30"
           >
-            <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
               download
             </span>
             <span>Export Ledger (CSV)</span>
@@ -90,96 +90,112 @@ export const Payments: React.FC = () => {
       </div>
 
       {/* Summary Metric Cards (4-column grid) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
         {/* Total Revenue */}
-        <div className="p-space-md bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 flex flex-col justify-between">
+        <div className="p-3 sm:p-3.5 bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="flex flex-col">
-              <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
                 Total Reconciled
               </span>
-              <span className="font-headline-lg text-headline-lg text-primary font-bold mt-1">
-                ₹{totalCollected.toLocaleString()}
-              </span>
+              {loading ? (
+                <div className="h-5 w-20 bg-surface-container rounded-md animate-pulse my-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-primary font-bold mt-0.5">
+                  ₹{totalCollected.toLocaleString()}
+                </span>
+              )}
             </div>
-            <div className="p-2.5 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-[22px]">payments</span>
+            <div className="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">payments</span>
             </div>
           </div>
-          <span className="font-body-sm text-body-sm text-secondary mt-2">
+          <span className="text-[10px] text-secondary mt-1.5">
             Verified settlements
           </span>
         </div>
 
         {/* Razorpay Online */}
-        <div className="p-space-md bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 flex flex-col justify-between">
+        <div className="p-3 sm:p-3.5 bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="flex flex-col">
-              <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
                 Online (Razorpay)
               </span>
-              <span className="font-headline-lg text-headline-lg text-on-surface font-bold mt-1">
-                ₹{onlineTotal.toLocaleString()}
-              </span>
+              {loading ? (
+                <div className="h-5 w-20 bg-surface-container rounded-md animate-pulse my-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-on-surface font-bold mt-0.5">
+                  ₹{onlineTotal.toLocaleString()}
+                </span>
+              )}
             </div>
-            <div className="p-2.5 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-              <span className="material-symbols-outlined text-[22px]">account_balance</span>
+            <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined text-[18px]">account_balance</span>
             </div>
           </div>
-          <span className="font-body-sm text-body-sm text-on-surface-variant mt-2">
+          <span className="text-[10px] text-on-surface-variant mt-1.5">
             Instant bank transfers
           </span>
         </div>
 
         {/* Cash On Delivery */}
-        <div className="p-space-md bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 flex flex-col justify-between">
+        <div className="p-3 sm:p-3.5 bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="flex flex-col">
-              <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
                 COD Cash Collected
               </span>
-              <span className="font-headline-lg text-headline-lg text-secondary font-bold mt-1">
-                ₹{codTotal.toLocaleString()}
-              </span>
+              {loading ? (
+                <div className="h-5 w-20 bg-surface-container rounded-md animate-pulse my-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-secondary font-bold mt-0.5">
+                  ₹{codTotal.toLocaleString()}
+                </span>
+              )}
             </div>
-            <div className="p-2.5 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
-              <span className="material-symbols-outlined text-[22px]">local_shipping</span>
+            <div className="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">local_shipping</span>
             </div>
           </div>
-          <span className="font-body-sm text-body-sm text-secondary mt-2">
+          <span className="text-[10px] text-secondary mt-1.5">
             Rider handoff settled
           </span>
         </div>
 
         {/* Success Rate */}
-        <div className="p-space-md bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 flex flex-col justify-between">
+        <div className="p-3 sm:p-3.5 bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="flex flex-col">
-              <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
                 Success Transactions
               </span>
-              <span className="font-headline-lg text-headline-lg text-on-surface font-bold mt-1">
-                {successCount}
-              </span>
+              {loading ? (
+                <div className="h-5 w-14 bg-surface-container rounded-md animate-pulse my-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-on-surface font-bold mt-0.5">
+                  {successCount}
+                </span>
+              )}
             </div>
-            <div className="p-2.5 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
-              <span className="material-symbols-outlined text-[22px]">check_circle</span>
+            <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+              <span className="material-symbols-outlined text-[18px]">check_circle</span>
             </div>
           </div>
-          <span className="font-body-sm text-body-sm text-on-surface-variant mt-2">
+          <span className="text-[10px] text-on-surface-variant mt-1.5">
             {payments.length} total entries
           </span>
         </div>
       </div>
 
       {/* Filter Tabs Strip */}
-      <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-space-md">
+      <div className="bg-surface-container-lowest p-2.5 sm:p-3 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-2.5">
         <div className="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg">
           {(['All', 'Razorpay', 'COD'] as const).map((gw) => (
             <button
               key={gw}
               onClick={() => setGatewayFilter(gw)}
-              className={`px-3 py-1.5 rounded-md font-label-md text-label-md transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer ${
                 gatewayFilter === gw
                   ? 'bg-surface-container-lowest shadow-xs text-primary font-bold'
                   : 'text-on-surface-variant hover:text-on-surface'
@@ -195,7 +211,7 @@ export const Payments: React.FC = () => {
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1 rounded font-label-sm text-label-sm ${
+              className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
                 statusFilter === st
                   ? 'bg-primary text-on-primary font-bold shadow-xs'
                   : 'text-on-surface-variant hover:text-on-surface'
@@ -208,67 +224,88 @@ export const Payments: React.FC = () => {
       </div>
 
       {/* Payments Ledger Table */}
-      <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 overflow-hidden">
+      <div className="bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left font-body-sm text-body-sm">
+          <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant font-label-sm uppercase tracking-wider">
-                <th className="py-3 px-space-md">Transaction ID</th>
-                <th className="py-3 px-space-md">Order #</th>
-                <th className="py-3 px-space-md">Customer</th>
-                <th className="py-3 px-space-md">Gateway Mode</th>
-                <th className="py-3 px-space-md">Amount</th>
-                <th className="py-3 px-space-md">Status</th>
-                <th className="py-3 px-space-md text-right">Timestamp</th>
+              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">
+                <th className="py-2 px-3">Transaction ID</th>
+                <th className="py-2 px-3">Order #</th>
+                <th className="py-2 px-3">Customer</th>
+                <th className="py-2 px-3">Gateway Mode</th>
+                <th className="py-2 px-3">Amount</th>
+                <th className="py-2 px-3">Status</th>
+                <th className="py-2 px-3 text-right">Timestamp</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/10">
               {loading ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-on-surface-variant">
-                    Loading payment audit log...
-                  </td>
-                </tr>
+                [...Array(6)].map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-24"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-20"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-28"></div>
+                      <div className="h-2.5 bg-surface-container rounded w-20 mt-1"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-16"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-16"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-4 bg-surface-container rounded-full w-16"></div>
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      <div className="h-3.5 bg-surface-container rounded w-20 ml-auto"></div>
+                    </td>
+                  </tr>
+                ))
               ) : payments.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-on-surface-variant">
+                  <td colSpan={7} className="py-10 text-center text-on-surface-variant text-xs">
                     No transactions match the selected filter.
                   </td>
                 </tr>
               ) : (
                 payments.map((pmt) => (
                   <tr key={pmt._id} className="hover:bg-surface-container-low/40 transition-colors">
-                    <td className="py-3 px-space-md font-mono text-[12px] text-primary">
+                    <td className="py-2 px-3 font-mono text-[11px] text-primary">
                       {pmt.razorpayPaymentId || pmt._id.slice(-8).toUpperCase()}
                     </td>
 
-                    <td className="py-3 px-space-md font-semibold text-on-surface">
+                    <td className="py-2 px-3 font-semibold text-on-surface text-xs">
                       #{pmt.order?.orderNumber || 'N/A'}
                     </td>
 
-                    <td className="py-3 px-space-md">
-                      <div className="font-medium text-on-surface">
+                    <td className="py-2 px-3">
+                      <div className="font-medium text-on-surface text-xs">
                         {pmt.customer?.name || 'Customer'}
                       </div>
-                      <div className="text-[11px] text-on-surface-variant">{pmt.customer?.phone}</div>
+                      <div className="text-[10px] text-on-surface-variant">{pmt.customer?.phone}</div>
                     </td>
 
-                    <td className="py-3 px-space-md">
-                      <span className="inline-flex items-center gap-1 font-label-sm text-[11px] font-semibold text-on-surface">
-                        <span className="material-symbols-outlined text-[16px] text-secondary">
+                    <td className="py-2 px-3">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-on-surface">
+                        <span className="material-symbols-outlined text-[14px] text-secondary">
                           {pmt.gateway === 'COD' ? 'local_shipping' : 'credit_card'}
                         </span>
                         {pmt.gateway}
                       </span>
                     </td>
 
-                    <td className="py-3 px-space-md font-bold text-on-surface text-[15px]">
+                    <td className="py-2 px-3 font-bold text-on-surface text-xs">
                       ₹{pmt.amount}
                     </td>
 
-                    <td className="py-3 px-space-md">
+                    <td className="py-2 px-3">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-[11px] font-semibold ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                           pmt.status === 'Successful'
                             ? 'bg-secondary-container text-on-secondary-container'
                             : pmt.status === 'Pending'
@@ -281,7 +318,7 @@ export const Payments: React.FC = () => {
                       </span>
                     </td>
 
-                    <td className="py-3 px-space-md text-right font-body-sm text-[12px] text-on-surface-variant">
+                    <td className="py-2 px-3 text-right text-[10px] text-on-surface-variant">
                       {new Date(pmt.createdAt).toLocaleString([], {
                         dateStyle: 'short',
                         timeStyle: 'short',

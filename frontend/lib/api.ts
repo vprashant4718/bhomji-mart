@@ -73,6 +73,18 @@ export const api = {
       data,
     }),
 
+  changePassword: (data: { currentPassword: string; newPassword: string }) =>
+    request<{ success: boolean; message: string }>('/auth/change-password', {
+      method: 'PUT',
+      data,
+    }),
+
+  deleteAccount: (data: { password: string }) =>
+    request<{ success: boolean; message: string }>('/auth/account', {
+      method: 'DELETE',
+      data,
+    }),
+
   // Addresses
   getAddresses: () =>
     request<{ success: boolean; count: number; addresses: any[] }>('/addresses', {
@@ -177,6 +189,12 @@ export const api = {
       method: 'GET',
     }),
 
+  cancelOrder: (id: string, reason?: string) =>
+    request<{ success: boolean; message: string; order: any }>(`/orders/${id}/cancel`, {
+      method: 'POST',
+      data: { reason },
+    }),
+
   // Payments
   createRazorpayOrder: (orderId: string) =>
     request<{ success: boolean; razorpay: any; order: any }>('/payments/razorpay/create-order', {
@@ -194,4 +212,25 @@ export const api = {
       method: 'POST',
       data,
     }),
+
+  // Notifications
+  getNotifications: (params?: { limit?: number }) => {
+    const q = params?.limit ? `?limit=${params.limit}` : '';
+    return request<{
+      success: boolean;
+      unreadCount: number;
+      count: number;
+      notifications: any[];
+    }>(`/notifications${q}`, {
+      method: 'GET',
+    });
+  },
+
+  markNotificationAsRead: (id: string) =>
+    request<{ success: boolean; message: string; notification?: any }>(
+      `/notifications/${id}/read`,
+      {
+        method: 'PATCH',
+      }
+    ),
 };

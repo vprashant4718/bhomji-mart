@@ -38,6 +38,8 @@ export const clearTokenCookie = (res: Response): void => {
     secure: isProd,
     sameSite: isProd ? 'none' : 'lax',
     expires: new Date(0),
+    maxAge: 0,
     path: '/',
   });
 };
+

@@ -9,6 +9,7 @@ export interface IAddress extends Document {
   pincode: string;
   city: string;
   state: string;
+  label?: string; // 'Home' | 'Work' | 'Other'
   isDefault: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -61,6 +62,11 @@ const addressSchema = new Schema<IAddress>(
       required: [true, 'State is required'],
       trim: true,
       default: 'Rajasthan',
+    },
+    label: {
+      type: String,
+      enum: ['Home', 'Work', 'Other'],
+      default: 'Home',
     },
     isDefault: {
       type: Boolean,

@@ -99,36 +99,6 @@ export const AuthModal: React.FC = () => {
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Quick Demo Credentials for Convenience */}
-          {authModalTab === 'login' && (
-            <div className="bg-surface-container-low p-3 rounded-xl border border-surface-container text-xs">
-              <span className="font-bold text-on-surface block mb-1">Quick Test Logins:</span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('tanmaymk03@gmail.com');
-                    setPassword('Password123!');
-                    setError(null);
-                  }}
-                  className="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container rounded-lg border border-surface-container text-on-surface font-semibold text-[11px]"
-                >
-                  Tanmay (Customer)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('customer@example.com');
-                    setPassword('Password123!');
-                    setError(null);
-                  }}
-                  className="px-2.5 py-1 bg-surface-container-lowest hover:bg-surface-container rounded-lg border border-surface-container text-on-surface font-semibold text-[11px]"
-                >
-                  Aarav (Customer)
-                </button>
-              </div>
-            </div>
-          )}
 
           {error && (
             <div className="p-3 bg-error-container text-on-error-container text-body-sm font-body-sm rounded-xl flex items-center gap-2">

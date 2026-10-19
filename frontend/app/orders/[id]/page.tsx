@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { api } from '../../../lib/api';
 import { Order } from '../../../lib/types';
+import { useToast } from '../../../context/ToastContext';
+import { useCart } from '../../../context/CartContext';
 
 const ORDER_STEPS = [
   { key: 'Pending', label: 'Order Placed', desc: 'Payment Confirmed', icon: 'check' },
@@ -24,6 +26,54 @@ function OrderTrackingContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
+
+  const { showToast } = useToast();
+  const { addToCart } = useCart();
+
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState('Change of delivery plans');
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
+  const handleReorderAll = () => {
+    if (!order) return;
+    for (const item of order.items) {
+      addToCart({
+        _id: item.product,
+        name: item.name,
+        slug: item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        category: { _id: '', name: 'General', slug: 'general' },
+        images: item.image ? [item.image] : [],
+        mrp: item.price,
+        sellingPrice: item.price,
+        unit: item.unit,
+        stockQuantity: 99,
+        isActive: true,
+        isPopular: false,
+        createdAt: new Date().toISOString(),
+      });
+    }
+    showToast(`${order.items.length} items added to your cart!`, 'success');
+  };
+
+  const handleCancelOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!order) return;
+    setIsCancelling(true);
+    setCancelError(null);
+    try {
+      const res = await api.cancelOrder(order._id, cancelReason);
+      if (res.success && res.order) {
+        setOrder(res.order);
+        showToast('Order cancelled successfully', 'info');
+        setIsCancelModalOpen(false);
+      }
+    } catch (err: any) {
+      setCancelError(err.message || 'Failed to cancel order');
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   useEffect(() => {
     async function loadOrder() {
@@ -383,8 +433,140 @@ function OrderTrackingContent() {
               <strong className="text-primary uppercase">{order.paymentMethod}</strong>
             </div>
           </div>
+
+          {/* Quick Actions Card */}
+          <div className="bg-surface-container-lowest rounded-2xl shadow-xs border border-surface-container p-space-md space-y-3">
+            <h4 className="font-title-md text-title-md text-on-surface font-bold border-b border-surface-container-low pb-2">
+              Order Actions
+            </h4>
+
+            {order.orderStatus === 'Cancelled' && (
+              <div className="p-3 rounded-xl bg-error-container/20 border border-error/30 text-error text-xs">
+                <span className="font-bold block">Order Cancelled</span>
+                <span className="text-[11px] mt-0.5 block">
+                  Reason: {order.cancelReason || 'Cancelled upon request'}
+                </span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleReorderAll}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-on-primary hover:bg-primary-container text-xs font-bold shadow-2xs transition-all cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px]">repeat</span>
+              <span>Reorder All Items</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-surface-container hover:bg-surface-container text-on-surface text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px]">receipt</span>
+              <span>Print Tax Invoice</span>
+            </button>
+
+            {['Pending', 'Confirmed'].includes(order.orderStatus) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCancelError(null);
+                  setIsCancelModalOpen(true);
+                }}
+                className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl border border-error/30 text-error hover:bg-error-container/30 text-xs font-bold transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">cancel</span>
+                <span>Cancel Order</span>
+              </button>
+            )}
+
+            <Link
+              href="/help"
+              className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-on-surface-variant hover:text-primary text-xs font-medium transition-colors"
+            >
+              <span className="material-symbols-outlined text-[16px]">support_agent</span>
+              <span>Need help with this order?</span>
+            </Link>
+          </div>
         </div>
       </div>
+
+      {/* Cancellation Confirmation Modal */}
+      {isCancelModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isCancelling) setIsCancelModalOpen(false);
+          }}
+        >
+          <div className="relative w-full max-w-md bg-surface-container-lowest rounded-3xl shadow-2xl border border-surface-container p-6 sm:p-7">
+            <div className="w-12 h-12 rounded-2xl bg-error-container/40 text-error flex items-center justify-center mb-4">
+              <span className="material-symbols-outlined text-[26px]">cancel</span>
+            </div>
+
+            <h3 className="font-headline-sm text-lg font-bold text-on-surface">
+              Cancel Order #{order.orderNumber}?
+            </h3>
+            <p className="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
+              Your grocery items will be returned to store stock. If you paid online via UPI/Card, the refund will be processed back to your original source account.
+            </p>
+
+            {cancelError && (
+              <div className="mt-4 p-3 rounded-2xl bg-error-container/20 border border-error/30 text-error text-xs flex items-center gap-2">
+                <span className="material-symbols-outlined text-[16px] shrink-0">error</span>
+                <span>{cancelError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleCancelOrder} className="mt-5 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-on-surface mb-1.5">
+                  Reason for cancellation
+                </label>
+                <select
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface text-on-surface text-xs sm:text-sm border border-surface-container focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest outline-none"
+                >
+                  <option value="Change of delivery plans">Change of delivery plans</option>
+                  <option value="Ordered by mistake">Ordered by mistake</option>
+                  <option value="Forgot to add required items">Forgot to add required items</option>
+                  <option value="Selected wrong delivery address">Selected wrong delivery address</option>
+                  <option value="Other reason">Other reason</option>
+                </select>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  disabled={isCancelling}
+                  onClick={() => setIsCancelModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-surface-container hover:bg-surface-container text-on-surface text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  Keep Order
+                </button>
+                <button
+                  type="submit"
+                  disabled={isCancelling}
+                  className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-error text-white hover:bg-error/90 text-xs font-bold shadow-2xs transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  {isCancelling ? (
+                    <>
+                      <span className="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>Cancelling...</span>
+                    </>
+                  ) : (
+                    <span>Confirm Cancellation</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

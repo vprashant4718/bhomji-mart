@@ -100,24 +100,24 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
             <span className="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">
               Orders
             </span>
-            <div className="flex items-center gap-1.5 ml-3 bg-secondary-container/40 text-on-secondary-container px-2.5 py-0.5 rounded-full font-label-sm text-label-sm">
+            <div className="flex items-center gap-1.5 ml-3 bg-secondary-container/40 text-on-secondary-container px-2.5 py-0.5 rounded-full font-label-sm text-xs font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
-              <span>Indiranagar Hub #04 • Live Order Stream</span>
+              <span>Bhomji Mart • Live Stream</span>
             </div>
           </div>
-          <div className="flex items-baseline gap-3 mt-1">
-            <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Orders</h1>
-            <span className="bg-primary-fixed text-on-primary-fixed font-label-md text-label-md px-2.5 py-0.5 rounded-md font-semibold">
-              Fulfillment Hub #04
+          <div className="flex items-baseline gap-2 mt-0.5">
+            <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">Orders</h1>
+            <span className="bg-primary-fixed text-on-primary-fixed text-[10px] px-2 py-0.5 rounded-full font-bold">
+              Dispatch Console
             </span>
           </div>
-          <p className="font-body-md text-body-md text-on-surface-variant">
+          <p className="text-xs text-on-surface-variant">
             Real-time order routing, batch dispatch, and fulfillment lifecycle tracking.
           </p>
         </div>
 
         {/* Header Actions */}
-        <div className="flex items-center gap-space-sm self-start md:self-auto flex-wrap">
+        <div className="flex items-center gap-2 self-start md:self-auto flex-wrap">
           <button
             onClick={() => {
               const csvContent =
@@ -138,18 +138,18 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
               link.click();
               document.body.removeChild(link);
             }}
-            className="flex items-center gap-2 bg-surface-container-low hover:bg-surface-container text-on-surface font-title-md text-body-md px-4 py-2.5 rounded-lg shadow-xs transition-all cursor-pointer border border-outline-variant/30"
+            className="flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer border border-outline-variant/30"
           >
-            <span className="material-symbols-outlined text-[20px] text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
               file_download
             </span>
-            <span>Export Orders CSV</span>
+            <span>Export CSV</span>
           </button>
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-2 bg-primary hover:bg-primary-container text-on-primary font-title-md text-body-md px-4 py-2.5 rounded-lg shadow-md transition-all cursor-pointer"
+            className="flex items-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xs transition-all cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]">print</span>
+            <span className="material-symbols-outlined text-[16px]">print</span>
             <span>Batch Print Slips</span>
           </button>
         </div>
@@ -163,25 +163,32 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
             <div
               key={cat.id}
               onClick={() => setActiveStatus(cat.id)}
-              className={`group flex flex-col p-space-md bg-surface-container-lowest rounded-xl shadow-xs hover:shadow-md transition-all duration-200 relative overflow-hidden cursor-pointer border border-outline-variant/20 ${
-                isSelected ? 'ring-2 ring-primary' : ''
+              className={`group flex flex-col p-3 sm:p-3.5 bg-surface-container-lowest rounded-xl shadow-2xs hover:shadow-sm transition-all duration-200 relative overflow-hidden cursor-pointer border border-outline-variant/20 ${
+                isSelected ? 'ring-2 ring-primary bg-primary-fixed/5' : ''
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="font-label-md text-label-md text-on-surface-variant font-semibold truncate">
+                <span className="text-xs text-on-surface-variant font-semibold truncate">
                   {cat.label}
                 </span>
                 <span className={`w-2 h-2 rounded-full ${cat.color}`}></span>
               </div>
-              <div className="flex items-baseline gap-2 mt-2">
-                <span className="font-headline-md text-headline-md text-on-surface font-bold">
-                  {getStatusCount(cat.id)}
-                </span>
-                <span className="font-label-sm text-label-sm text-secondary font-semibold">
-                  ₹{getStatusSum(cat.id).toLocaleString()}
-                </span>
-              </div>
-              <span className="font-body-sm text-[11px] text-on-surface-variant mt-1 truncate">
+              {loading ? (
+                <div className="flex items-baseline gap-2 mt-2">
+                  <div className="h-5 w-8 bg-surface-container rounded-md animate-pulse"></div>
+                  <div className="h-3.5 w-12 bg-surface-container rounded-md animate-pulse"></div>
+                </div>
+              ) : (
+                <div className="flex items-baseline gap-1.5 mt-2">
+                  <span className="text-base sm:text-lg font-bold text-on-surface">
+                    {getStatusCount(cat.id)}
+                  </span>
+                  <span className="text-xs text-secondary font-semibold">
+                    ₹{getStatusSum(cat.id).toLocaleString()}
+                  </span>
+                </div>
+              )}
+              <span className="text-[11px] text-on-surface-variant mt-1 truncate">
                 {cat.id === 'All' ? 'Active stream' : `${cat.id} queue`}
               </span>
               <div
@@ -195,7 +202,7 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-space-md">
+      <div className="bg-surface-container-lowest p-3 sm:p-4 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-space-md">
         <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-80">
           <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
             search
@@ -205,12 +212,12 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by order # (e.g. 1024)..."
-            className="w-full bg-surface-container-low pl-9 pr-4 py-2 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+            className="w-full bg-surface-container-low pl-9 pr-4 py-2 rounded-lg text-xs sm:text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary"
           />
         </form>
 
-        <div className="flex items-center gap-space-sm text-body-sm text-on-surface-variant">
-          <span>Showing {orders.length} orders</span>
+        <div className="flex items-center gap-space-sm text-xs text-on-surface-variant">
+          <span>{loading ? 'Refreshing...' : `Showing ${orders.length} orders`}</span>
           <button
             onClick={fetchOrders}
             className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
@@ -222,29 +229,50 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
       </div>
 
       {/* Orders Table */}
-      <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 overflow-hidden">
+      <div className="bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left font-body-sm text-body-sm">
+          <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant font-label-sm uppercase tracking-wider">
-                <th className="py-3 px-space-md">Order #</th>
-                <th className="py-3 px-space-md">Customer / Destination</th>
-                <th className="py-3 px-space-md">Items</th>
-                <th className="py-3 px-space-md">Total &amp; Payment</th>
-                <th className="py-3 px-space-md">Fulfillment Status</th>
-                <th className="py-3 px-space-md text-right">Quick Action</th>
+              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
+                <th className="py-2 px-3">Order #</th>
+                <th className="py-2 px-3">Customer / Destination</th>
+                <th className="py-2 px-3">Items</th>
+                <th className="py-2 px-3">Total &amp; Payment</th>
+                <th className="py-2 px-3">Fulfillment Status</th>
+                <th className="py-2 px-3 text-right">Quick Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/10">
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-on-surface-variant">
-                    Loading order queue...
-                  </td>
-                </tr>
+                [...Array(6)].map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-20"></div>
+                      <div className="h-2.5 bg-surface-container rounded w-14 mt-1"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-28"></div>
+                      <div className="h-2.5 bg-surface-container rounded w-36 mt-1"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-16"></div>
+                      <div className="h-2.5 bg-surface-container rounded w-24 mt-1"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-14"></div>
+                      <div className="h-3 bg-surface-container rounded-full w-16 mt-1"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-5 bg-surface-container rounded-full w-20"></div>
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      <div className="h-6 bg-surface-container rounded-lg w-20 ml-auto"></div>
+                    </td>
+                  </tr>
+                ))
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-on-surface-variant">
+                  <td colSpan={6} className="py-10 text-center text-on-surface-variant text-xs">
                     No orders currently in the "{activeStatus}" filter.
                   </td>
                 </tr>
@@ -274,12 +302,12 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
                       className="hover:bg-surface-container-low/40 transition-colors cursor-pointer"
                     >
                       {/* Order Number & Placed Time */}
-                      <td className="py-3 px-space-md">
+                      <td className="py-2 px-3">
                         <div className="flex flex-col">
-                          <span className="font-headline-sm text-title-md text-primary font-bold">
+                          <span className="font-mono text-xs font-bold text-primary whitespace-nowrap">
                             #{ord.orderNumber}
                           </span>
-                          <span className="font-body-sm text-[11px] text-on-surface-variant">
+                          <span className="text-[10px] text-on-surface-variant font-mono">
                             {new Date(ord.createdAt).toLocaleTimeString([], {
                               hour: '2-digit',
                               minute: '2-digit',
@@ -289,12 +317,12 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
                       </td>
 
                       {/* Customer & Address */}
-                      <td className="py-3 px-space-md">
+                      <td className="py-2 px-3">
                         <div className="flex flex-col min-w-0">
-                          <span className="font-title-md text-body-md text-on-surface font-semibold truncate">
+                          <span className="text-xs text-on-surface font-semibold truncate">
                             {ord.customer?.name || ord.shippingAddress?.recipientName || 'Customer'}
                           </span>
-                          <span className="font-body-sm text-[12px] text-on-surface-variant truncate max-w-xs">
+                          <span className="text-[10px] text-on-surface-variant truncate max-w-xs">
                             {ord.shippingAddress?.streetAddress || 'Store Pickup'} •{' '}
                             {ord.shippingAddress?.pincode}
                           </span>
@@ -302,27 +330,27 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
                       </td>
 
                       {/* Items */}
-                      <td className="py-3 px-space-md">
-                        <span className="font-semibold text-on-surface">
+                      <td className="py-2 px-3">
+                        <span className="font-semibold text-on-surface text-xs">
                           {ord.items?.length || 1} SKUs
                         </span>
-                        <div className="text-[11px] text-on-surface-variant truncate max-w-[160px]">
+                        <div className="text-[10px] text-on-surface-variant truncate max-w-[150px]">
                           {ord.items?.map((i: any) => i.name).join(', ')}
                         </div>
                       </td>
 
                       {/* Total & Payment */}
-                      <td className="py-3 px-space-md">
+                      <td className="py-2 px-3">
                         <div className="flex flex-col">
-                          <span className="font-title-md text-body-md font-bold text-on-surface">
+                          <span className="text-xs font-bold text-on-surface">
                             ₹{ord.total}
                           </span>
                           <div className="flex items-center gap-1 mt-0.5">
-                            <span className="font-label-sm text-[11px] text-on-surface-variant">
+                            <span className="text-[10px] text-on-surface-variant">
                               {ord.paymentMethod}
                             </span>
                             <span
-                              className={`px-1.5 py-0.2 rounded-full font-label-sm text-[10px] ${
+                              className={`px-1.5 py-0.2 rounded-full text-[9px] font-semibold ${
                                 ord.paymentStatus === 'Paid'
                                   ? 'bg-secondary-container text-on-secondary-container'
                                   : 'bg-amber-100 text-amber-800'
@@ -335,9 +363,9 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-space-md">
+                      <td className="py-2 px-3">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-[11px] font-semibold ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                             statusColors[ord.orderStatus] || 'bg-surface-container text-on-surface-variant'
                           }`}
                         >
@@ -347,22 +375,22 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
                       </td>
 
                       {/* Action */}
-                      <td className="py-3 px-space-md text-right" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="py-2 px-3 text-right" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-1">
                           {nextAction ? (
                             <button
                               onClick={(e) => handleQuickAdvance(e, ord)}
-                              className="px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container text-label-sm font-semibold transition-colors shadow-xs cursor-pointer"
+                              className="px-2 py-0.5 rounded-md bg-primary text-on-primary hover:bg-primary-container text-[11px] font-semibold transition-colors shadow-2xs cursor-pointer"
                             >
                               {nextAction}
                             </button>
                           ) : null}
                           <button
                             onClick={() => setSelectedOrder(ord)}
-                            className="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant transition-colors cursor-pointer"
+                            className="p-1 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant transition-colors cursor-pointer"
                             title="View Full Details"
                           >
-                            <span className="material-symbols-outlined text-[18px]">
+                            <span className="material-symbols-outlined text-[16px]">
                               visibility
                             </span>
                           </button>

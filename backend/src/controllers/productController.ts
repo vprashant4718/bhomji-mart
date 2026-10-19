@@ -23,12 +23,34 @@ export const getProducts = async (
 
     const query: Record<string, any> = { isActive: true };
 
-    // Search by text or name regex
+    // Search by text, name, description, unit, and matching categories
     if (search) {
-      query.$or = [
-        { name: { $regex: String(search), $options: 'i' } },
-        { description: { $regex: String(search), $options: 'i' } },
-      ];
+      const searchStr = String(search).trim();
+      if (searchStr) {
+        // Escape regex special chars to prevent crashes on punctuation
+        const escaped = searchStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+        // Look for matching categories as well
+        const matchingCats = await Category.find({
+          $or: [
+            { name: { $regex: escaped, $options: 'i' } },
+            { slug: { $regex: escaped, $options: 'i' } },
+          ],
+        }).select('_id');
+        const catIds = matchingCats.map((c) => c._id);
+
+        // Multi-word matching: if searching "amul milk" or "milk (1L)", match products containing the terms
+        const words = searchStr.replace(/[^\w\s]/g, ' ').split(/\s+/).filter(Boolean);
+        const wordRegexes = words.map((w) => new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+
+        query.$or = [
+          { name: { $regex: escaped, $options: 'i' } },
+          { description: { $regex: escaped, $options: 'i' } },
+          { unit: { $regex: escaped, $options: 'i' } },
+          ...(words.length > 1 ? [{ $and: wordRegexes.map((r) => ({ name: r })) }] : []),
+          ...(catIds.length > 0 ? [{ category: { $in: catIds } }] : []),
+        ];
+      }
     }
 
     // Filter by Category (ID or Slug)

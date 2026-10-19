@@ -89,21 +89,21 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
     <div className="flex flex-col w-full gap-space-lg">
       {/* Section 1: Page Header with Metrics & Actions */}
       <header className="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md pb-space-xs">
-        <div className="flex flex-col gap-1 max-w-2xl">
+        <div className="flex flex-col gap-0.5 max-w-2xl">
           <div className="flex items-center gap-space-xs">
-            <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight">Products</h1>
-            <span className="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+            <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">Products</h1>
+            <span className="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full text-[10px] font-semibold">
               SKU Console
             </span>
           </div>
-          <p className="font-body-md text-body-md text-on-surface-variant">
-            Manage store catalog, SKU availability, inventory levels, and omnichannel pricing for{' '}
-            <span className="font-title-md text-primary font-medium">Indiranagar Hub #04</span>
+          <p className="text-xs text-on-surface-variant">
+            Manage store catalog, SKU availability, inventory levels, and pricing for{' '}
+            <span className="font-semibold text-primary">Bhomji Mart</span>
           </p>
         </div>
 
         {/* Actions Group */}
-        <div className="flex flex-wrap items-center gap-space-sm">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => {
               const csvContent =
@@ -124,115 +124,131 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
               link.click();
               document.body.removeChild(link);
             }}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors shadow-sm font-label-md text-label-md cursor-pointer border border-outline-variant/30"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors shadow-2xs text-xs font-semibold cursor-pointer border border-outline-variant/30"
           >
-            <span className="material-symbols-outlined text-[18px] text-on-surface-variant">
+            <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
               file_download
             </span>
             <span>Export CSV</span>
           </button>
           <button
             onClick={() => onNavigate('inventory')}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors shadow-sm font-label-md text-label-md cursor-pointer border border-outline-variant/30"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors shadow-2xs text-xs font-semibold cursor-pointer border border-outline-variant/30"
           >
-            <span className="material-symbols-outlined text-[18px] text-on-surface-variant">layers</span>
+            <span className="material-symbols-outlined text-[16px] text-on-surface-variant">layers</span>
             <span>Bulk Stock</span>
           </button>
           <button
             onClick={() => onNavigate('product-edit')}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-all shadow-md font-label-md text-label-md cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-all shadow-xs text-xs font-semibold cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]">add</span>
+            <span className="material-symbols-outlined text-[16px]">add</span>
             <span>Add Product</span>
           </button>
         </div>
       </header>
 
       {/* Section 2: Header Metric Chips / Quick Stats Bar */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-space-md">
-        <div className="flex items-center gap-space-md p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20">
-          <div className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-            <span className="material-symbols-outlined text-[26px]">inventory_2</span>
+      <section className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-lowest shadow-2xs border border-outline-variant/20">
+          <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+            <span className="material-symbols-outlined text-[18px]">inventory_2</span>
           </div>
-          <div>
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">
+          <div className="min-w-0">
+            <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold block truncate">
               Total SKUs
             </span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="font-headline-md text-headline-md text-on-surface font-bold">
-                {totalSKUs}
-              </span>
-              <span className="font-body-sm text-[11px] text-secondary font-medium">Catalog items</span>
-            </div>
+            {loading ? (
+              <div className="h-4 w-10 bg-surface-container rounded animate-pulse mt-1" />
+            ) : (
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-base sm:text-lg font-bold text-on-surface">
+                  {totalSKUs}
+                </span>
+                <span className="text-[10px] text-secondary font-medium">Catalog items</span>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-space-md p-space-md rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20">
-          <div className="w-12 h-12 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary">
-            <span className="material-symbols-outlined text-[26px]">storefront</span>
+        <div className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-lowest shadow-2xs border border-outline-variant/20">
+          <div className="w-8 h-8 rounded-lg bg-secondary-container/40 flex items-center justify-center text-secondary shrink-0">
+            <span className="material-symbols-outlined text-[18px]">storefront</span>
           </div>
-          <div>
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">
+          <div className="min-w-0">
+            <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold block truncate">
               Live &amp; Published
             </span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="font-headline-md text-headline-md text-primary font-bold">
-                {activeSKUs}
-              </span>
-              <span className="font-body-sm text-[11px] text-secondary font-medium">Active</span>
-            </div>
+            {loading ? (
+              <div className="h-4 w-10 bg-surface-container rounded animate-pulse mt-1" />
+            ) : (
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-base sm:text-lg font-bold text-primary">
+                  {activeSKUs}
+                </span>
+                <span className="text-[10px] text-secondary font-medium">Active</span>
+              </div>
+            )}
           </div>
         </div>
 
         <div
           onClick={() => setStockFilter(stockFilter === 'low' ? 'all' : 'low')}
-          className={`flex items-center gap-space-md p-space-md rounded-xl bg-surface-container-lowest shadow-sm border cursor-pointer transition-all ${
+          className={`flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-lowest shadow-2xs border cursor-pointer transition-all ${
             stockFilter === 'low' ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-outline-variant/20'
           }`}
         >
-          <div className="w-12 h-12 rounded-lg bg-amber-100 flex items-center justify-center text-amber-800">
-            <span className="material-symbols-outlined text-[26px]">warning</span>
+          <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-800 shrink-0">
+            <span className="material-symbols-outlined text-[18px]">warning</span>
           </div>
-          <div>
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">
+          <div className="min-w-0">
+            <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold block truncate">
               Low Stock Alert
             </span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="font-headline-md text-headline-md text-amber-800 font-bold">
-                {lowStockSKUs}
-              </span>
-              <span className="font-body-sm text-[11px] text-amber-700 font-medium">&lt; 10 units</span>
-            </div>
+            {loading ? (
+              <div className="h-4 w-10 bg-surface-container rounded animate-pulse mt-1" />
+            ) : (
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-base sm:text-lg font-bold text-amber-800">
+                  {lowStockSKUs}
+                </span>
+                <span className="text-[10px] text-amber-700 font-medium">&lt; 10 units</span>
+              </div>
+            )}
           </div>
         </div>
 
         <div
           onClick={() => setStockFilter(stockFilter === 'out' ? 'all' : 'out')}
-          className={`flex items-center gap-space-md p-space-md rounded-xl bg-surface-container-lowest shadow-sm border cursor-pointer transition-all ${
+          className={`flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-lowest shadow-2xs border cursor-pointer transition-all ${
             stockFilter === 'out' ? 'border-error ring-2 ring-error/20' : 'border-outline-variant/20'
           }`}
         >
-          <div className="w-12 h-12 rounded-lg bg-error-container/40 flex items-center justify-center text-error">
-            <span className="material-symbols-outlined text-[26px]">block</span>
+          <div className="w-8 h-8 rounded-lg bg-error-container/40 flex items-center justify-center text-error shrink-0">
+            <span className="material-symbols-outlined text-[18px]">block</span>
           </div>
-          <div>
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block">
+          <div className="min-w-0">
+            <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold block truncate">
               Out of Stock
             </span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="font-headline-md text-headline-md text-error font-bold">
-                {outOfStockSKUs}
-              </span>
-              <span className="font-body-sm text-[11px] text-error font-medium">Restock req.</span>
-            </div>
+            {loading ? (
+              <div className="h-4 w-10 bg-surface-container rounded animate-pulse mt-1" />
+            ) : (
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-base sm:text-lg font-bold text-error">
+                  {outOfStockSKUs}
+                </span>
+                <span className="text-[10px] text-error font-medium">Restock req.</span>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* Section 3: Filter & Search Bar */}
-      <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm border border-outline-variant/20 flex flex-col md:flex-row items-center justify-between gap-space-md">
+      <div className="bg-surface-container-lowest p-2.5 sm:p-3 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col md:flex-row items-center justify-between gap-space-sm">
         <form onSubmit={handleSearchSubmit} className="relative w-full md:w-80">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[16px]">
             search
           </span>
           <input
@@ -240,7 +256,7 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search product name or SKU..."
-            className="w-full bg-surface-container-low pl-9 pr-4 py-2 rounded-lg text-body-md font-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
+            className="w-full bg-surface-container-low pl-8 pr-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
           />
         </form>
 
@@ -249,7 +265,7 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="bg-surface-container-low px-3 py-2 rounded-lg text-body-sm text-on-surface outline-none focus:ring-2 focus:ring-primary"
+            className="bg-surface-container-low px-2.5 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="">All Categories</option>
             {categories.map((c) => (
@@ -263,9 +279,9 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
           <div className="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg">
             <button
               onClick={() => setStockFilter('all')}
-              className={`px-3 py-1 rounded font-label-sm text-label-sm ${
+              className={`px-2.5 py-1 rounded text-xs ${
                 stockFilter === 'all'
-                  ? 'bg-surface-container-lowest shadow-xs text-primary font-bold'
+                  ? 'bg-surface-container-lowest shadow-2xs text-primary font-bold'
                   : 'text-on-surface-variant'
               }`}
             >
@@ -273,7 +289,7 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
             </button>
             <button
               onClick={() => setStockFilter('low')}
-              className={`px-3 py-1 rounded font-label-sm text-label-sm ${
+              className={`px-2.5 py-1 rounded text-xs ${
                 stockFilter === 'low'
                   ? 'bg-amber-100 text-amber-800 font-bold'
                   : 'text-on-surface-variant'
@@ -283,7 +299,7 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
             </button>
             <button
               onClick={() => setStockFilter('out')}
-              className={`px-3 py-1 rounded font-label-sm text-label-sm ${
+              className={`px-2.5 py-1 rounded text-xs ${
                 stockFilter === 'out'
                   ? 'bg-error text-on-error font-bold'
                   : 'text-on-surface-variant'
@@ -298,28 +314,54 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
       {/* Section 4: Products Table */}
       <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/20 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left font-body-sm text-body-sm">
+          <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant font-label-sm uppercase tracking-wider">
-                <th className="py-3 px-space-md">Product / SKU</th>
-                <th className="py-3 px-space-md">Category</th>
-                <th className="py-3 px-space-md">Selling Price</th>
-                <th className="py-3 px-space-md">MRP</th>
-                <th className="py-3 px-space-md">Stock Level</th>
-                <th className="py-3 px-space-md">Status</th>
-                <th className="py-3 px-space-md text-right">Actions</th>
+              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">
+                <th className="py-2 px-3">Product / SKU</th>
+                <th className="py-2 px-3">Category</th>
+                <th className="py-2 px-3">Selling Price</th>
+                <th className="py-2 px-3">MRP</th>
+                <th className="py-2 px-3">Stock Level</th>
+                <th className="py-2 px-3">Status</th>
+                <th className="py-2 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/10">
               {loading ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-on-surface-variant">
-                    Loading catalog items...
-                  </td>
-                </tr>
+                [...Array(6)].map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="py-2 px-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-surface-container shrink-0"></div>
+                        <div>
+                          <div className="h-3.5 bg-surface-container rounded w-32"></div>
+                          <div className="h-2.5 bg-surface-container rounded w-20 mt-1"></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-4 bg-surface-container rounded-full w-20"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-14"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-12"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-16"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-4 bg-surface-container rounded-full w-14"></div>
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      <div className="h-6 bg-surface-container rounded-lg w-16 ml-auto"></div>
+                    </td>
+                  </tr>
+                ))
               ) : filteredProducts.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-on-surface-variant">
+                  <td colSpan={7} className="py-10 text-center text-on-surface-variant text-xs">
                     No products found matching your filter criteria.
                   </td>
                 </tr>
@@ -331,22 +373,22 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
                   return (
                     <tr key={p._id} className="hover:bg-surface-container-low/40 transition-colors">
                       {/* Product Thumbnail & Details */}
-                      <td className="py-3 px-space-md">
-                        <div className="flex items-center gap-space-sm">
-                          <div className="w-12 h-12 rounded-lg bg-surface-container overflow-hidden shrink-0 border border-outline-variant/30 flex items-center justify-center">
+                      <td className="py-2 px-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-md bg-surface-container overflow-hidden shrink-0 border border-outline-variant/30 flex items-center justify-center">
                             {p.images?.[0] ? (
                               <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover" />
                             ) : (
-                              <span className="material-symbols-outlined text-outline text-[20px]">
+                              <span className="material-symbols-outlined text-outline text-[16px]">
                                 image
                               </span>
                             )}
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <span className="font-title-md text-body-md text-on-surface font-semibold truncate max-w-xs">
+                            <span className="text-xs font-semibold text-on-surface truncate max-w-xs block">
                               {p.name}
                             </span>
-                            <span className="font-body-sm text-[12px] text-on-surface-variant">
+                            <span className="text-[10px] text-on-surface-variant font-mono">
                               {p.unit} • SKU: {p.slug}
                             </span>
                           </div>
@@ -354,27 +396,27 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
                       </td>
 
                       {/* Category */}
-                      <td className="py-3 px-space-md">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-[11px]">
+                      <td className="py-2 px-3">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[10px] font-medium">
                           {p.category?.name || 'Uncategorized'}
                         </span>
                       </td>
 
                       {/* Selling Price */}
-                      <td className="py-3 px-space-md font-bold text-primary text-[15px]">
+                      <td className="py-2 px-3 font-bold text-primary text-xs">
                         ₹{p.sellingPrice}
                       </td>
 
                       {/* MRP */}
-                      <td className="py-3 px-space-md text-on-surface-variant line-through">
+                      <td className="py-2 px-3 text-on-surface-variant line-through text-[11px]">
                         ₹{p.mrp}
                       </td>
 
                       {/* Stock Level */}
-                      <td className="py-3 px-space-md">
-                        <div className="flex items-center gap-2">
+                      <td className="py-2 px-3">
+                        <div className="flex items-center gap-1.5">
                           <span
-                            className={`font-semibold ${
+                            className={`font-semibold text-xs ${
                               isOut ? 'text-error' : isLow ? 'text-amber-700' : 'text-primary'
                             }`}
                           >
@@ -383,7 +425,7 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
                           <button
                             onClick={() => handleStockRefill(p._id, p.stockQuantity)}
                             title="Quick refill +10"
-                            className="p-1 rounded bg-surface-container-low hover:bg-secondary-container hover:text-primary transition-colors text-on-surface-variant cursor-pointer"
+                            className="p-0.5 rounded bg-surface-container-low hover:bg-secondary-container hover:text-primary transition-colors text-on-surface-variant cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-[14px]">add</span>
                           </button>
@@ -391,36 +433,38 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-space-md">
+                      <td className="py-2 px-3">
                         {p.isActive ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-semibold">
                             <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                             Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-[11px]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[10px]">
                             Inactive
                           </span>
                         )}
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-space-md text-right">
+                      <td className="py-2 px-3 text-right">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => onNavigate('product-edit', { product: p })}
                             title="Edit SKU"
-                            className="p-1.5 rounded-lg text-primary hover:bg-primary-fixed transition-colors cursor-pointer"
+                            className="p-1 rounded-lg text-primary hover:bg-primary-fixed transition-colors cursor-pointer"
                           >
-                            <span className="material-symbols-outlined text-[18px]">edit</span>
+                            <span className="material-symbols-outlined text-[16px]">edit</span>
                           </button>
                           <button
                             onClick={() => handleDelete(p._id)}
                             disabled={deletingId === p._id}
                             title="Delete SKU"
-                            className="p-1.5 rounded-lg text-error hover:bg-error-container transition-colors cursor-pointer disabled:opacity-40"
+                            className="p-1 rounded-lg text-error hover:bg-error-container/40 transition-colors cursor-pointer disabled:opacity-50"
                           >
-                            <span className="material-symbols-outlined text-[18px]">delete</span>
+                            <span className="material-symbols-outlined text-[16px]">
+                              {deletingId === p._id ? 'hourglass_top' : 'delete'}
+                            </span>
                           </button>
                         </div>
                       </td>

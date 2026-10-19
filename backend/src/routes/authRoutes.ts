@@ -5,6 +5,8 @@ import {
   logout,
   getMe,
   updateProfile,
+  changePassword,
+  deleteAccount,
 } from '../controllers/authController.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validate.js';
@@ -23,5 +25,7 @@ router.post('/login', authLimiter, validateRequest(loginSchema), login);
 router.post('/logout', logout);
 router.get('/me', requireAuth, getMe);
 router.put('/profile', requireAuth, validateRequest(updateProfileSchema), updateProfile);
+router.put('/change-password', requireAuth, changePassword);
+router.delete('/account', requireAuth, deleteAccount);
 
 export default router;

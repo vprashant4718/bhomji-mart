@@ -7,19 +7,31 @@ interface LoginProps {
 
 export const Login: React.FC<LoginProps> = ({ onSuccess }) => {
   const { login } = useAuth();
-  const [email, setEmail] = useState('admin@grocerymart.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [rememberSession, setRememberSession] = useState(true);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setError('Please enter your administrator email address.');
+      return;
+    }
+    if (!password) {
+      setError('Please enter your administrator password.');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      await login({ email, password });
+      await login({ email: cleanEmail, password });
       if (onSuccess) onSuccess();
     } catch (err: any) {
       setError(err.message || 'Login failed. Please verify administrator credentials.');
@@ -30,240 +42,231 @@ export const Login: React.FC<LoginProps> = ({ onSuccess }) => {
 
   return (
     <div className="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary-fixed selection:text-on-primary-fixed">
-      {/* Header */}
-      <header className="w-full py-space-md px-margin-mobile lg:px-margin flex items-center justify-between">
-        <div className="flex items-center gap-space-sm">
-          <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
-          <span className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
-            Mart Console Access
-          </span>
-        </div>
-        <div className="flex items-center gap-space-md">
-          <div className="flex items-center gap-space-xs text-on-surface-variant bg-surface-container-low px-space-sm py-1 rounded-full shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
-            <span className="material-symbols-outlined text-[16px] text-secondary">lock</span>
-            <span className="font-label-sm text-label-sm">256-Bit Encrypted</span>
+      {/* Top Header */}
+      <header className="w-full py-4 px-6 sm:px-10 flex items-center justify-between border-b border-outline-variant/20 bg-surface-container-lowest/80 backdrop-blur-md">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center border border-outline-variant/30 overflow-hidden p-0.5 shadow-xs">
+            <img
+              src="/images/logo.png"
+              alt="Bhomji Mart"
+              className="w-full h-full object-contain"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = '/images/logo.png';
+              }}
+            />
           </div>
-          <div className="flex items-center gap-1 text-on-surface-variant font-label-md text-label-md">
-            <span className="material-symbols-outlined text-[16px]">help</span>
-            <span>Support</span>
+          <div className="flex flex-col">
+            <span className="font-title-md text-title-md text-primary font-bold leading-none tracking-tight">
+              Bhomji Mart
+            </span>
+            <span className="font-label-sm text-[10px] text-secondary uppercase tracking-widest mt-0.5 font-semibold">
+              Operations Console
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 text-on-surface-variant bg-surface-container-low px-3 py-1 rounded-full text-xs font-medium border border-outline-variant/30">
+            <span className="material-symbols-outlined text-[15px] text-secondary">verified_user</span>
+            <span>256-Bit SSL Encrypted</span>
           </div>
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 flex flex-col items-center justify-center px-gutter-mobile md:px-gutter w-full max-w-7xl mx-auto py-space-md">
-        <div className="flex flex-col w-full">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden shadow-xl bg-surface-container-lowest border border-outline-variant/30">
-            {/* LEFT PANEL: Enterprise Operations & Telemetry */}
-            <div className="lg:col-span-6 bg-primary-container text-on-primary p-space-lg lg:p-space-xl flex flex-col justify-between relative overflow-hidden">
-              <div
-                className="absolute inset-0 opacity-10 pointer-events-none"
-                style={{
-                  backgroundImage: 'radial-gradient(circle at 2px 2px, #87c695 1px, transparent 0)',
-                  backgroundSize: '28px 28px',
-                }}
-              ></div>
-              <div className="absolute -top-32 -right-32 w-96 h-96 bg-secondary/20 rounded-full blur-3xl pointer-events-none"></div>
-              <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-tertiary-container/30 rounded-full blur-2xl pointer-events-none"></div>
+      <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 w-full max-w-6xl mx-auto py-8">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden shadow-2xl bg-surface-container-lowest border border-outline-variant/25">
+          {/* LEFT PANEL: Enterprise Highlights */}
+          <div className="lg:col-span-5 bg-gradient-to-br from-primary via-primary-container to-tertiary text-on-primary p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+            <div
+              className="absolute inset-0 opacity-10 pointer-events-none"
+              style={{
+                backgroundImage: 'radial-gradient(circle at 2px 2px, #87c695 1px, transparent 0)',
+                backgroundSize: '24px 24px',
+              }}
+            ></div>
 
-              <div className="relative z-10 flex flex-col gap-space-lg">
-                <div className="flex flex-col gap-space-sm">
-                  <div className="inline-flex items-center gap-2">
-                    <div className="w-9 h-9 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold">
-                      <span className="material-symbols-outlined text-[24px]">local_mall</span>
-                    </div>
-                    <span className="font-headline-sm text-headline-sm text-white font-bold tracking-tight">
-                      Grocery Mart
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-space-xs text-on-primary-container font-label-md text-label-md uppercase tracking-wider mt-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-secondary-fixed"></span>
-                    <span>Operations Center • Merchant OS</span>
-                  </div>
+            <div className="relative z-10 flex flex-col gap-6">
+              <div className="flex flex-col gap-2">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container text-xs font-bold uppercase tracking-wider self-start">
+                  <span className="material-symbols-outlined text-[16px] text-secondary-fixed">storefront</span>
+                  <span>Store Control Center</span>
                 </div>
-
-                <div className="flex flex-col gap-space-xs mt-2">
-                  <h2 className="font-headline-md text-headline-md text-white tracking-tight">
-                    Next-Gen Urban Grocery Logistics &amp; Inventory Engine
-                  </h2>
-                  <p className="font-body-md text-body-md text-surface-container-highest/80 leading-relaxed">
-                    Live Store Operations • Multi-Hub Management • Real-time Cold-Chain &amp; Inventory Ledger
-                  </p>
-                </div>
-
-                {/* Telemetry Bento Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm mt-space-sm">
-                  <div className="bg-tertiary/60 backdrop-blur-sm p-space-md rounded-lg flex flex-col justify-between border border-white/10">
-                    <div className="flex items-center justify-between text-on-primary-container">
-                      <span className="font-label-sm text-label-sm uppercase tracking-wide">Fulfillment SLA</span>
-                      <span className="material-symbols-outlined text-[18px]">verified</span>
-                    </div>
-                    <div className="mt-space-sm">
-                      <div className="font-headline-sm text-headline-sm text-white font-bold tracking-tight">99.98%</div>
-                      <p className="font-body-sm text-body-sm text-surface-container-highest/70 mt-0.5">Across urban dark stores</p>
-                    </div>
-                  </div>
-
-                  <div className="bg-tertiary/60 backdrop-blur-sm p-space-md rounded-lg flex flex-col justify-between border border-white/10">
-                    <div className="flex items-center justify-between text-on-primary-container">
-                      <span className="font-label-sm text-label-sm uppercase tracking-wide">Daily Volume</span>
-                      <span className="material-symbols-outlined text-[18px]">payments</span>
-                    </div>
-                    <div className="mt-space-sm">
-                      <div className="font-headline-sm text-headline-sm text-white font-bold tracking-tight">₹4.8M+</div>
-                      <p className="font-body-sm text-body-sm text-surface-container-highest/70 mt-0.5">Processed GMV securely</p>
-                    </div>
-                  </div>
-
-                  <div className="sm:col-span-2 bg-tertiary/60 backdrop-blur-sm p-space-md rounded-lg flex items-center justify-between gap-space-md border border-white/10">
-                    <div className="flex items-center gap-space-md">
-                      <div className="w-10 h-10 rounded-lg bg-surface-container-lowest/10 flex items-center justify-center text-secondary-fixed">
-                        <span className="material-symbols-outlined text-[22px]">device_thermostat</span>
-                      </div>
-                      <div>
-                        <div className="font-title-md text-title-md text-white">Cold-Chain Micro Fleet</div>
-                        <div className="font-body-sm text-body-sm text-surface-container-highest/70">Transit hubs synchronized</div>
-                      </div>
-                    </div>
-                    <span className="font-label-sm text-label-sm text-secondary-fixed bg-secondary-container/20 px-2 py-1 rounded-full uppercase tracking-wider font-semibold">
-                      Live Feed
-                    </span>
-                  </div>
-                </div>
+                <h2 className="font-headline-md text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
+                  Bhomji Mart Merchant OS
+                </h2>
+                <p className="font-body-md text-sm text-surface-container-highest/90 leading-relaxed">
+                  Real-time inventory management, order dispatch pipeline, and hyperlocal doorstep fulfillment.
+                </p>
               </div>
 
-              {/* Footer status */}
-              <div className="relative z-10 pt-space-lg mt-space-lg flex flex-col gap-space-sm border-t border-white/10">
-                <div className="flex items-center gap-space-sm text-surface-container-highest/90 font-body-sm text-body-sm">
-                  <span className="material-symbols-outlined text-secondary-fixed text-[18px]">shield_with_heart</span>
-                  <span>Enterprise Grade SOC-2 Type II Certified • Encrypted Network</span>
+              {/* Feature Highlights Grid */}
+              <div className="flex flex-col gap-3.5 mt-2">
+                <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-secondary-container/40 text-secondary-fixed flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="material-symbols-outlined text-[18px]">inventory_2</span>
+                  </div>
+                  <div>
+                    <h4 className="font-label-md text-sm text-white font-bold">Catalog &amp; Stock Buffer</h4>
+                    <p className="font-body-sm text-xs text-surface-container-highest/80 mt-0.5">
+                      Live SKU tracking, multi-category taxonomy, and automated low-stock refill alerts.
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 bg-black/25 px-space-sm py-1.5 rounded-full self-start">
-                  <span className="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
-                  <span className="font-label-sm text-label-sm text-white/90">
-                    All Hub Systems Operational (Indiranagar Hub #04)
-                  </span>
+
+                <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-secondary-container/40 text-secondary-fixed flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="material-symbols-outlined text-[18px]">local_shipping</span>
+                  </div>
+                  <div>
+                    <h4 className="font-label-md text-sm text-white font-bold">Order Fulfillment Pipeline</h4>
+                    <p className="font-body-sm text-xs text-surface-container-highest/80 mt-0.5">
+                      Real-time order statuses, packing verification, and express delivery dispatch.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10 flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-secondary-container/40 text-secondary-fixed flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="material-symbols-outlined text-[18px]">payments</span>
+                  </div>
+                  <div>
+                    <h4 className="font-label-md text-sm text-white font-bold">Revenue &amp; Payouts</h4>
+                    <p className="font-body-sm text-xs text-surface-container-highest/80 mt-0.5">
+                      Online Razorpay settlements, Cash-on-Delivery reconciliation, and customer invoices.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* RIGHT PANEL: Executive Access Authentication */}
-            <div className="lg:col-span-6 bg-surface-container-lowest p-space-lg lg:p-space-xl flex flex-col justify-center">
-              <div className="w-full max-w-md mx-auto flex flex-col gap-space-lg">
-                <div className="flex flex-col gap-space-xs">
-                  <div className="inline-flex items-center gap-1.5 bg-surface-container-high text-on-surface-variant px-space-sm py-1 rounded-full self-start shadow-sm">
-                    <span className="material-symbols-outlined text-[15px] text-primary">gite</span>
-                    <span className="font-label-sm text-label-sm text-on-surface tracking-wide uppercase">
-                      Restricted Access • Authorized Personnel
+            {/* Bottom Status */}
+            <div className="relative z-10 pt-6 mt-6 flex items-center gap-2 border-t border-white/15">
+              <span className="w-2.5 h-2.5 rounded-full bg-secondary-fixed animate-pulse"></span>
+              <span className="font-label-sm text-xs text-white/90 font-medium">
+                Store Systems Active &amp; Operational
+              </span>
+            </div>
+          </div>
+
+          {/* RIGHT PANEL: Authentication Form */}
+          <div className="lg:col-span-7 bg-surface-container-lowest p-8 sm:p-12 flex flex-col justify-center">
+            <div className="w-full max-w-md mx-auto flex flex-col gap-6">
+              <div className="flex flex-col gap-1.5">
+                <div className="inline-flex items-center gap-1.5 bg-surface-container-high text-on-surface-variant px-3 py-1 rounded-full self-start text-xs font-semibold">
+                  <span className="material-symbols-outlined text-[15px] text-primary">admin_panel_settings</span>
+                  <span>Restricted Access • Authorized Personnel</span>
+                </div>
+                <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-on-surface tracking-tight mt-1">
+                  Sign In to Console
+                </h1>
+                <p className="font-body-md text-sm text-on-surface-variant">
+                  Enter your store management credentials to access the administrative dashboard.
+                </p>
+              </div>
+
+              {error && (
+                <div className="p-4 rounded-2xl bg-error-container/80 text-on-error-container font-body-sm text-sm flex items-start gap-2.5 animate-in fade-in">
+                  <span className="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5">error</span>
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {/* Login Form */}
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label-md text-sm font-bold text-on-surface" htmlFor="admin-email">
+                    Administrator Email Address
+                  </label>
+                  <div className="relative flex items-center">
+                    <span className="material-symbols-outlined absolute left-3.5 text-[18px] text-outline pointer-events-none">
+                      mail
                     </span>
+                    <input
+                      id="admin-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="admin@bhomjimart.com"
+                      autoComplete="email"
+                      className="w-full bg-surface-container-low pl-10 pr-4 py-2.5 rounded-xl font-body-md text-sm sm:text-base text-on-surface outline-none border border-outline-variant/30 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition-all"
+                    />
                   </div>
-                  <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-1">
-                    Welcome back
-                  </h1>
-                  <p className="font-body-md text-body-md text-on-surface-variant">
-                    Sign in to manage store catalog, orders, and fulfillment.
-                  </p>
                 </div>
 
-                {error && (
-                  <div className="p-space-md rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[20px] text-error">error</span>
-                    <span>{error}</span>
-                  </div>
-                )}
-
-                {/* Login Form */}
-                <form onSubmit={handleSubmit} className="flex flex-col gap-space-md">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-label-md text-label-md text-on-surface" htmlFor="corporate-email">
-                      Corporate Email Address
-                    </label>
-                    <div className="relative flex items-center">
-                      <span className="material-symbols-outlined absolute left-3 text-[18px] text-outline pointer-events-none">
-                        business_center
-                      </span>
-                      <input
-                        id="corporate-email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="admin@grocerymart.com"
-                        className="w-full bg-surface-container-low pl-10 pr-space-md py-2.5 rounded-lg font-body-md text-body-md text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-label-md text-label-md text-on-surface" htmlFor="security-key">
-                      Account Password
-                    </label>
-                    <div className="relative flex items-center">
-                      <span className="material-symbols-outlined absolute left-3 text-[18px] text-outline pointer-events-none">
-                        lock
-                      </span>
-                      <input
-                        id="security-key"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter merchant credentials"
-                        className="w-full bg-surface-container-low pl-10 pr-10 py-2.5 rounded-lg font-body-md text-body-md text-on-surface outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition-all"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 text-outline hover:text-on-surface transition-colors p-1"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">
-                          {showPassword ? 'visibility_off' : 'visibility'}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1">
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        defaultChecked
-                        className="w-4 h-4 rounded text-primary accent-primary bg-surface-container-low cursor-pointer"
-                      />
-                      <span className="font-body-sm text-body-sm text-on-surface-variant">
-                        Remember session
-                      </span>
-                    </label>
-                    <span className="font-label-md text-label-md text-primary hover:text-secondary cursor-pointer">
-                      Forgot Password?
+                <div className="flex flex-col gap-1.5">
+                  <label className="font-label-md text-sm font-bold text-on-surface" htmlFor="admin-password">
+                    Password
+                  </label>
+                  <div className="relative flex items-center">
+                    <span className="material-symbols-outlined absolute left-3.5 text-[18px] text-outline pointer-events-none">
+                      lock
                     </span>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full mt-2 bg-primary hover:bg-secondary text-on-primary font-label-lg text-label-lg py-3 px-space-md rounded-lg flex items-center justify-center gap-2 shadow-sm hover:shadow transition-all group cursor-pointer disabled:opacity-50"
-                  >
-                    <span>{loading ? 'Authenticating...' : 'Sign In to Console'}</span>
-                    <span className="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-0.5">
-                      arrow_forward
-                    </span>
-                  </button>
-                </form>
-
-                <div className="flex flex-col gap-space-sm pt-space-xs border-t border-outline-variant/30 mt-2">
-                  <p className="font-body-sm text-body-sm text-on-surface-variant leading-normal">
-                    Protected by hardware token session authentication. Default credentials:
-                    <br />
-                    <span className="font-semibold text-on-surface">admin@grocerymart.com / admin123</span>
-                  </p>
-                  <div className="flex items-center gap-2 pt-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                    <span className="font-label-sm text-label-sm text-outline">
-                      Server Region: ap-south-1 (Mumbai) • v2.14.0-prod
-                    </span>
+                    <input
+                      id="admin-password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter administrator password"
+                      autoComplete="current-password"
+                      className="w-full bg-surface-container-low pl-10 pr-11 py-2.5 rounded-xl font-body-md text-sm sm:text-base text-on-surface outline-none border border-outline-variant/30 focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 text-outline hover:text-on-surface transition-colors p-1"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      <span className="material-symbols-outlined text-[18px]">
+                        {showPassword ? 'visibility_off' : 'visibility'}
+                      </span>
+                    </button>
                   </div>
                 </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={rememberSession}
+                      onChange={(e) => setRememberSession(e.target.checked)}
+                      className="w-4 h-4 rounded text-primary accent-primary bg-surface-container-low cursor-pointer"
+                    />
+                    <span className="font-body-sm text-xs text-on-surface-variant">
+                      Remember session
+                    </span>
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full mt-2 bg-primary hover:bg-primary-container text-on-primary font-label-lg text-sm sm:text-base font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all group cursor-pointer disabled:opacity-60 active:scale-[0.99]"
+                >
+                  {loading ? (
+                    <>
+                      <span className="material-symbols-outlined text-[18px] animate-spin">
+                        progress_activity
+                      </span>
+                      <span>Authenticating...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Sign In to Console</span>
+                      <span className="material-symbols-outlined text-[18px] transition-transform group-hover:translate-x-0.5">
+                        arrow_forward
+                      </span>
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {/* Bottom Security Guarantee */}
+              <div className="pt-4 border-t border-outline-variant/20 flex items-center justify-center gap-2 text-xs text-on-surface-variant">
+                <span className="material-symbols-outlined text-[16px] text-secondary">shield</span>
+                <span>Protected by role-based administrator session encryption</span>
               </div>
             </div>
           </div>
@@ -271,18 +274,14 @@ export const Login: React.FC<LoginProps> = ({ onSuccess }) => {
       </main>
 
       {/* Footer */}
-      <footer className="w-full py-space-md px-margin-mobile lg:px-margin flex flex-col sm:flex-row items-center justify-between gap-space-sm">
-        <div className="font-body-sm text-body-sm text-on-surface-variant">
-          © 2026 Grocery Mart Logistics Inc. Operations &amp; Administration Portal.
+      <footer className="w-full py-4 px-6 sm:px-10 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-outline-variant/20 text-xs text-on-surface-variant">
+        <div>
+          © {new Date().getFullYear()} Bhomji Mart Store Administration &amp; Operations. All rights reserved.
         </div>
-        <div className="flex items-center gap-space-md">
-          <span className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer">
-            Security Compliance
-          </span>
-          <span className="text-outline-variant text-[10px]">•</span>
-          <span className="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer">
-            System Status
-          </span>
+        <div className="flex items-center gap-4 text-xs">
+          <span>Security Compliance</span>
+          <span>•</span>
+          <span>Server Status: Online</span>
         </div>
       </footer>
     </div>

@@ -53,7 +53,7 @@ Thumbs.db
 ehthumbs.db
 *.pem
 .idea/
-.vscode/
+.vscode/-
 *.swp
 
 # Hosting & Deployment

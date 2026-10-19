@@ -4,12 +4,16 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
+import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
 import { Order } from '../../lib/types';
 
 export default function OrdersHistoryPage() {
   const router = useRouter();
-  const { user, isLoading: isAuthLoading, openAuthModal } = useAuth();
+  const { user, isLoading: isAuthLoading } = useAuth();
+  const { showToast } = useToast();
+  const { addToCart } = useCart();
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'delivered' | 'cancelled'>('all');
@@ -17,7 +21,7 @@ export default function OrdersHistoryPage() {
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      openAuthModal('login');
+      router.replace('/login?redirect=/orders');
       return;
     }
 
@@ -36,8 +40,10 @@ export default function OrdersHistoryPage() {
       }
     }
 
-    loadOrders();
-  }, [user, isAuthLoading, openAuthModal]);
+    if (user) {
+      loadOrders();
+    }
+  }, [user, isAuthLoading, router]);
 
   const filteredOrders = orders.filter((order) => {
     // Tab filter
@@ -114,13 +120,15 @@ export default function OrdersHistoryPage() {
     }
   };
 
-  if (isLoading) {
+  if (isAuthLoading || !user || isLoading) {
     return (
       <div className="py-28 flex flex-col items-center justify-center text-on-surface-variant">
         <span className="material-symbols-outlined text-[36px] text-primary animate-spin mb-2">
           progress_activity
         </span>
-        <p className="font-label-md text-label-md">Fetching your grocery orders...</p>
+        <p className="font-label-md text-label-md">
+          {!user ? 'Verifying authentication...' : 'Fetching your grocery orders...'}
+        </p>
       </div>
     );
   }
@@ -403,11 +411,45 @@ export default function OrdersHistoryPage() {
                     </div>
 
                     <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          for (const item of order.items) {
+                            addToCart({
+                              _id: item.product,
+                              name: item.name,
+                              slug: item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                              category: { _id: '', name: 'General', slug: 'general' },
+                              images: item.image ? [item.image] : [],
+                              mrp: item.price,
+                              sellingPrice: item.price,
+                              unit: item.unit,
+                              stockQuantity: 99,
+                              isActive: true,
+                              isPopular: false,
+                              createdAt: new Date().toISOString(),
+                            });
+                          }
+                          showToast(`${order.items.length} items added to your cart!`, 'success');
+                        }}
+                        className="px-3 py-1.5 rounded-xl border border-surface-container hover:bg-surface-container text-on-surface font-label-md text-xs font-semibold transition cursor-pointer flex items-center gap-1"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">repeat</span>
+                        <span>Reorder</span>
+                      </button>
+
                       <Link
                         href={`/orders/${order._id}`}
-                        className="px-4 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md font-bold transition"
+                        className={`px-4 py-1.5 rounded-xl font-label-md text-xs sm:text-sm font-bold transition flex items-center gap-1 ${
+                          isLive
+                            ? 'bg-primary text-on-primary hover:bg-primary-container shadow-2xs'
+                            : 'bg-surface-container-low hover:bg-surface-container text-primary'
+                        }`}
                       >
-                        View Details
+                        <span>{isLive ? 'Track Live' : 'View Details'}</span>
+                        <span className="material-symbols-outlined text-[16px]">
+                          {isLive ? 'electric_moped' : 'arrow_forward'}
+                        </span>
                       </Link>
                     </div>
                   </div>

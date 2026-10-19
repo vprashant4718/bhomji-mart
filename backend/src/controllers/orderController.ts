@@ -263,9 +263,10 @@ export const getOrderById = async (
     }
 
     // Customer can only view their own order; Admin can view any order
+    const orderCustomerId = (order.customer as any)?._id?.toString() || order.customer?.toString();
     if (
       req.user?.role !== 'admin' &&
-      order.customer._id.toString() !== req.user?._id.toString()
+      (!orderCustomerId || orderCustomerId !== req.user?._id?.toString())
     ) {
       res.status(403).json({
         success: false,
@@ -281,6 +282,70 @@ export const getOrderById = async (
       success: true,
       order,
       payment,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Customer: Cancel eligible order (only allowed if Pending or Confirmed)
+export const cancelCustomerOrder = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const { reason } = req.body;
+
+    const order = await Order.findOne({
+      _id: id,
+      customer: req.user?._id,
+    });
+
+    if (!order) {
+      res.status(404).json({
+        success: false,
+        message: 'Order not found',
+      });
+      return;
+    }
+
+    if (order.orderStatus === 'Cancelled') {
+      res.status(400).json({
+        success: false,
+        message: 'Order is already cancelled',
+      });
+      return;
+    }
+
+    if (!['Pending', 'Confirmed'].includes(order.orderStatus)) {
+      res.status(400).json({
+        success: false,
+        message: `Order cannot be cancelled because it is already ${order.orderStatus.toLowerCase()}. Please contact customer support.`,
+      });
+      return;
+    }
+
+    await restoreProductStock(order.items);
+
+    order.orderStatus = 'Cancelled';
+    order.cancelReason = reason || 'Cancelled by customer';
+    await order.save();
+
+    await Notification.create({
+      recipient: req.user?._id,
+      type: 'ORDER_CANCELLED',
+      title: `Order #${order.orderNumber} Cancelled`,
+      message: `Your grocery order #${order.orderNumber} has been successfully cancelled.`,
+      referenceId: order._id.toString(),
+      isRead: false,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Order cancelled successfully',
+      order,
     });
   } catch (error) {
     next(error);
@@ -378,6 +443,17 @@ export const updateOrderStatus = async (
 
     order.orderStatus = orderStatus;
     await order.save();
+
+    if (order.customer) {
+      await Notification.create({
+        recipient: order.customer,
+        type: orderStatus === 'Cancelled' ? 'ORDER_CANCELLED' : 'ORDER_STATUS',
+        title: `Order #${order.orderNumber} ${orderStatus}`,
+        message: `Your grocery order #${order.orderNumber} is now "${orderStatus}".`,
+        referenceId: order._id.toString(),
+        isRead: false,
+      });
+    }
 
     res.status(200).json({
       success: true,

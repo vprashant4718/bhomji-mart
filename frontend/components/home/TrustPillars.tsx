@@ -4,7 +4,7 @@ import React from 'react';
 
 export const TrustPillars: React.FC = () => {
   return (
-    <div className="w-full space-y-space-lg my-space-lg">
+    <div className="w-full space-y-8 mt-12 mb-8 sm:mb-12">
       {/* 4 Feature Cards */}
       <section className="w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">

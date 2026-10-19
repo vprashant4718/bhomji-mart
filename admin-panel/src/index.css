@@ -85,88 +85,88 @@
 /* Typography Utility Classes */
 .font-display-lg {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 40px;
-  line-height: 48px;
-  letter-spacing: -0.02em;
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.015em;
   font-weight: 700;
 }
 .font-display-lg-mobile {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 30px;
-  line-height: 36px;
+  font-size: 20px;
+  line-height: 26px;
   letter-spacing: -0.015em;
   font-weight: 700;
 }
 .font-headline-lg {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 32px;
-  line-height: 40px;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: -0.015em;
   font-weight: 700;
 }
 .font-headline-md {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 24px;
-  line-height: 32px;
+  font-size: 15px;
+  line-height: 20px;
   letter-spacing: -0.01em;
   font-weight: 600;
 }
 .font-headline-sm {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 600;
 }
 .font-title-md {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 600;
 }
 .font-price-display {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 18px;
-  line-height: 24px;
+  font-size: 13px;
+  line-height: 18px;
   letter-spacing: -0.01em;
   font-weight: 700;
 }
 .font-label-lg {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 12px;
+  line-height: 16px;
   letter-spacing: 0.01em;
   font-weight: 600;
 }
 .font-label-md {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 11px;
+  line-height: 15px;
   letter-spacing: 0.02em;
   font-weight: 600;
 }
 .font-label-sm {
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   line-height: 14px;
   letter-spacing: 0.03em;
-  font-weight: 700;
+  font-weight: 600;
 }
 .font-body-lg {
   font-family: "Inter", sans-serif;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 400;
 }
 .font-body-md {
   font-family: "Inter", sans-serif;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 400;
 }
 .font-body-sm {
   font-family: "Inter", sans-serif;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 11px;
+  line-height: 15px;
   font-weight: 400;
 }
 

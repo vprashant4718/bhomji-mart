@@ -10,7 +10,7 @@ import { api } from '../../lib/api';
 export default function CartPage() {
   const router = useRouter();
   const { items, itemCount, subtotal, updateQuantity, removeFromCart, clearCart, addToCart } = useCart();
-  const { user, openAuthModal } = useAuth();
+  const { user } = useAuth();
 
   const [pincode, setPincode] = useState('560038');
   const [pincodeMessage, setPincodeMessage] = useState<string | null>(null);
@@ -48,7 +48,7 @@ export default function CartPage() {
 
   const handleProceedToCheckout = () => {
     if (!user) {
-      openAuthModal('login');
+      router.push('/login?redirect=/checkout');
       return;
     }
     router.push('/checkout');

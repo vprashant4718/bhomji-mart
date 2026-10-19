@@ -1,8 +1,9 @@
-import mongoose, { Document, Schema, Model } from 'mongoose';
+import mongoose, { Document, Schema, Model, Types } from 'mongoose';
 
-export type NotificationType = 'NEW_ORDER' | 'LOW_STOCK' | 'ORDER_CANCELLED' | 'GENERAL';
+export type NotificationType = 'NEW_ORDER' | 'LOW_STOCK' | 'ORDER_CANCELLED' | 'GENERAL' | 'ORDER_STATUS';
 
 export interface INotification extends Document {
+  recipient?: Types.ObjectId; // User specific or null for system/admin
   type: NotificationType;
   title: string;
   message: string;
@@ -14,10 +15,15 @@ export interface INotification extends Document {
 
 const notificationSchema = new Schema<INotification>(
   {
+    recipient: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      index: true,
+    },
     type: {
       type: String,
-      enum: ['NEW_ORDER', 'LOW_STOCK', 'ORDER_CANCELLED', 'GENERAL'],
-      default: 'NEW_ORDER',
+      enum: ['NEW_ORDER', 'LOW_STOCK', 'ORDER_CANCELLED', 'GENERAL', 'ORDER_STATUS'],
+      default: 'GENERAL',
       index: true,
     },
     title: {

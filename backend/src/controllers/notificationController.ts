@@ -74,3 +74,85 @@ export const markAsRead = async (
     next(error);
   }
 };
+
+// Customer: Get notifications for current user
+export const getCustomerNotifications = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const userId = req.user?._id;
+    const { limit = '30' } = req.query;
+    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 30));
+
+    const query = {
+      $or: [
+        { recipient: userId },
+        { recipient: { $exists: false } },
+        { recipient: null },
+      ],
+    };
+
+    const [notifications, unreadCount] = await Promise.all([
+      Notification.find(query).sort({ createdAt: -1 }).limit(limitNum),
+      Notification.countDocuments({ ...query, isRead: false }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      unreadCount,
+      count: notifications.length,
+      notifications,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Customer: Mark notification as read
+export const markCustomerNotificationAsRead = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?._id;
+
+    if (id === 'all') {
+      await Notification.updateMany(
+        { recipient: userId, isRead: false },
+        { $set: { isRead: true } }
+      );
+      res.status(200).json({
+        success: true,
+        message: 'All notifications marked as read',
+      });
+      return;
+    }
+
+    const notification = await Notification.findOneAndUpdate(
+      { _id: id, recipient: userId },
+      { $set: { isRead: true } },
+      { new: true }
+    );
+
+    if (!notification) {
+      res.status(404).json({
+        success: false,
+        message: 'Notification not found',
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Notification marked as read',
+      notification,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+

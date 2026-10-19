@@ -5,13 +5,7 @@ import { ToastProvider } from '../context/ToastContext';
 import { AuthProvider } from '../context/AuthContext';
 import { LocationProvider } from '../context/LocationContext';
 import { CartProvider } from '../context/CartContext';
-import { Navbar } from '../components/layout/Navbar';
-import { Footer } from '../components/layout/Footer';
-import { MobileBottomNav } from '../components/layout/MobileBottomNav';
-import { CartDrawer } from '../components/cart/CartDrawer';
-import { AuthModal } from '../components/auth/AuthModal';
-import { LocationModal } from '../components/location/LocationModal';
-import { ToastContainer } from '../components/common/Toast';
+import { ClientLayout } from '../components/layout/ClientLayout';
 
 export const metadata: Metadata = {
   title: 'Bhomji Mart | Farm & Fresh Local Grocery Express',
@@ -50,23 +44,7 @@ export default function RootLayout({
           <AuthProvider>
             <LocationProvider>
               <CartProvider>
-                {/* Sticky Stitch Top Header */}
-                <Navbar />
-
-                {/* Main Page Area */}
-                <main className="flex-1 w-full pt-36 sm:pt-40 bg-surface min-h-screen">
-                  {children}
-                </main>
-
-                {/* Global Overlays & Drawers */}
-                <CartDrawer />
-                <AuthModal />
-                <LocationModal />
-                <ToastContainer />
-                <MobileBottomNav />
-
-                {/* Stitch Footer */}
-                <Footer />
+                <ClientLayout>{children}</ClientLayout>
               </CartProvider>
             </LocationProvider>
           </AuthProvider>
