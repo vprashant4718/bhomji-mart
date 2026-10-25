@@ -113,12 +113,14 @@ export const requestOtp = async (req: Request, res: Response, next: NextFunction
       return;
     }
 
-    // Generic safe response (does not disclose account existence)
+    // Generic safe response (in development mode, attach devOtp for 100% free friction-free testing)
+    const isDev = process.env.NODE_ENV !== 'production';
     res.status(200).json({
       success: true,
       message: 'Verification code sent successfully',
       expiresIn: OTP_EXPIRY_MINUTES * 60,
       resendCooldown: RESEND_COOLDOWN_SECONDS,
+      ...(isDev ? { devOtp: rawOtp } : {}),
     });
   } catch (error) {
     next(error);
