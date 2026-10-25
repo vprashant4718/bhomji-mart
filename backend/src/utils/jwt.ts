@@ -5,7 +5,8 @@ import { ENV } from '../config/env.js';
 export interface TokenPayload {
   userId: string;
   role: 'customer' | 'admin';
-  email: string;
+  email?: string;
+  phone?: string;
 }
 
 export const generateToken = (payload: TokenPayload): string => {

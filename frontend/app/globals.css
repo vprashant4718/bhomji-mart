@@ -191,3 +191,88 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-outline);
 }
+
+/* Grocery Scene Gentle Floating Animations */
+@keyframes float-gentle-1 {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(2deg);
+  }
+}
+
+@keyframes float-gentle-2 {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-22px) rotate(-3deg);
+  }
+}
+
+@keyframes float-gentle-3 {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+
+@keyframes float-curved {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  33% {
+    transform: translate(6px, -12px) rotate(2deg);
+  }
+  66% {
+    transform: translate(-4px, -20px) rotate(-2deg);
+  }
+}
+
+@keyframes drift-leaf {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate(14px, -16px) rotate(12deg);
+  }
+}
+
+.animate-float-1 {
+  animation: float-gentle-1 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-2 {
+  animation: float-gentle-2 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-3 {
+  animation: float-gentle-3 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-curved {
+  animation: float-curved 9.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-drift-leaf {
+  animation: drift-leaf 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-1,
+  .animate-float-2,
+  .animate-float-3,
+  .animate-float-curved,
+  .animate-drift-leaf {
+    animation: none !important;
+    transform: none !important;
+  }
+}

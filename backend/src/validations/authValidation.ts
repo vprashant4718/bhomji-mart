@@ -23,3 +23,26 @@ export const updateProfileSchema = z.object({
     phone: z.string().min(10).max(15).optional(),
   }),
 });
+
+export const requestOtpSchema = z.object({
+  body: z.object({
+    phone: z
+      .string()
+      .min(10, 'Mobile number must be at least 10 digits')
+      .max(15, 'Mobile number cannot exceed 15 digits'),
+  }),
+});
+
+export const verifyOtpSchema = z.object({
+  body: z.object({
+    phone: z
+      .string()
+      .min(10, 'Mobile number must be at least 10 digits')
+      .max(15, 'Mobile number cannot exceed 15 digits'),
+    otp: z
+      .string()
+      .length(6, 'Verification code must be exactly 6 digits')
+      .regex(/^\d{6}$/, 'Verification code must be numeric'),
+    name: z.string().max(100).optional(),
+  }),
+});

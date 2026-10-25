@@ -15,6 +15,8 @@ interface AuthContextType {
   closeAuthModal: () => void;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, phone: string, password: string) => Promise<void>;
+  requestOtp: (phone: string) => Promise<{ success: boolean; message: string; expiresIn: number; resendCooldown: number }>;
+  verifyOtp: (data: { phone: string; otp: string; name?: string }) => Promise<{ isNewUser: boolean; user: any }>;
   logout: () => void; // Opens confirmation dialog
   requestLogout: () => void;
   cancelLogout: () => void;
@@ -95,6 +97,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const requestOtp = async (phone: string) => {
+    try {
+      const res = await api.requestOtp(phone);
+      return res;
+    } catch (err: any) {
+      showToast(err.message || 'Failed to send verification code', 'error');
+      throw err;
+    }
+  };
+
+  const verifyOtp = async (data: { phone: string; otp: string; name?: string }) => {
+    try {
+      const res = await api.verifyOtp(data);
+      if (res.success) {
+        if (res.token) {
+          localStorage.setItem('bm_token', res.token);
+        }
+        setUser(res.user);
+        closeAuthModal();
+      }
+      return { isNewUser: res.isNewUser, user: res.user };
+    } catch (err: any) {
+      showToast(err.message || 'Verification failed', 'error');
+      throw err;
+    }
+  };
+
   // Opens the confirmation modal
   const requestLogout = () => {
     if (isLoggingOut) return;
@@ -154,6 +183,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         closeAuthModal,
         login,
         register,
+        requestOtp,
+        verifyOtp,
         logout,
         requestLogout,
         cancelLogout,

@@ -45,6 +45,24 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
 
 export const api = {
   // Auth
+  requestOtp: (phone: string) =>
+    request<{ success: boolean; message: string; expiresIn: number; resendCooldown: number }>(
+      '/auth/otp/request',
+      {
+        method: 'POST',
+        data: { phone },
+      }
+    ),
+
+  verifyOtp: (data: { phone: string; otp: string; name?: string }) =>
+    request<{ success: boolean; message: string; token: string; isNewUser: boolean; user: any }>(
+      '/auth/otp/verify',
+      {
+        method: 'POST',
+        data,
+      }
+    ),
+
   register: (data: { name: string; email: string; phone: string; password: string }) =>
     request<{ success: boolean; token: string; user: any }>('/auth/register', {
       method: 'POST',

@@ -14,4 +14,12 @@ export const ENV = {
   CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME || '',
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || '',
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
+  // SMS / OTP Provider configuration
+  SMS_PROVIDER: process.env.SMS_PROVIDER || 'console', // 'fast2sms' | 'twilio' | 'msg91' | 'console'
+  FAST2SMS_API_KEY: process.env.FAST2SMS_API_KEY || '',
+  TWILIO_ACCOUNT_SID: process.env.TWILIO_ACCOUNT_SID || '',
+  TWILIO_AUTH_TOKEN: process.env.TWILIO_AUTH_TOKEN || '',
+  TWILIO_PHONE_NUMBER: process.env.TWILIO_PHONE_NUMBER || '',
+  MSG91_AUTH_KEY: process.env.MSG91_AUTH_KEY || '',
+  MSG91_TEMPLATE_ID: process.env.MSG91_TEMPLATE_ID || '',
 };

@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 
 export interface IUser extends Document {
   name: string;
-  email: string;
+  email?: string;
   phone: string;
   password?: string;
   role: 'customer' | 'admin';
@@ -23,8 +23,9 @@ const userSchema = new Schema<IUser>(
     },
     email: {
       type: String,
-      required: [true, 'Please provide an email'],
+      required: false,
       unique: true,
+      sparse: true,
       lowercase: true,
       trim: true,
       match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,})+$/, 'Please provide a valid email'],
@@ -33,12 +34,13 @@ const userSchema = new Schema<IUser>(
     phone: {
       type: String,
       required: [true, 'Please provide a phone number'],
+      unique: true,
       trim: true,
       index: true,
     },
     password: {
       type: String,
-      required: [true, 'Please provide a password'],
+      required: false,
       minlength: [6, 'Password must be at least 6 characters'],
       select: false, // Do not return password by default in queries
     },
