@@ -1,0 +1,178 @@
+import mongoose, { Document, Schema, Model, Types } from 'mongoose';
+
+export type OrderStatus =
+  | 'Pending'
+  | 'Confirmed'
+  | 'Preparing'
+  | 'Out for Delivery'
+  | 'Delivered'
+  | 'Cancelled';
+
+export type PaymentMethod = 'COD' | 'ONLINE';
+export type PaymentStatus = 'Pending' | 'Paid' | 'Failed';
+
+export interface IOrderItem {
+  product: Types.ObjectId;
+  name: string;
+  price: number;
+  quantity: number;
+  unit: string;
+  image?: string;
+  totalItemPrice: number;
+}
+
+export interface IShippingAddressSnapshot {
+  recipientName: string;
+  phone: string;
+  streetAddress: string;
+  landmark?: string;
+  pincode: string;
+  city: string;
+  state: string;
+}
+
+export interface IOrder extends Document {
+  orderNumber: string;
+  customer: Types.ObjectId;
+  items: IOrderItem[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  orderStatus: OrderStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  shippingAddress: IShippingAddressSnapshot;
+  cancelReason?: string;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const orderItemSchema = new Schema<IOrderItem>(
+  {
+    product: {
+      type: Schema.Types.ObjectId,
+      ref: 'Product',
+      required: true,
+    },
+    name: {
+      type: String,
+      required: true,
+    },
+    price: {
+      type: Number,
+      required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+    unit: {
+      type: String,
+      required: true,
+    },
+    image: {
+      type: String,
+    },
+    totalItemPrice: {
+      type: Number,
+      required: true,
+    },
+  },
+  { _id: false }
+);
+
+const shippingAddressSnapshotSchema = new Schema<IShippingAddressSnapshot>(
+  {
+    recipientName: { type: String, required: true },
+    phone: { type: String, required: true },
+    streetAddress: { type: String, required: true },
+    landmark: { type: String },
+    pincode: { type: String, required: true },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+  },
+  { _id: false }
+);
+
+const orderSchema = new Schema<IOrder>(
+  {
+    orderNumber: {
+      type: String,
+      unique: true,
+      required: true,
+      index: true,
+    },
+    customer: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
+    items: {
+      type: [orderItemSchema],
+      required: true,
+      validate: [
+        (val: IOrderItem[]) => val && val.length > 0,
+        'Order must contain at least one item',
+      ],
+    },
+    subtotal: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    deliveryFee: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+    },
+    total: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    orderStatus: {
+      type: String,
+      enum: ['Pending', 'Confirmed', 'Preparing', 'Out for Delivery', 'Delivered', 'Cancelled'],
+      default: 'Pending',
+      index: true,
+    },
+    paymentMethod: {
+      type: String,
+      enum: ['COD', 'ONLINE'],
+      required: true,
+      index: true,
+    },
+    paymentStatus: {
+      type: String,
+      enum: ['Pending', 'Paid', 'Failed'],
+      default: 'Pending',
+      index: true,
+    },
+    shippingAddress: {
+      type: shippingAddressSnapshotSchema,
+      required: true,
+    },
+    cancelReason: {
+      type: String,
+      trim: true,
+    },
+    notes: {
+      type: String,
+      trim: true,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// Compound indexes for user order history & admin dashboard performance
+orderSchema.index({ customer: 1, createdAt: -1 });
+orderSchema.index({ orderStatus: 1, createdAt: -1 });
+
+export const Order: Model<IOrder> =
+  mongoose.models.Order || mongoose.model<IOrder>('Order', orderSchema);

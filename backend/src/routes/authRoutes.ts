@@ -1,0 +1,31 @@
+import { Router } from 'express';
+import {
+  register,
+  login,
+  logout,
+  getMe,
+  updateProfile,
+  changePassword,
+  deleteAccount,
+} from '../controllers/authController.js';
+import { requireAuth } from '../middleware/auth.js';
+import { validateRequest } from '../middleware/validate.js';
+import {
+  registerSchema,
+  loginSchema,
+  updateProfileSchema,
+} from '../validations/authValidation.js';
+
+import { authLimiter } from '../middleware/rateLimiter.js';
+
+const router = Router();
+
+router.post('/register', authLimiter, validateRequest(registerSchema), register);
+router.post('/login', authLimiter, validateRequest(loginSchema), login);
+router.post('/logout', logout);
+router.get('/me', requireAuth, getMe);
+router.put('/profile', requireAuth, validateRequest(updateProfileSchema), updateProfile);
+router.put('/change-password', requireAuth, changePassword);
+router.delete('/account', requireAuth, deleteAccount);
+
+export default router;

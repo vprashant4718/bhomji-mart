@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-container":"#14532d","surface-dim":"#d8dad9","surface-container-high":"#e6e9e7","error":"#ba1a1a","outline-variant":"#c0c9be","secondary-fixed":"#6bff8f","tertiary-fixed":"#8ff8b4","on-primary-container":"#87c695","tertiary-fixed-dim":"#73db9a","surface":"#f8faf8","on-secondary-fixed":"#002109","on-secondary-container":"#007432","on-tertiary-fixed-variant":"#00522d","surface-variant":"#e1e3e1","inverse-surface":"#2e3130","on-tertiary-container":"#63cc8c","on-error":"#ffffff","surface-bright":"#f8faf8","on-secondary-fixed-variant":"#005321","on-surface-variant":"#404941","secondary-container":"#6bff8f","surface-container-lowest":"#ffffff","on-primary-fixed-variant":"#12512c","on-secondary":"#ffffff","outline":"#717970","on-error-container":"#93000a","surface-container-highest":"#e1e3e1","on-primary-fixed":"#00210d","background":"#f8faf8","primary-fixed-dim":"#96d5a3","on-tertiary-fixed":"#00210f","surface-container":"#eceeec","error-container":"#ffdad6","inverse-primary":"#96d5a3","tertiary":"#003b1f","secondary-fixed-dim":"#4ae176","primary":"#003b1b","on-background":"#191c1b","tertiary-container":"#00542e","inverse-on-surface":"#eff1ef","on-surface":"#191c1b","on-primary":"#ffffff","on-tertiary":"#ffffff","secondary":"#006e2f","surface-tint":"#2e6a41","surface-container-low":"#f2f4f2","primary-fixed":"#b1f2be"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-xs":"0.25rem","space-sm":"0.5rem","space-lg":"1.5rem","gutter":"1.25rem","gutter-mobile":"0.75rem","space-xl":"2.5rem","space-md":"1rem","margin":"2rem","margin-mobile":"1rem"},fontFamily:{"headline-md":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"body-lg":["Inter"],"headline-lg":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"body-md":["Inter"],"headline-sm":["Plus Jakarta Sans"],"body-sm":["Inter"],"label-md":["Plus Jakarta Sans"],"display-lg-mobile":["Plus Jakarta Sans"],"price-display":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"]},fontSize:{"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-lg-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"700"}],"display-lg":["40px",{lineHeight:"48px",letterSpacing:"-0.02em",fontWeight:"700"}],"label-lg":["14px",{lineHeight:"20px",letterSpacing:"0.01em",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"title-md":["16px",{lineHeight:"24px",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"headline-sm":["20px",{lineHeight:"28px",fontWeight:"600"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],"display-lg-mobile":["30px",{lineHeight:"36px",letterSpacing:"-0.015em",fontWeight:"700"}],"price-display":["18px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"700"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.03em",fontWeight:"700"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-sm bg-surface-container-low"><img alt="Brand logo. - Primary color: #14532d - Font: plusJakartaSans - Mode: light - Roundness: rounded-md" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Uo5XKsg_b5KcB0z-Lo-J1ywc4sDjYfGcl0zdI5TTQDQQPyUwXRuUYacJ89qzOI-UcdSLsKWjDe5EbLCxtT22uPjM2mP1XOCvmxjCv0-U0o9Sv_G8-9p1_G35cL96oUqMQVkN2jz5nvuT1UgrC79exsoBQAg-_1e5VyHuBd1XD5qus8uSmoO6LsZSQXt1e_PLxXYELJStr1qkfudjrT_TDsk1QA1lvvwssZT9frMSQFyUKAta308kJfxUY"/><div class="flex flex-col"><span class="font-title-md text-title-md text-primary tracking-tight leading-none">Grocery Mart</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-1">Admin Console</span></div></div><div class="px-space-md py-space-xs"><div class="font-label-sm text-label-sm text-on-surface-variant uppercase px-space-sm mb-space-xs">Operations</div></div><nav class="flex flex-col gap-space-xs px-space-md" data-active-classes="bg-primary-container text-on-primary font-title-md rounded-lg"><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span>Dashboard</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="orders" href="#"><span>Orders</span><span class="w-2 h-2 rounded-full bg-secondary-fixed"></span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="products" href="#"><span>Products</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="categories" href="#"><span>Categories</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="inventory" href="#"><span>Inventory</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="customers" href="#"><span>Customers</span><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary-fixed"></span><span class="font-label-sm text-label-sm text-secondary bg-primary-fixed px-1.5 py-0.5 rounded-full">2.4k</span></span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="payments" href="#"><span>Payments</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="notifications" href="#"><span>Notifications</span></a><a aria-current="page" class="flex items-center justify-between px-space-md py-2.5 transition-colors bg-primary-container text-on-primary font-title-md rounded-lg" data-path="settings" href="#"><span>Settings</span></a></nav></div><div class="p-space-md bg-surface-container-low flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm p-space-xs rounded-lg bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(20,83,45,0.04)]"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VrEwTWMcrPMgS1ySemYdtimnndD6H6oehqDlCzDakAs8wYsl17gdMwkQwzeYpCDJiywvIbFJxF9RzAVesBIvByteYZEXERRFtzn5iRYBIp3Ue7V6GErRcT8merSmHUQOUMFol9JUpYnqNKaCkRm9c21UnbjcRz57QFrD3u5PWT280hWzK4dgFlv55SdBhDtFG0CXQsAtbSiWTOaVqU6k8fgZ2m_kMRmhl3yZ7KJlmTlCae0U76DIwGNg"/><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface truncate">Alex Varghese</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Store Ops Lead / Admin</span></div></div><a class="flex items-center justify-center gap-space-xs py-2 px-space-md rounded-lg text-error bg-error-container hover:bg-surface-container-high transition-colors font-label-md text-label-md" data-path="login" href="#"><span>Log Out</span></a></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm"><span class="material-symbols-outlined text-[18px]">storefront</span><span>Console</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="font-title-md text-title-md text-on-surface">Overview</span></div><div class="relative w-full ml-space-sm"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full bg-surface-container-lowest text-on-surface placeholder:text-outline text-body-md font-body-md pl-9 pr-4 py-1.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary shadow-[0_1px_3px_0_rgba(20,83,45,0.04)]" placeholder="Search catalog, orders, customers, or settings..." type="text"/></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-1.5 rounded-full"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-md text-label-md text-on-surface">Indiranagar Hub #04</span><span class="font-label-sm text-label-sm text-secondary bg-primary-fixed px-1.5 py-0.5 rounded-full">Online</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant ml-1 cursor-pointer">arrow_drop_down</span></div><div class="relative p-2 rounded-full hover:bg-surface-container transition-colors cursor-pointer text-on-surface-variant"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 flex items-center justify-center w-4 h-4 rounded-full bg-error text-on-error font-label-sm text-[10px]">3</span></div><div class="flex items-center gap-space-xs pl-space-xs"><div class="flex items-center gap-1.5 bg-secondary-container text-on-secondary-container px-space-sm py-1 rounded-full font-label-sm text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span>Store Live • Hub #04</span></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover ml-space-xs" src="https://lh3.googleusercontent.com/aida/AEtjO1VrEwTWMcrPMgS1ySemYdtimnndD6H6oehqDlCzDakAs8wYsl17gdMwkQwzeYpCDJiywvIbFJxF9RzAVesBIvByteYZEXERRFtzn5iRYBIp3Ue7V6GErRcT8merSmHUQOUMFol9JUpYnqNKaCkRm9c21UnbjcRz57QFrD3u5PWT280hWzK4dgFlv55SdBhDtFG0CXQsAtbSiWTOaVqU6k8fgZ2m_kMRmhl3yZ7KJlmTlCae0U76DIwGNg"/></div></div></header><main class="w-full pt-16 bg-surface min-h-screen px-space-lg py-space-lg relative overflow-x-hidden"><div class="flex flex-col w-full">
+<!-- Top Context Header Bar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-sm flex-wrap">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Store Settings &amp; Operations</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+          Hub #04 Active • All systems operational
+        </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+        Configure your store identity, delivery logistics, payment gateways, fulfillment policies, and administrator credentials.
+      </p>
+</div>
+<!-- Quick Live Metrics Pill Badge -->
+<div class="flex items-center gap-space-sm bg-surface-container px-space-md py-2 rounded-xl self-start md:self-auto">
+<span class="material-symbols-outlined text-secondary text-[20px]">sync</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Store Status</span>
+<span class="font-title-md text-body-md text-primary leading-tight">Live &amp; Accepting Orders</span>
+</div>
+</div>
+</div>
+<!-- Main Navigation Tabs (Secondary Filter Bar) -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-1.5 shadow-[0_1px_3px_0_rgba(20,83,45,0.04)] mb-space-lg flex items-center gap-1 overflow-x-auto scrollbar-none" id="settings-tab-bar">
+<button class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg font-title-md text-body-md transition-all duration-150 bg-primary-container text-on-primary" data-target="store-profile" onclick="switchSettingsTab('store-profile')" type="button">
+<span class="material-symbols-outlined text-[18px]">store</span>
+<span>Store Profile</span>
+</button>
+<button class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg font-title-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150" data-target="delivery-rules" onclick="switchSettingsTab('delivery-rules')" type="button">
+<span class="material-symbols-outlined text-[18px]">local_shipping</span>
+<span>Delivery Rules</span>
+</button>
+<button class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg font-title-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150" data-target="payment-methods" onclick="switchSettingsTab('payment-methods')" type="button">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+<span>Payment Methods</span>
+</button>
+<button class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg font-title-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150" data-target="order-settings" onclick="switchSettingsTab('order-settings')" type="button">
+<span class="material-symbols-outlined text-[18px]">inventory_2</span>
+<span>Order Settings</span>
+</button>
+<button class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg font-title-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150" data-target="admin-account" onclick="switchSettingsTab('admin-account')" type="button">
+<span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+<span>Admin Account</span>
+</button>
+</div>
+<!-- Tab Content Sections Container -->
+<div class="flex flex-col gap-space-lg">
+<!-- 1. STORE SETTINGS CARD -->
+<section class="settings-panel flex flex-col bg-surface-container-lowest rounded-xl p-space-lg shadow-[0_1px_3px_0_rgba(20,83,45,0.04)]" id="section-store-profile">
+<!-- Card Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md border-b-0 gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">storefront</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary">Store Information &amp; Branding</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Public store profile displayed to customers on web and mobile apps</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm self-start sm:self-auto">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+          Verified Dark Store Hub
+        </span>
+</div>
+<!-- Form Grid -->
+<form class="grid grid-cols-1 md:grid-cols-12 gap-x-space-lg gap-y-space-md mt-space-md" onsubmit="event.preventDefault(); triggerToast('Store details updated successfully');">
+<!-- Logo Branding Module -->
+<div class="md:col-span-12 bg-surface-container-low rounded-xl p-space-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-20 h-20 rounded-xl bg-surface-container-lowest p-2 flex items-center justify-center shadow-sm">
+<img alt="Grocery Mart Logo" class="h-10 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Uo5XKsg_b5KcB0z-Lo-J1ywc4sDjYfGcl0zdI5TTQDQQPyUwXRuUYacJ89qzOI-UcdSLsKWjDe5EbLCxtT22uPjM2mP1XOCvmxjCv0-U0o9Sv_G8-9p1_G35cL96oUqMQVkN2jz5nvuT1UgrC79exsoBQAg-_1e5VyHuBd1XD5qus8uSmoO6LsZSQXt1e_PLxXYELJStr1qkfudjrT_TDsk1QA1lvvwssZT9frMSQFyUKAta308kJfxUY"/>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Store Logo &amp; Brand Icon</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Used across consumer cart, invoice printouts, and bag tags.</span>
+<span class="font-label-sm text-label-sm text-outline mt-1">Recommended: PNG, SVG or JPG up to 2MB (Min 400x400px)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-3.5 py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">upload</span>
+              Change Logo
+            </button>
+<button class="p-2 rounded-lg text-error hover:bg-error-container transition-colors" title="Remove Logo" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Store Name -->
+<div class="md:col-span-8 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface flex items-center gap-1">
+            Store Name
+            <span class="text-error font-body-sm">*</span>
+</label>
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-3.5 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" type="text" value="Grocery Mart - Indiranagar Flagship"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">The outward facing hub title displayed on consumer apps &amp; notifications.</span>
+</div>
+<!-- Internal Code -->
+<div class="md:col-span-4 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Store Hub Identifier</label>
+<input class="w-full bg-surface-container text-outline font-label-md text-body-md px-3.5 py-2.5 rounded-lg cursor-not-allowed" readonly="" type="text" value="BLR-INDR-HUB04"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">System generated node key for delivery routing.</span>
+</div>
+<!-- Support Phone -->
+<div class="md:col-span-6 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface flex items-center gap-1">
+            Store Support Phone
+            <span class="text-error font-body-sm">*</span>
+</label>
+<div class="flex items-center w-full bg-surface-container-low rounded-lg shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:bg-surface-container-lowest">
+<span class="px-3 py-2.5 font-label-md text-label-md text-on-surface-variant bg-surface-container rounded-l-lg">+91</span>
+<input class="w-full bg-transparent text-on-surface font-body-md text-body-md px-3.5 py-2.5 rounded-r-lg focus:outline-none" type="tel" value="80 4920 1100"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Routing line for delivery riders and customer escalated queries.</span>
+</div>
+<!-- Support Email -->
+<div class="md:col-span-6 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface flex items-center gap-1">
+            Store Support Email
+            <span class="text-error font-body-sm">*</span>
+</label>
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-3.5 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" type="email" value="support@grocerymart.in"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Primary mailbox receiving order escalation tickets and vendor alerts.</span>
+</div>
+<!-- Physical Store Address -->
+<div class="md:col-span-8 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface flex items-center gap-1">
+            Physical Store / Dark Store Address
+            <span class="text-error font-body-sm">*</span>
+</label>
+<textarea class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-3.5 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm resize-none" rows="2">Shop No. 42 &amp; 43, Ground Floor, 12th Main Rd, HAL 2nd Stage, Indiranagar, Bengaluru, Karnataka - 560008</textarea>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Physical fulfillment dock point for inbound logistics and rider assembly.</span>
+</div>
+<!-- Store Operating Hours -->
+<div class="md:col-span-4 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface flex items-center gap-1">
+            Operating Hours
+            <span class="text-error font-body-sm">*</span>
+</label>
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-3.5 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" type="text" value="06:30 AM - 11:00 PM (Daily Express Delivery)"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Time-window when the storefront accepts instant checkout.</span>
+</div>
+<!-- Footer Actions -->
+<div class="md:col-span-12 flex flex-col sm:flex-row sm:items-center justify-between pt-space-md mt-space-sm gap-space-sm">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">history</span>
+<span>Last saved today at 09:15 AM by Alex Varghese</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-4 py-2 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md" type="reset">
+              Discard
+            </button>
+<button class="px-5 py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-md text-label-md flex items-center gap-1.5 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[18px]">save</span>
+              Save Store Details
+            </button>
+</div>
+</div>
+</form>
+</section>
+<!-- 2. DELIVERY SETTINGS CARD -->
+<section class="settings-panel flex flex-col bg-surface-container-lowest rounded-xl p-space-lg shadow-[0_1px_3px_0_rgba(20,83,45,0.04)]" id="section-delivery-rules">
+<!-- Card Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">local_shipping</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary">Delivery &amp; Logistics Rules</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Set order value thresholds, base shipping fees, and serviceable hub pincodes</p>
+</div>
+</div>
+<div class="flex items-center gap-2 bg-surface-container px-3 py-1 rounded-full font-label-sm text-label-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+          Radius: 5.5 km Active Geo-fence
+        </div>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-12 gap-x-space-lg gap-y-space-md mt-space-md" onsubmit="event.preventDefault(); triggerToast('Delivery &amp; logistics rules updated');">
+<!-- Minimum Order Value -->
+<div class="md:col-span-6 lg:col-span-3 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface flex items-center justify-between">
+<span>Minimum Order Value</span>
+<span class="text-secondary font-label-sm text-label-sm">Mandatory</span>
+</label>
+<div class="flex items-center bg-surface-container-low rounded-lg shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:bg-surface-container-lowest">
+<span class="px-3 py-2.5 font-title-md text-title-md text-on-surface-variant bg-surface-container rounded-l-lg">₹</span>
+<input class="w-full bg-transparent text-on-surface font-title-md text-price-display px-3 py-2.5 rounded-r-lg focus:outline-none" type="number" value="149"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Orders below this amount cannot be checked out.</span>
+</div>
+<!-- Standard Delivery Charge -->
+<div class="md:col-span-6 lg:col-span-3 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Standard Delivery Fee</label>
+<div class="flex items-center bg-surface-container-low rounded-lg shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:bg-surface-container-lowest">
+<span class="px-3 py-2.5 font-title-md text-title-md text-on-surface-variant bg-surface-container rounded-l-lg">₹</span>
+<input class="w-full bg-transparent text-on-surface font-title-md text-price-display px-3 py-2.5 rounded-r-lg focus:outline-none" type="number" value="35"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Applied to standard orders within 5km radius.</span>
+</div>
+<!-- Free Delivery Threshold -->
+<div class="md:col-span-6 lg:col-span-3 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Free Delivery Threshold</label>
+<div class="flex items-center bg-surface-container-low rounded-lg shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:bg-surface-container-lowest">
+<span class="px-3 py-2.5 font-title-md text-title-md text-on-surface-variant bg-surface-container rounded-l-lg">₹</span>
+<input class="w-full bg-transparent text-on-surface font-title-md text-price-display px-3 py-2.5 rounded-r-lg focus:outline-none" type="number" value="499"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Orders at or above this amount qualify for ₹0 delivery.</span>
+</div>
+<!-- Express Cold-Chain Surcharge -->
+<div class="md:col-span-6 lg:col-span-3 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface flex items-center justify-between">
+<span>Cold-Chain Fee</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" title="Insulated tote handling for frozen &amp; dairy items">ac_unit</span>
+</label>
+<div class="flex items-center bg-surface-container-low rounded-lg shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:bg-surface-container-lowest">
+<span class="px-3 py-2.5 font-title-md text-title-md text-on-surface-variant bg-surface-container rounded-l-lg">₹</span>
+<input class="w-full bg-transparent text-on-surface font-title-md text-price-display px-3 py-2.5 rounded-r-lg focus:outline-none" type="number" value="15"/>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Applied when dairy, fresh meat, or frozen produce is in cart.</span>
+</div>
+<!-- Serviceable Areas & Pincodes Chips Section -->
+<div class="md:col-span-12 flex flex-col gap-space-sm mt-space-sm p-space-md bg-surface-container-low rounded-xl">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<span class="font-title-md text-title-md text-primary">Serviceable Delivery Pincodes</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Deliveries are routed strictly within configured Indiranagar zone boundaries.</p>
+</div>
+<button class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center gap-1.5 shadow-sm" onclick="addNewPincodePrompt()" type="button">
+<span class="material-symbols-outlined text-[18px]">add_location_alt</span>
+              + Add Pincode
+            </button>
+</div>
+<!-- Pincode Tag List -->
+<div class="flex flex-wrap items-center gap-2 mt-2" id="pincodes-container">
+<span class="pincode-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>560008 (Indiranagar)</span>
+<button class="text-outline hover:text-error transition-colors flex items-center" onclick="this.parentElement.remove()" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</span>
+<span class="pincode-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>560038 (HAL 2nd Stage)</span>
+<button class="text-outline hover:text-error transition-colors flex items-center" onclick="this.parentElement.remove()" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</span>
+<span class="pincode-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>560071 (Domlur)</span>
+<button class="text-outline hover:text-error transition-colors flex items-center" onclick="this.parentElement.remove()" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</span>
+<span class="pincode-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>560095 (Koramangala 4th)</span>
+<button class="text-outline hover:text-error transition-colors flex items-center" onclick="this.parentElement.remove()" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</span>
+<span class="pincode-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>560047 (Ulsoor)</span>
+<button class="text-outline hover:text-error transition-colors flex items-center" onclick="this.parentElement.remove()" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</span>
+</div>
+</div>
+<!-- Save Button -->
+<div class="md:col-span-12 flex justify-end pt-space-sm">
+<button class="px-5 py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-md text-label-md flex items-center gap-1.5 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+            Save Delivery Rules
+          </button>
+</div>
+</form>
+</section>
+<!-- 3. PAYMENT SETTINGS CARD -->
+<section class="settings-panel flex flex-col bg-surface-container-lowest rounded-xl p-space-lg shadow-[0_1px_3px_0_rgba(20,83,45,0.04)]" id="section-payment-methods">
+<!-- Card Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">payments</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary">Accepted Payment Methods</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Enable or disable payment rails for your customer checkout experience</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm self-start sm:self-auto">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+          PCI-DSS Level 1 Compliant
+        </span>
+</div>
+<!-- Payment Rails Toggles List -->
+<div class="flex flex-col gap-space-md mt-space-md">
+<!-- 1. Razorpay Gateway -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-space-md bg-surface-container-low rounded-xl gap-space-md hover:bg-surface-container transition-colors">
+<div class="flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[26px]">credit_card</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-title-md text-title-md text-on-surface">Online Payment Gateway</span>
+<span class="px-2 py-0.5 rounded-md bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Active (Razorpay Connected)</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">UPI (Google Pay, PhonePe, Paytm), Credit &amp; Debit Cards, NetBanking.</p>
+<span class="font-body-sm text-body-sm text-outline mt-1">Accept instant payments with zero failure rate automatic routing fallbacks.</span>
+</div>
+</div>
+<!-- Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-12 h-6 bg-surface-dim peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[3px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- 2. Cash on Delivery (COD) -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-space-md bg-surface-container-low rounded-xl gap-space-md hover:bg-surface-container transition-colors">
+<div class="flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[26px]">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-title-md text-title-md text-on-surface">Cash on Delivery (COD)</span>
+<span class="px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Enabled</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Allow customers to pay cash or scan offline QR at their doorstep.</p>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-body-sm text-body-sm text-outline">Max COD basket cap:</span>
+<span class="font-label-sm text-label-sm text-primary bg-surface-container-lowest px-2 py-0.5 rounded">₹2,500</span>
+</div>
+</div>
+</div>
+<!-- Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-12 h-6 bg-surface-dim peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[3px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- 3. Instant Doorstep QR Pay -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-space-md bg-surface-container-low rounded-xl gap-space-md hover:bg-surface-container transition-colors">
+<div class="flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[26px]">qr_code_scanner</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-title-md text-title-md text-on-surface">Instant Doorstep QR Pay</span>
+<span class="px-2 py-0.5 rounded-md bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">Fast-Pay</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Delivery partner rider app presents dynamic UPI QR during handover.</p>
+<span class="font-body-sm text-body-sm text-outline mt-1">Instant confirmation back into Dark Store fulfillment terminal without cash handling.</span>
+</div>
+</div>
+<!-- Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-12 h-6 bg-surface-dim peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[3px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+<!-- Payment Actions -->
+<div class="flex justify-end pt-space-md mt-space-sm">
+<button class="px-5 py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-md text-label-md flex items-center gap-1.5 shadow-sm" onclick="triggerToast('Payment rails updated')" type="button">
+<span class="material-symbols-outlined text-[18px]">check</span>
+          Save Payment Settings
+        </button>
+</div>
+</section>
+<!-- 4. ORDER SETTINGS CARD -->
+<section class="settings-panel flex flex-col bg-surface-container-lowest rounded-xl p-space-lg shadow-[0_1px_3px_0_rgba(20,83,45,0.04)]" id="section-order-settings">
+<!-- Card Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">tune</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary">Fulfillment &amp; Order Policies</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Configure order cancellation windows, auto-confirmation, and SLA timers</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-3 py-1 rounded-full">Automated Queue v2.4</span>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-12 gap-x-space-lg gap-y-space-md mt-space-md" onsubmit="event.preventDefault(); triggerToast('Order fulfillment policies updated');">
+<!-- Customer Cancellation Window -->
+<div class="md:col-span-6 flex flex-col justify-between p-space-md bg-surface-container-low rounded-xl gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">cancel</span>
+<span class="font-title-md text-title-md text-on-surface">Allow Customer Cancellation</span>
+</div>
+<!-- Toggle -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-dim peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<div class="flex flex-col gap-1.5 mt-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Cancellation Window Policy</label>
+<select class="w-full bg-surface-container-lowest text-on-surface font-body-md text-body-md px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary shadow-sm">
+<option selected="">Allowed within 5 minutes of placing or before packing starts</option>
+<option>Allowed within 3 minutes strictly</option>
+<option>Allowed anytime until rider departs hub</option>
+</select>
+</div>
+<span class="font-body-sm text-body-sm text-outline">Helps reduce fresh food wastage once cold bagging commences.</span>
+</div>
+<!-- Auto-Confirm Orders -->
+<div class="md:col-span-6 flex flex-col justify-between p-space-md bg-surface-container-low rounded-xl gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+<span class="font-title-md text-title-md text-on-surface">Auto-Confirm Prepaid Orders</span>
+</div>
+<!-- Toggle -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-dim peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
+            Automatically transition verified prepaid orders directly into picking queue without manual store operator intervention.
+          </p>
+<div class="flex items-center gap-2 bg-surface-container px-2.5 py-1.5 rounded-lg text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">speed</span>
+            Cuts average dispatch prep time by 4.2 minutes
+          </div>
+</div>
+<!-- Default Dispatch SLA -->
+<div class="md:col-span-4 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Dark Store Dispatch Target SLA</label>
+<div class="flex items-center bg-surface-container-low rounded-lg shadow-sm focus-within:ring-2 focus-within:ring-primary focus-within:bg-surface-container-lowest">
+<input class="w-full bg-transparent text-on-surface font-title-md text-title-md px-3.5 py-2.5 rounded-l-lg focus:outline-none" type="text" value="15 minutes"/>
+<span class="material-symbols-outlined text-on-surface-variant pr-3">timer</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Dark store floor target preparation window before rider handover.</span>
+</div>
+<!-- Out-of-Stock Handling (Radio Group) -->
+<div class="md:col-span-8 flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface">Out-of-Stock Item Fallback Handling</label>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+<label class="flex items-center gap-2.5 p-3 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors has-[:checked]:bg-primary-container has-[:checked]:text-on-primary">
+<input checked="" class="accent-secondary-fixed w-4 h-4" name="oos_policy" type="radio" value="contact"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md">Contact Customer</span>
+<span class="font-body-sm text-[11px] opacity-80">Phone / App Prompt</span>
+</div>
+</label>
+<label class="flex items-center gap-2.5 p-3 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors has-[:checked]:bg-primary-container has-[:checked]:text-on-primary">
+<input class="accent-secondary-fixed w-4 h-4" name="oos_policy" type="radio" value="refund"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md">Auto-Refund</span>
+<span class="font-body-sm text-[11px] opacity-80">Instant wallet credit</span>
+</div>
+</label>
+<label class="flex items-center gap-2.5 p-3 rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors has-[:checked]:bg-primary-container has-[:checked]:text-on-primary">
+<input class="accent-secondary-fixed w-4 h-4" name="oos_policy" type="radio" value="replace"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md">Replace Item</span>
+<span class="font-body-sm text-[11px] opacity-80">Best organic match</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Save Button -->
+<div class="md:col-span-12 flex justify-end pt-space-sm">
+<button class="px-5 py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-md text-label-md flex items-center gap-1.5 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+            Save Order Policies
+          </button>
+</div>
+</form>
+</section>
+<!-- 5. ACCOUNT SETTINGS CARD -->
+<section class="settings-panel flex flex-col bg-surface-container-lowest rounded-xl p-space-lg shadow-[0_1px_3px_0_rgba(20,83,45,0.04)]" id="section-admin-account">
+<!-- Card Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-md gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">badge</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary">Administrator Account &amp; Security</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Manage your login credentials, notification email, and security</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm self-start sm:self-auto">
+<span class="material-symbols-outlined text-[14px] text-secondary">security</span>
+          Session IP: 157.48.91.200 (Bengaluru)
+        </span>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-12 gap-x-space-lg gap-y-space-md mt-space-md" onsubmit="event.preventDefault(); triggerToast('Administrator security settings updated');">
+<!-- Admin Profile Banner Snippet -->
+<div class="md:col-span-12 flex items-center justify-between p-space-md bg-surface-container-low rounded-xl gap-space-md flex-wrap">
+<div class="flex items-center gap-space-md">
+<img alt="Alex Varghese" class="w-14 h-14 rounded-full object-cover shadow-sm" src="https://lh3.googleusercontent.com/aida/AEtjO1VrEwTWMcrPMgS1ySemYdtimnndD6H6oehqDlCzDakAs8wYsl17gdMwkQwzeYpCDJiywvIbFJxF9RzAVesBIvByteYZEXERRFtzn5iRYBIp3Ue7V6GErRcT8merSmHUQOUMFol9JUpYnqNKaCkRm9c21UnbjcRz57QFrD3u5PWT280hWzK4dgFlv55SdBhDtFG0CXQsAtbSiWTOaVqU6k8fgZ2m_kMRmhl3yZ7KJlmTlCae0U76DIwGNg"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Alex Varghese</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-primary-container text-on-primary">Store Operations Lead</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Indiranagar Hub #04</span>
+</div>
+</div>
+</div>
+<!-- 2FA Quick Box -->
+<div class="flex items-center gap-3 bg-surface-container-lowest px-4 py-2.5 rounded-lg shadow-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Two-Factor Authentication (2FA)</span>
+<span class="font-label-md text-label-md text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                Enabled (SMS + Authenticator)
+              </span>
+</div>
+<button class="ml-2 font-label-sm text-label-sm text-primary hover:underline" type="button">
+              Manage 2FA
+            </button>
+</div>
+</div>
+<!-- Admin Full Name -->
+<div class="md:col-span-6 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Admin Full Name</label>
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-3.5 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" type="text" value="Alex Varghese"/>
+</div>
+<!-- Login Email -->
+<div class="md:col-span-6 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Admin Login Email</label>
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-3.5 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" type="email" value="alex.varghese@grocerymart.in"/>
+</div>
+<!-- Password Change Sub-section -->
+<div class="md:col-span-12 flex flex-col gap-space-sm pt-space-sm border-t-0">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">key</span>
+<span class="font-title-md text-title-md text-on-surface">Update Password</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Current Password</label>
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-3.5 py-2 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" type="password" value="••••••••••••"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">New Password</label>
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-3.5 py-2 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" placeholder="At least 8 characters" type="password"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Confirm New Password</label>
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md px-3.5 py-2 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary shadow-sm" placeholder="Re-enter password" type="password"/>
+</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="md:col-span-12 flex flex-col sm:flex-row items-center justify-between pt-space-md gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Last password change was 42 days ago.</span>
+<button class="px-5 py-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors font-label-md text-label-md flex items-center gap-1.5 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[18px]">lock_reset</span>
+            Update Account &amp; Password
+          </button>
+</div>
+</form>
+</section>
+</div>
+<!-- Toast Notification Feedback Component -->
+<div class="fixed bottom-6 right-6 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none" id="settings-toast">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px]">check_circle</span>
+<span class="font-label-md text-label-md" id="settings-toast-msg">Settings updated successfully</span>
+</div>
+</div>
+<script>
+  function switchSettingsTab(targetId) {
+    const tabs = document.querySelectorAll('#settings-tab-bar .tab-btn');
+    tabs.forEach(btn => {
+      const match = btn.getAttribute('data-target') === targetId;
+      if (match) {
+        btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg font-title-md text-body-md transition-all duration-150 bg-primary-container text-on-primary shadow-sm';
+      } else {
+        btn.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-lg font-title-md text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all duration-150';
+      }
+    });
+
+    const targetEl = document.getElementById('section-' + targetId);
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function addNewPincodePrompt() {
+    const code = prompt('Enter serviceable 6-digit Pincode & Area (e.g., 560025 - Richmond Town):');
+    if (code && code.trim()) {
+      const container = document.getElementById('pincodes-container');
+      const span = document.createElement('span');
+      span.className = 'pincode-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm animate-fadeIn';
+      span.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-secondary"></span>
+        <span>${code.trim()}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-outline hover:text-error transition-colors flex items-center">
+          <span class="material-symbols-outlined text-[16px]">close</span>
+        </button>
+      `;
+      container.appendChild(span);
+      triggerToast('Added ' + code.trim() + ' to active delivery zone');
+    }
+  }
+
+  function triggerToast(message) {
+    const toast = document.getElementById('settings-toast');
+    const msgEl = document.getElementById('settings-toast-msg');
+    if (!toast || !msgEl) return;
+    msgEl.textContent = message;
+    toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+    toast.classList.add('opacity-100', 'translate-y-0');
+    
+    setTimeout(() => {
+      toast.classList.remove('opacity-100', 'translate-y-0');
+      toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+    }, 2800);
+  }
+</script></main></div></body></html>

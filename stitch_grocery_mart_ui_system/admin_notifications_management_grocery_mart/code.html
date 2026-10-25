@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"tertiary-fixed":"#8ff8b4","on-background":"#191c1b","error":"#ba1a1a","primary":"#003b1b","primary-container":"#14532d","surface-dim":"#d8dad9","on-tertiary-container":"#63cc8c","primary-fixed":"#b1f2be","background":"#f8faf8","on-primary-fixed":"#00210d","on-tertiary":"#ffffff","on-secondary-fixed":"#002109","on-secondary-fixed-variant":"#005321","inverse-on-surface":"#eff1ef","on-secondary-container":"#007432","tertiary-fixed-dim":"#73db9a","surface-container-high":"#e6e9e7","on-tertiary-fixed":"#00210f","surface-container-lowest":"#ffffff","surface-container-highest":"#e1e3e1","on-error":"#ffffff","surface-container":"#eceeec","error-container":"#ffdad6","on-error-container":"#93000a","on-primary":"#ffffff","on-tertiary-fixed-variant":"#00522d","secondary-fixed-dim":"#4ae176","surface-container-low":"#f2f4f2","on-primary-container":"#87c695","secondary-container":"#6bff8f","surface-variant":"#e1e3e1","on-primary-fixed-variant":"#12512c","tertiary":"#003b1f","surface-bright":"#f8faf8","outline":"#717970","on-secondary":"#ffffff","primary-fixed-dim":"#96d5a3","surface":"#f8faf8","on-surface-variant":"#404941","inverse-surface":"#2e3130","on-surface":"#191c1b","surface-tint":"#2e6a41","secondary-fixed":"#6bff8f","tertiary-container":"#00542e","inverse-primary":"#96d5a3","secondary":"#006e2f","outline-variant":"#c0c9be"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"margin-mobile":"1rem","gutter-mobile":"0.75rem",margin:"2rem","space-lg":"1.5rem","space-sm":"0.5rem","gutter":"1.25rem","space-xs":"0.25rem","space-xl":"2.5rem","space-md":"1rem"},fontFamily:{"display-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"body-lg":["Inter"],"price-display":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"title-md":["Plus Jakarta Sans"],"display-lg-mobile":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-md":["Inter"],"body-sm":["Inter"]},fontSize:{"display-lg":["40px",{lineHeight:"48px",letterSpacing:"-0.02em",fontWeight:"700"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.03em",fontWeight:"700"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"price-display":["18px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"700"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"label-lg":["14px",{lineHeight:"20px",letterSpacing:"0.01em",fontWeight:"600"}],"headline-lg-mobile":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"700"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"title-md":["16px",{lineHeight:"24px",fontWeight:"600"}],"display-lg-mobile":["30px",{lineHeight:"36px",letterSpacing:"-0.015em",fontWeight:"700"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],"headline-sm":["20px",{lineHeight:"28px",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"body-sm":["12px",{lineHeight:"16px",fontWeight:"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-sm bg-surface-container-low"><img alt="Brand logo. - Primary color: #14532d - Font: plusJakartaSans - Mode: light - Roundness: rounded-md" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1Uo5XKsg_b5KcB0z-Lo-J1ywc4sDjYfGcl0zdI5TTQDQQPyUwXRuUYacJ89qzOI-UcdSLsKWjDe5EbLCxtT22uPjM2mP1XOCvmxjCv0-U0o9Sv_G8-9p1_G35cL96oUqMQVkN2jz5nvuT1UgrC79exsoBQAg-_1e5VyHuBd1XD5qus8uSmoO6LsZSQXt1e_PLxXYELJStr1qkfudjrT_TDsk1QA1lvvwssZT9frMSQFyUKAta308kJfxUY"/><div class="flex flex-col"><span class="font-title-md text-title-md text-primary tracking-tight leading-none">Grocery Mart</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-1">Admin Console</span></div></div><div class="px-space-md py-space-xs"><div class="font-label-sm text-label-sm text-on-surface-variant uppercase px-space-sm mb-space-xs">Operations</div></div><nav class="flex flex-col gap-space-xs px-space-md" data-active-classes="bg-primary-container text-on-primary font-title-md rounded-lg"><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="dashboard" href="#"><span>Dashboard</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="orders" href="#"><span>Orders</span><span class="w-2 h-2 rounded-full bg-secondary-fixed"></span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="products" href="#"><span>Products</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="categories" href="#"><span>Categories</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="inventory" href="#"><span>Inventory</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="customers" href="#"><span>Customers</span><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary-fixed"></span><span class="font-label-sm text-label-sm text-secondary bg-primary-fixed px-1.5 py-0.5 rounded-full">2.4k</span></span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="payments" href="#"><span>Payments</span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg bg-primary-container text-on-primary font-title-md text-body-md transition-colors" data-path="notifications" href="#"><span>Notifications</span><span class="flex items-center gap-1.5"><span class="font-label-sm text-label-sm text-on-error bg-error px-1.5 py-0.5 rounded-full min-w-[20px] text-center">5</span></span></a><a class="flex items-center justify-between px-space-md py-2.5 rounded-lg text-on-surface-variant font-title-md text-body-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="settings" href="#"><span>Settings</span></a></nav></div><div class="p-space-md bg-surface-container-low flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm p-space-xs rounded-lg bg-surface-container-lowest shadow-[0_1px_3px_0_rgba(20,83,45,0.04)]"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VrEwTWMcrPMgS1ySemYdtimnndD6H6oehqDlCzDakAs8wYsl17gdMwkQwzeYpCDJiywvIbFJxF9RzAVesBIvByteYZEXERRFtzn5iRYBIp3Ue7V6GErRcT8merSmHUQOUMFol9JUpYnqNKaCkRm9c21UnbjcRz57QFrD3u5PWT280hWzK4dgFlv55SdBhDtFG0CXQsAtbSiWTOaVqU6k8fgZ2m_kMRmhl3yZ7KJlmTlCae0U76DIwGNg"/><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface truncate">Alex Varghese</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Store Ops Lead / Admin</span></div></div><a class="flex items-center justify-center gap-space-xs py-2 px-space-md rounded-lg text-error bg-error-container hover:bg-surface-container-high transition-colors font-label-md text-label-md" data-path="login" href="#"><span>Log Out</span></a></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm"><span class="material-symbols-outlined text-[18px]">storefront</span><span>Console</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="font-title-md text-title-md text-on-surface">Notifications &amp; Activity Center</span></div><div class="relative w-full ml-space-sm"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full bg-surface-container-lowest text-on-surface placeholder:text-outline text-body-md font-body-md pl-9 pr-4 py-1.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary shadow-[0_1px_3px_0_rgba(20,83,45,0.04)]" placeholder="Search alerts, inventory warnings, store dispatches..." type="text"/></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-1.5 rounded-full"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-md text-label-md text-on-surface">Indiranagar Hub #04</span><span class="font-label-sm text-label-sm text-secondary bg-primary-fixed px-1.5 py-0.5 rounded-full">Online</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant ml-1 cursor-pointer">arrow_drop_down</span></div><div class="relative p-2 rounded-full hover:bg-surface-container transition-colors cursor-pointer text-on-surface-variant"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 flex items-center justify-center w-4 h-4 rounded-full bg-error text-on-error font-label-sm text-[10px]">5</span></div><div class="flex items-center gap-space-xs pl-space-xs"><div class="flex items-center gap-1.5 bg-secondary-container text-on-secondary-container px-space-sm py-1 rounded-full font-label-sm text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span><span>Store Live • Hub #04</span></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover ml-space-xs" src="https://lh3.googleusercontent.com/aida/AEtjO1VrEwTWMcrPMgS1ySemYdtimnndD6H6oehqDlCzDakAs8wYsl17gdMwkQwzeYpCDJiywvIbFJxF9RzAVesBIvByteYZEXERRFtzn5iRYBIp3Ue7V6GErRcT8merSmHUQOUMFol9JUpYnqNKaCkRm9c21UnbjcRz57QFrD3u5PWT280hWzK4dgFlv55SdBhDtFG0CXQsAtbSiWTOaVqU6k8fgZ2m_kMRmhl3yZ7KJlmTlCae0U76DIwGNg"/></div></div></header><main class="w-full pt-16 bg-surface min-h-screen px-space-lg py-space-lg relative overflow-x-hidden"><div class="flex flex-col w-full">
+<div class="flex flex-col gap-space-lg w-full max-w-7xl mx-auto pb-space-xl">
+<!-- Breadcrumb & Main Header Bar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pt-space-xs">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm tracking-wider uppercase">
+<span>Console</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Store Operations</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">Alerts &amp; Activity</span>
+</div>
+<div class="flex items-center gap-space-sm mt-1">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Notifications</h1>
+<span class="flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+<span id="unread-counter-badge">5 Active Unread</span>
+</span>
+</div>
+</div>
+<!-- Action Toolbar -->
+<div class="flex items-center flex-wrap gap-space-sm">
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-lowest text-primary hover:bg-surface-container-low transition-all shadow-sm font-label-md text-label-md cursor-pointer" id="btn-mark-all-read" onclick="markAllAsRead()">
+<span class="material-symbols-outlined text-[18px] text-secondary">done_all</span>
+<span>Mark All as Read</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-all shadow-sm font-label-md text-label-md cursor-pointer" onclick="togglePreferencesModal(true)">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">tune</span>
+<span>Alert Preferences</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-error-container/60 hover:bg-error-container text-on-error-container transition-all font-label-md text-label-md cursor-pointer" onclick="clearAllReadItems()">
+<span class="material-symbols-outlined text-[18px]">clear_all</span>
+<span>Clear All Read</span>
+</button>
+</div>
+</div>
+<!-- Telemetry Pulse & Metric Strip -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Unread Alerts</span>
+<span class="font-headline-md text-headline-md text-primary mt-1" id="stat-unread-count">5</span>
+<span class="font-body-sm text-body-sm text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">bolt</span> SLA response: 99.4%
+          </span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-primary-fixed/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">notifications_active</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Order Queue</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1">₹1,955.00</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">3 fresh incoming dispatches</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-secondary-container/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">shopping_bag</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Inventory Warnings</span>
+<span class="font-headline-md text-headline-md text-error mt-1">1 Critical SKU</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Rack C-12 buffer broken</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-error-container/60 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[24px]">inventory_2</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Cold Chain Health</span>
+<span class="font-headline-md text-headline-md text-primary mt-1">3.8°C Safe</span>
+<span class="font-body-sm text-body-sm text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">verified</span> Chiller Pods Optimal
+          </span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed/40 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[24px]">ac_unit</span>
+</div>
+</div>
+</div>
+<!-- Category Filter Tabs Navigation -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 scrollbar-none">
+<button class="category-tab active-tab flex items-center gap-2 px-space-md py-2.5 rounded-full bg-primary text-on-primary font-label-md text-label-md whitespace-nowrap transition-all shadow-sm" id="tab-all" onclick="setCategoryFilter('all')">
+<span class="material-symbols-outlined text-[18px]">density_medium</span>
+<span>All Notifications</span>
+<span class="px-2 py-0.5 rounded-full bg-on-primary/20 text-on-primary font-label-sm text-label-sm" id="badge-all">14 (5 unread)</span>
+</button>
+<button class="category-tab flex items-center gap-2 px-space-md py-2.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all shadow-sm" id="tab-order" onclick="setCategoryFilter('order')">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<span class="material-symbols-outlined text-[18px] text-secondary">shopping_bag</span>
+<span>New Order</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">3 unread</span>
+</button>
+<button class="category-tab flex items-center gap-2 px-space-md py-2.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all shadow-sm" id="tab-stock" onclick="setCategoryFilter('stock')">
+<div class="w-2 h-2 rounded-full bg-error"></div>
+<span class="material-symbols-outlined text-[18px] text-error">warning</span>
+<span>Low Stock</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">1 unread</span>
+</button>
+<button class="category-tab flex items-center gap-2 px-space-md py-2.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all shadow-sm" id="tab-payment" onclick="setCategoryFilter('payment')">
+<div class="w-2 h-2 rounded-full bg-primary-container"></div>
+<span class="material-symbols-outlined text-[18px] text-primary-container">payments</span>
+<span>Payment</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">1 unread</span>
+</button>
+<button class="category-tab flex items-center gap-2 px-space-md py-2.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md whitespace-nowrap transition-all shadow-sm" id="tab-system" onclick="setCategoryFilter('system')">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">dns</span>
+<span>System</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">0 unread</span>
+</button>
+<div class="ml-auto flex items-center gap-space-xs pl-space-md">
+<button class="text-on-surface-variant hover:text-primary font-label-sm text-label-sm px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-1.5 whitespace-nowrap" id="btn-toggle-empty" onclick="toggleEmptyStatePreview()">
+<span class="material-symbols-outlined text-[16px]">visibility</span>
+<span>Preview Empty State</span>
+</button>
+</div>
+</div>
+<!-- Search, Filters, and Bulk Action Strip -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<!-- Search Input -->
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline font-body-md text-body-md pl-11 pr-4 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-lowest transition-all" id="notification-search" oninput="handleSearch(this.value)" placeholder="Search notifications by order ID, SKU, customer, route..." type="text"/>
+</div>
+<!-- Quick Select Filters -->
+<div class="flex items-center flex-wrap gap-space-sm">
+<div class="flex items-center gap-1.5 bg-surface-container-low px-space-sm py-1 rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant pl-1">Status:</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface py-1 pr-2 focus:outline-none cursor-pointer" id="filter-status" onchange="filterList()">
+<option value="all">All Status</option>
+<option selected="" value="unread">Unread Only</option>
+<option value="read">Read Only</option>
+</select>
+</div>
+<div class="flex items-center gap-1.5 bg-surface-container-low px-space-sm py-1 rounded-lg">
+<span class="font-label-sm text-label-sm text-on-surface-variant pl-1">Timeframe:</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface py-1 pr-2 focus:outline-none cursor-pointer" id="filter-time" onchange="filterList()">
+<option value="all">Past 7 Days</option>
+<option selected="" value="today">Today</option>
+<option value="24h">Past 24 Hours</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Bulk Action Bar -->
+<div class="flex items-center justify-between pt-space-xs bg-surface-container-low/60 px-space-md py-2 rounded-lg">
+<div class="flex items-center gap-space-md">
+<label class="flex items-center gap-2 font-label-md text-label-md text-on-surface cursor-pointer select-none">
+<input class="w-4 h-4 rounded text-primary accent-primary cursor-pointer" id="select-all-checkbox" onchange="toggleSelectAll(this)" type="checkbox"/>
+<span>Select All</span>
+</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium" id="selected-counter">0 selected</span>
+</div>
+<div class="flex items-center gap-space-sm opacity-40 pointer-events-none transition-opacity" id="bulk-action-buttons">
+<button class="flex items-center gap-1 px-3 py-1 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer shadow-sm" onclick="bulkMarkAsRead()">
+<span class="material-symbols-outlined text-[16px] text-secondary">done</span>
+<span>Mark as Read</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1 rounded bg-error-container text-on-error-container font-label-sm text-label-sm hover:bg-error-container/80 transition-colors cursor-pointer" onclick="bulkDelete()">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+<span>Delete Selected</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Notification Cards Stack Container -->
+<div class="flex flex-col gap-space-sm w-full" id="notifications-container">
+<!-- ITEM 1: New Order (Unread) -->
+<div class="notification-card group relative bg-surface-container-lowest hover:bg-surface-container-low/50 rounded-xl p-space-md shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md" data-category="order" data-id="1" data-status="unread" data-time="today">
+<div class="flex items-start gap-space-md min-w-0 flex-1">
+<div class="pt-1">
+<input class="item-checkbox w-4 h-4 rounded accent-primary cursor-pointer" onchange="handleItemCheckbox()" type="checkbox"/>
+</div>
+<!-- Category Indicator Icon -->
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/40 flex items-center justify-center text-secondary shadow-inner">
+<span class="material-symbols-outlined text-[24px]">shopping_bag</span>
+</div>
+<span class="unread-dot absolute -top-1 -right-1 w-3 h-3 rounded-full bg-secondary shadow-sm"></span>
+</div>
+<!-- Text Details -->
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-md text-title-md text-primary font-bold">New order received</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">New Order</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold tracking-wide">₹620.00</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-1 leading-relaxed">
+              Order <span class="font-semibold text-primary">#ORD-1024</span> has been placed for ₹620.00 by Rahul Sharma (3 items, Cold Chain Active).
+            </p>
+<div class="flex items-center gap-space-md mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">schedule</span> 2 minutes ago
+              </span>
+<span class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[15px]">storefront</span> Indiranagar Hub #04
+              </span>
+<span class="inline-flex items-center gap-1 text-on-tertiary-container bg-tertiary-container/10 px-2 py-0.5 rounded font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px]">ac_unit</span> Express Cold Bag
+              </span>
+</div>
+</div>
+</div>
+<!-- Inline Quick Actions -->
+<div class="flex items-center gap-space-xs shrink-0 self-end md:self-center pl-space-md">
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shadow-sm flex items-center gap-1" onclick="viewOrderDetails('ORD-1024')">
+<span>View Order #ORD-1024</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-secondary hover:bg-secondary-container transition-colors cursor-pointer" onclick="markCardAsRead(1)" title="Mark as Read">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-error hover:bg-error-container transition-colors cursor-pointer" onclick="deleteCard(1)" title="Delete">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- ITEM 2: Low Stock (Unread) -->
+<div class="notification-card group relative bg-surface-container-lowest hover:bg-surface-container-low/50 rounded-xl p-space-md shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md" data-category="stock" data-id="2" data-status="unread" data-time="today">
+<div class="flex items-start gap-space-md min-w-0 flex-1">
+<div class="pt-1">
+<input class="item-checkbox w-4 h-4 rounded accent-primary cursor-pointer" onchange="handleItemCheckbox()" type="checkbox"/>
+</div>
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-error-container/60 flex items-center justify-center text-error shadow-inner">
+<span class="material-symbols-outlined text-[24px]">inventory_2</span>
+</div>
+<span class="unread-dot absolute -top-1 -right-1 w-3 h-3 rounded-full bg-secondary shadow-sm"></span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-md text-title-md text-error font-bold">Low stock alert: Chakki Fresh Sharbati Atta</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">Low Stock Warning</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-mono">SKU: ATT-9920</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-1 leading-relaxed">
+              Inventory level dropped to <strong class="text-error font-semibold">4 bags</strong> (buffer threshold is 15 bags). Immediate Purchase Order replenishment required.
+            </p>
+<div class="flex items-center gap-space-md mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">schedule</span> 14 minutes ago
+              </span>
+<span class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-[15px]">warehouse</span> Rack C-12 • Aisle 4
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 self-end md:self-center pl-space-md">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors shadow-sm flex items-center gap-1" onclick="openRestockModal('Chakki Fresh Sharbati Atta')">
+<span class="material-symbols-outlined text-[16px] text-error">add_shopping_cart</span>
+<span>Update Stock</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-secondary hover:bg-secondary-container transition-colors cursor-pointer" onclick="markCardAsRead(2)" title="Mark as Read">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-error hover:bg-error-container transition-colors cursor-pointer" onclick="deleteCard(2)" title="Delete">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- ITEM 3: Payment (Unread) -->
+<div class="notification-card group relative bg-surface-container-lowest hover:bg-surface-container-low/50 rounded-xl p-space-md shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md" data-category="payment" data-id="3" data-status="unread" data-time="today">
+<div class="flex items-start gap-space-md min-w-0 flex-1">
+<div class="pt-1">
+<input class="item-checkbox w-4 h-4 rounded accent-primary cursor-pointer" onchange="handleItemCheckbox()" type="checkbox"/>
+</div>
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed/50 flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[24px]">payments</span>
+</div>
+<span class="unread-dot absolute -top-1 -right-1 w-3 h-3 rounded-full bg-secondary shadow-sm"></span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-md text-title-md text-on-surface font-bold">Payment confirmed: ₹845.00 via UPI</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">Payment Verified</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-1 leading-relaxed">
+              Instant payment received for Order <span class="font-semibold text-primary">#ORD-1023</span> (Priya Nair). Razorpay TXN-UPI-883910 verified.
+            </p>
+<div class="flex items-center gap-space-md mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">schedule</span> 28 minutes ago
+              </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">account_balance_wallet</span> Razorpay Gateway
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 self-end md:self-center pl-space-md">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors shadow-sm flex items-center gap-1" onclick="viewTxnDetails('TXN-UPI-883910')">
+<span>View Transaction</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-secondary hover:bg-secondary-container transition-colors cursor-pointer" onclick="markCardAsRead(3)" title="Mark as Read">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-error hover:bg-error-container transition-colors cursor-pointer" onclick="deleteCard(3)" title="Delete">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- ITEM 4: New Order (Unread) -->
+<div class="notification-card group relative bg-surface-container-lowest hover:bg-surface-container-low/50 rounded-xl p-space-md shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md" data-category="order" data-id="4" data-status="unread" data-time="today">
+<div class="flex items-start gap-space-md min-w-0 flex-1">
+<div class="pt-1">
+<input class="item-checkbox w-4 h-4 rounded accent-primary cursor-pointer" onchange="handleItemCheckbox()" type="checkbox"/>
+</div>
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-secondary-container/40 flex items-center justify-center text-secondary shadow-inner">
+<span class="material-symbols-outlined text-[24px]">shopping_bag</span>
+</div>
+<span class="unread-dot absolute -top-1 -right-1 w-3 h-3 rounded-full bg-secondary shadow-sm"></span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-md text-title-md text-primary font-bold">New order received</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">New Order</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Cash on Delivery</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-1 leading-relaxed">
+              Order <span class="font-semibold text-primary">#ORD-1022</span> placed for ₹490.00 (Cash on Delivery) by Amit Patel (2 items).
+            </p>
+<div class="flex items-center gap-space-md mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">schedule</span> 45 minutes ago
+              </span>
+<span class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[15px]">storefront</span> Indiranagar Hub #04
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 self-end md:self-center pl-space-md">
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-colors shadow-sm flex items-center gap-1" onclick="viewOrderDetails('ORD-1022')">
+<span>View Order #ORD-1022</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-secondary hover:bg-secondary-container transition-colors cursor-pointer" onclick="markCardAsRead(4)" title="Mark as Read">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-error hover:bg-error-container transition-colors cursor-pointer" onclick="deleteCard(4)" title="Delete">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- ITEM 5: System (Unread) -->
+<div class="notification-card group relative bg-surface-container-lowest hover:bg-surface-container-low/50 rounded-xl p-space-md shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md" data-category="system" data-id="5" data-status="unread" data-time="today">
+<div class="flex items-start gap-space-md min-w-0 flex-1">
+<div class="pt-1">
+<input class="item-checkbox w-4 h-4 rounded accent-primary cursor-pointer" onchange="handleItemCheckbox()" type="checkbox"/>
+</div>
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[24px]">local_shipping</span>
+</div>
+<span class="unread-dot absolute -top-1 -right-1 w-3 h-3 rounded-full bg-secondary shadow-sm"></span>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-md text-title-md text-on-surface font-bold">Rider dispatch SLA threshold warning</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Fleet SLA</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">+40% Volume Surge</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-1 leading-relaxed">
+              3 delivery riders currently active in transit. Peak evening surge expected at 06:00 PM (+40% order volume).
+            </p>
+<div class="flex items-center gap-space-md mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">schedule</span> 1 hour ago
+              </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">alt_route</span> Dispatch Engine #02
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 self-end md:self-center pl-space-md">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors shadow-sm flex items-center gap-1" onclick="alert('Viewing live telemetry for active riders in Indiranagar Hub.')">
+<span>View Fleet Status</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-secondary hover:bg-secondary-container transition-colors cursor-pointer" onclick="markCardAsRead(5)" title="Mark as Read">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container text-on-surface-variant hover:text-error hover:bg-error-container transition-colors cursor-pointer" onclick="deleteCard(5)" title="Delete">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- ITEM 6: Payment (Read) -->
+<div class="notification-card group relative bg-surface-container-low/40 rounded-xl p-space-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md opacity-80 hover:opacity-100" data-category="payment" data-id="6" data-status="read" data-time="today">
+<div class="flex items-start gap-space-md min-w-0 flex-1">
+<div class="pt-1">
+<input class="item-checkbox w-4 h-4 rounded accent-primary cursor-pointer" onchange="handleItemCheckbox()" type="checkbox"/>
+</div>
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-outline shadow-inner">
+<span class="material-symbols-outlined text-[24px]">receipt_long</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-md text-title-md text-on-surface-variant font-semibold">Refund processed successfully</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Payment</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">Read</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-relaxed">
+              Refund of ₹340.00 for cancelled item in Order <span class="font-semibold">#ORD-1019</span> completed back to customer's PhonePe account.
+            </p>
+<div class="flex items-center gap-space-md mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">schedule</span> 3 hours ago
+              </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">account_balance</span> Accounts Ledger
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 self-end md:self-center pl-space-md">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md transition-colors flex items-center gap-1" onclick="alert('Displaying verified PhonePe settlement receipt #REF-99214.')">
+<span>View Receipt</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-error-container hover:text-error text-on-surface-variant transition-colors cursor-pointer" onclick="deleteCard(6)" title="Delete">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+<!-- ITEM 7: System (Read) -->
+<div class="notification-card group relative bg-surface-container-low/40 rounded-xl p-space-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-space-md opacity-80 hover:opacity-100" data-category="system" data-id="7" data-status="read" data-time="today">
+<div class="flex items-start gap-space-md min-w-0 flex-1">
+<div class="pt-1">
+<input class="item-checkbox w-4 h-4 rounded accent-primary cursor-pointer" onchange="handleItemCheckbox()" type="checkbox"/>
+</div>
+<div class="relative shrink-0">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-outline shadow-inner">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-title-md text-title-md text-on-surface-variant font-semibold">Automated cold-chain QC passed</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Quality Control</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">Read</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1 leading-relaxed">
+              Chiller Pod B-02 temperature log verified at 3.8°C for dairy and cold-pressed items.
+            </p>
+<div class="flex items-center gap-space-md mt-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">schedule</span> Today, 08:30 AM
+              </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">sensors</span> Sensor Telemetry
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 self-end md:self-center pl-space-md">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md transition-colors flex items-center gap-1" onclick="alert('Viewing temperature calibration log #QC-CHILLER-B02.')">
+<span>View Log</span>
+</button>
+<button class="p-2 rounded-lg hover:bg-error-container hover:text-error text-on-surface-variant transition-colors cursor-pointer" onclick="deleteCard(7)" title="Delete">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Reassuring Empty State Component (Hidden by default or toggled) -->
+<div class="hidden flex-col items-center justify-center p-space-xl bg-surface-container-lowest rounded-2xl shadow-sm text-center my-space-md" id="empty-state-view">
+<div class="relative w-24 h-24 mb-space-md flex items-center justify-center">
+<!-- SVG Graphic: Organic Bell with Check -->
+<svg class="w-24 h-24 text-primary-fixed" fill="none" viewbox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+<circle cx="48" cy="48" fill="currentColor" fill-opacity="0.3" r="44"></circle>
+<path d="M48 24C39.1634 24 32 31.1634 32 40V54L26 60V64H70V60L64 54V40C64 31.1634 56.8366 24 48 24Z" fill="#14532d"></path>
+<path d="M42 68C42 71.3137 44.6863 74 48 74C51.3137 74 54 71.3137 54 68H42Z" fill="#14532d"></path>
+<circle cx="66" cy="32" fill="#006e2f" r="14"></circle>
+<path d="M61 32L64.5 35.5L71.5 28.5" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+<h2 class="font-headline-md text-headline-md text-primary font-bold">You're all caught up!</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md mt-2 leading-relaxed">
+        No unread notifications at the moment. We'll alert you right here when new customer orders, replenishment warnings, or payment webhooks arrive.
+      </p>
+<div class="flex items-center gap-space-sm mt-space-lg">
+<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors shadow-sm font-label-md text-label-md cursor-pointer" onclick="restoreNotificationsDemo()">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+<span>Refresh Notifications</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors font-label-md text-label-md cursor-pointer" onclick="togglePreferencesModal(true)">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+<span>Adjust Alert Preferences</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Modal: Alert & Notification Preferences -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center bg-inverse-surface/40 backdrop-blur-sm p-space-md" id="preferences-modal">
+<div class="bg-surface-container-lowest w-full max-w-xl rounded-2xl shadow-xl overflow-hidden flex flex-col">
+<div class="p-space-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary font-bold">Hub Alert Preferences</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Configure real-time triggers for Indiranagar Hub #04</span>
+</div>
+</div>
+<button class="p-1 rounded-full text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer" onclick="togglePreferencesModal(false)">
+<span class="material-symbols-outlined text-[22px]">close</span>
+</button>
+</div>
+<div class="p-space-lg flex flex-col gap-space-md max-h-[70vh] overflow-y-auto">
+<div class="flex items-center justify-between py-2">
+<div class="flex flex-col max-w-sm">
+<span class="font-title-md text-title-md text-on-surface font-semibold">New Online Order Audio Chime</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Play priority audio alert at packing terminal for orders &gt; ₹500.</span>
+</div>
+<input checked="" class="w-5 h-5 accent-primary cursor-pointer rounded" type="checkbox"/>
+</div>
+<div class="flex items-center justify-between py-2">
+<div class="flex flex-col max-w-sm">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Cold-Chain Temperature Fluctuation</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Trigger critical instant alarm if chiller exceeds 4.5°C for &gt; 5 mins.</span>
+</div>
+<input checked="" class="w-5 h-5 accent-primary cursor-pointer rounded" type="checkbox"/>
+</div>
+<div class="flex items-center justify-between py-2">
+<div class="flex flex-col max-w-sm">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Low Stock Threshold Pushes</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Auto-notify floor supervisors when any item has less than 10 units.</span>
+</div>
+<input checked="" class="w-5 h-5 accent-primary cursor-pointer rounded" type="checkbox"/>
+</div>
+<div class="flex items-center justify-between py-2">
+<div class="flex flex-col max-w-sm">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Rider Dispatch Delay Warning</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Send notification when order is ready for pickup &gt; 7 minutes.</span>
+</div>
+<input class="w-5 h-5 accent-primary cursor-pointer rounded" type="checkbox"/>
+</div>
+</div>
+<div class="p-space-md bg-surface-container-low flex items-center justify-end gap-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors cursor-pointer" onclick="togglePreferencesModal(false)">
+          Cancel
+        </button>
+<button class="px-space-md py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md transition-colors cursor-pointer shadow-sm" onclick="savePreferences()">
+          Save Changes
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  let currentFilterCategory = 'all';
+
+  function updateUnreadCounters() {
+    const unreadCards = document.querySelectorAll('.notification-card[data-status="unread"]:not(.hidden)');
+    const totalUnread = document.querySelectorAll('.notification-card[data-status="unread"]').length;
+    const badge = document.getElementById('unread-counter-badge');
+    const statBadge = document.getElementById('stat-unread-count');
+    
+    if (badge) badge.innerText = `${totalUnread} Active Unread`;
+    if (statBadge) statBadge.innerText = totalUnread;
+
+    // Update main All badge
+    const allCards = document.querySelectorAll('.notification-card').length;
+    const badgeAll = document.getElementById('badge-all');
+    if (badgeAll) badgeAll.innerText = `${allCards} (${totalUnread} unread)`;
+
+    if (totalUnread === 0 && allCards > 0) {
+      if (badge) badge.innerText = "All Caught Up";
+    }
+  }
+
+  function setCategoryFilter(category) {
+    currentFilterCategory = category;
+    document.querySelectorAll('.category-tab').forEach(tab => {
+      tab.classList.remove('bg-primary', 'text-on-primary', 'active-tab');
+      tab.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+    });
+
+    const activeTab = document.getElementById('tab-' + category);
+    if (activeTab) {
+      activeTab.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+      activeTab.classList.add('bg-primary', 'text-on-primary', 'active-tab');
+    }
+
+    filterList();
+  }
+
+  function filterList() {
+    const statusVal = document.getElementById('filter-status').value;
+    const query = (document.getElementById('notification-search').value || '').toLowerCase().trim();
+    const cards = document.querySelectorAll('.notification-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const cat = card.getAttribute('data-category');
+      const stat = card.getAttribute('data-status');
+      const text = card.innerText.toLowerCase();
+
+      let matchesCat = (currentFilterCategory === 'all' || cat === currentFilterCategory);
+      let matchesStat = (statusVal === 'all' || stat === statusVal);
+      let matchesSearch = (!query || text.includes(query));
+
+      if (matchesCat && matchesStat && matchesSearch) {
+        card.classList.remove('hidden');
+        visibleCount++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    const emptyView = document.getElementById('empty-state-view');
+    const container = document.getElementById('notifications-container');
+
+    if (visibleCount === 0) {
+      emptyView.classList.remove('hidden');
+      emptyView.classList.add('flex');
+    } else {
+      emptyView.classList.add('hidden');
+      emptyView.classList.remove('flex');
+    }
+
+    handleItemCheckbox();
+  }
+
+  function handleSearch(val) {
+    filterList();
+  }
+
+  function markCardAsRead(id) {
+    const card = document.querySelector(`.notification-card[data-id="${id}"]`);
+    if (!card) return;
+    card.setAttribute('data-status', 'read');
+    card.classList.add('bg-surface-container-low/40', 'opacity-80');
+    card.classList.remove('bg-surface-container-lowest');
+
+    const dot = card.querySelector('.unread-dot');
+    if (dot) dot.remove();
+
+    updateUnreadCounters();
+    filterList();
+  }
+
+  function deleteCard(id) {
+    const card = document.querySelector(`.notification-card[data-id="${id}"]`);
+    if (!card) return;
+    card.style.transition = 'all 0.25s ease';
+    card.style.transform = 'translateX(20px)';
+    card.style.opacity = '0';
+    setTimeout(() => {
+      card.remove();
+      updateUnreadCounters();
+      filterList();
+    }, 250);
+  }
+
+  function markAllAsRead() {
+    const unread = document.querySelectorAll('.notification-card[data-status="unread"]');
+    unread.forEach(card => {
+      card.setAttribute('data-status', 'read');
+      card.classList.add('bg-surface-container-low/40', 'opacity-80');
+      card.classList.remove('bg-surface-container-lowest');
+      const dot = card.querySelector('.unread-dot');
+      if (dot) dot.remove();
+    });
+    updateUnreadCounters();
+    filterList();
+  }
+
+  function clearAllReadItems() {
+    const readItems = document.querySelectorAll('.notification-card[data-status="read"]');
+    readItems.forEach(card => card.remove());
+    updateUnreadCounters();
+    filterList();
+  }
+
+  function toggleSelectAll(masterCb) {
+    const cbs = document.querySelectorAll('.notification-card:not(.hidden) .item-checkbox');
+    cbs.forEach(cb => cb.checked = masterCb.checked);
+    handleItemCheckbox();
+  }
+
+  function handleItemCheckbox() {
+    const cbs = document.querySelectorAll('.notification-card:not(.hidden) .item-checkbox:checked');
+    const counter = document.getElementById('selected-counter');
+    const bulkBar = document.getElementById('bulk-action-buttons');
+    const master = document.getElementById('select-all-checkbox');
+
+    if (counter) counter.innerText = `${cbs.length} selected`;
+
+    if (cbs.length > 0) {
+      bulkBar.classList.remove('opacity-40', 'pointer-events-none');
+    } else {
+      bulkBar.classList.add('opacity-40', 'pointer-events-none');
+    }
+
+    const totalVisible = document.querySelectorAll('.notification-card:not(.hidden) .item-checkbox').length;
+    if (master && totalVisible > 0) {
+      master.checked = (cbs.length === totalVisible);
+    }
+  }
+
+  function bulkMarkAsRead() {
+    const checkedBoxes = document.querySelectorAll('.notification-card:not(.hidden) .item-checkbox:checked');
+    checkedBoxes.forEach(cb => {
+      const card = cb.closest('.notification-card');
+      if (card) {
+        card.setAttribute('data-status', 'read');
+        card.classList.add('bg-surface-container-low/40', 'opacity-80');
+        card.classList.remove('bg-surface-container-lowest');
+        const dot = card.querySelector('.unread-dot');
+        if (dot) dot.remove();
+        cb.checked = false;
+      }
+    });
+    updateUnreadCounters();
+    filterList();
+  }
+
+  function bulkDelete() {
+    const checkedBoxes = document.querySelectorAll('.notification-card:not(.hidden) .item-checkbox:checked');
+    checkedBoxes.forEach(cb => {
+      const card = cb.closest('.notification-card');
+      if (card) card.remove();
+    });
+    updateUnreadCounters();
+    filterList();
+  }
+
+  function toggleEmptyStatePreview() {
+    const emptyView = document.getElementById('empty-state-view');
+    const container = document.getElementById('notifications-container');
+    const isCurrentlyEmpty = !emptyView.classList.contains('hidden');
+
+    if (isCurrentlyEmpty) {
+      emptyView.classList.add('hidden');
+      emptyView.classList.remove('flex');
+      container.classList.remove('hidden');
+    } else {
+      emptyView.classList.remove('hidden');
+      emptyView.classList.add('flex');
+      container.classList.add('hidden');
+    }
+  }
+
+  function restoreNotificationsDemo() {
+    const emptyView = document.getElementById('empty-state-view');
+    const container = document.getElementById('notifications-container');
+    emptyView.classList.add('hidden');
+    emptyView.classList.remove('flex');
+    container.classList.remove('hidden');
+    document.getElementById('filter-status').value = 'all';
+    setCategoryFilter('all');
+  }
+
+  function togglePreferencesModal(show) {
+    const modal = document.getElementById('preferences-modal');
+    if (show) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    } else {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function savePreferences() {
+    togglePreferencesModal(false);
+  }
+
+  function viewOrderDetails(orderId) {
+    alert(`Navigating to Packing & Dispatch Console for Order ${orderId}`);
+  }
+
+  function openRestockModal(item) {
+    alert(`Initiating fast replenishment Purchase Order for: ${item}`);
+  }
+
+  function viewTxnDetails(txnId) {
+    alert(`Viewing Gateway Log for Transaction ${txnId}`);
+  }
+
+  // Initial trigger for accurate count presentation
+  document.addEventListener('DOMContentLoaded', () => {
+    updateUnreadCounters();
+  });
+</script></main></div></body></html>
