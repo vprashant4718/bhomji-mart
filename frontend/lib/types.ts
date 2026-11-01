@@ -27,6 +27,18 @@ export interface Product {
   stockQuantity: number;
   isActive: boolean;
   isPopular: boolean;
+  campaign?: {
+    id: string;
+    title: string;
+    badgeText: string;
+    badgeColor?: string;
+    discountType: 'percentage' | 'flat';
+    discountValue: number;
+    originalSellingPrice: number;
+    campaignPrice: number;
+    totalDiscountPercent: number;
+    endDate?: string;
+  };
   createdAt: string;
 }
 

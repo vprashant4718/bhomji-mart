@@ -9,6 +9,7 @@ export type AdminTab =
   | 'products'
   | 'product-edit'
   | 'categories'
+  | 'discounts'
   | 'inventory'
   | 'customers'
   | 'payments'
@@ -50,6 +51,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     { id: 'orders', label: 'Orders', icon: 'local_shipping' },
     { id: 'products', label: 'Products', icon: 'nutrition' },
     { id: 'categories', label: 'Categories', icon: 'category' },
+    { id: 'discounts', label: 'Discounts & Deals', icon: 'local_offer' },
     { id: 'inventory', label: 'Inventory', icon: 'warehouse' },
     { id: 'customers', label: 'Customers', icon: 'groups' },
     { id: 'payments', label: 'Payments', icon: 'payments' },

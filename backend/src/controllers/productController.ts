@@ -3,6 +3,11 @@ import mongoose from 'mongoose';
 import { Product } from '../models/Product.js';
 import { Category } from '../models/Category.js';
 import { generateSlug } from '../utils/slugify.js';
+import {
+  enrichProductsList,
+  enrichProductWithPromotion,
+  getActiveCampaigns,
+} from '../services/promotionService.js';
 
 // Public: Get active products with search, category filtering & pagination
 export const getProducts = async (
@@ -101,9 +106,11 @@ export const getProducts = async (
       Product.countDocuments(query),
     ]);
 
+    const enrichedProducts = await enrichProductsList(products);
+
     res.status(200).json({
       success: true,
-      products,
+      products: enrichedProducts,
       pagination: {
         total,
         page: pageNum,
@@ -139,9 +146,12 @@ export const getProductByIdOrSlug = async (
       return;
     }
 
+    const campaigns = await getActiveCampaigns();
+    const enrichedProduct = enrichProductWithPromotion(product, campaigns);
+
     res.status(200).json({
       success: true,
-      product,
+      product: enrichedProduct,
     });
   } catch (error) {
     next(error);

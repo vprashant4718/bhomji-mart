@@ -34,11 +34,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             </span>
           )}
 
-          {product.isPopular && (
+          {product.campaign?.badgeText ? (
+            <span
+              style={{ backgroundColor: product.campaign.badgeColor || '#14532d' }}
+              className="absolute top-2 right-2 z-10 text-white font-extrabold text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full shadow-xs tracking-wider uppercase"
+            >
+              {product.campaign.badgeText}
+            </span>
+          ) : product.isPopular ? (
             <span className="absolute top-2 right-2 z-10 bg-primary text-on-primary font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
               Farm Fresh
             </span>
-          )}
+          ) : null}
 
           <img
             src={

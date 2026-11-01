@@ -130,7 +130,10 @@ const SEED_PRODUCTS = [
     name: 'Tata Sampann Unpolished Toor Dal',
     slug: 'tata-sampann-unpolished-toor-dal-1kg',
     categorySlug: 'atta-rice-dals',
-    images: ['https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?w=600&auto=format&fit=crop&q=80'],
+    images: [
+      'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=800&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=800&auto=format&fit=crop&q=80',
+    ],
     description: 'Naturally nutritious unpolished toor dal retaining authentic taste and high natural protein content.',
     mrp: 215,
     sellingPrice: 182,

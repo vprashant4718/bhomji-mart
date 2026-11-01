@@ -3,6 +3,7 @@ import {
   register,
   login,
   logout,
+  refreshSession,
   getMe,
   updateProfile,
   changePassword,
@@ -30,6 +31,7 @@ router.post('/otp/verify', authLimiter, validateRequest(verifyOtpSchema), verify
 // Standard Email/Password Authentication (For Admin Console & API clients)
 router.post('/register', authLimiter, validateRequest(registerSchema), register);
 router.post('/login', authLimiter, validateRequest(loginSchema), login);
+router.post('/refresh-token', refreshSession);
 router.post('/logout', logout);
 router.get('/me', requireAuth, getMe);
 router.put('/profile', requireAuth, validateRequest(updateProfileSchema), updateProfile);

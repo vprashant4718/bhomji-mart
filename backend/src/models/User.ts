@@ -8,6 +8,7 @@ export interface IUser extends Document {
   password?: string;
   role: 'customer' | 'admin';
   status: 'active' | 'blocked';
+  refreshToken?: string;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -54,6 +55,10 @@ const userSchema = new Schema<IUser>(
       type: String,
       enum: ['active', 'blocked'],
       default: 'active',
+    },
+    refreshToken: {
+      type: String,
+      select: false,
     },
   },
   {

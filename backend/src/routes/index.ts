@@ -9,6 +9,7 @@ import settingsRoutes from './settingsRoutes.js';
 import adminRoutes from './adminRoutes.js';
 import uploadRoutes from './uploadRoutes.js';
 import notificationRoutes from './notificationRoutes.js';
+import promotionRoutes from './promotionRoutes.js';
 
 const apiRouter = Router();
 
@@ -22,5 +23,6 @@ apiRouter.use('/settings', settingsRoutes);
 apiRouter.use('/admin', adminRoutes);
 apiRouter.use('/upload', uploadRoutes);
 apiRouter.use('/notifications', notificationRoutes);
+apiRouter.use('/promotions', promotionRoutes);
 
 export default apiRouter;

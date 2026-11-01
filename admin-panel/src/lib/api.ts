@@ -171,3 +171,38 @@ export const apiUploadImage = async (
     body: formData,
   });
 };
+
+// Promotions & Discounts (Campaigns & Coupons)
+export const apiGetPromotions = (params?: { type?: string; status?: string; search?: string }) => {
+  const query = new URLSearchParams();
+  if (params?.type) query.append('type', params.type);
+  if (params?.status) query.append('status', params.status);
+  if (params?.search) query.append('search', params.search);
+  const qStr = query.toString();
+  return apiRequest(`/admin/promotions${qStr ? `?${qStr}` : ''}`);
+};
+
+export const apiGetPromotionById = (id: string) => apiRequest(`/admin/promotions/${id}`);
+
+export const apiCreatePromotion = (data: any) =>
+  apiRequest('/admin/promotions', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+
+export const apiUpdatePromotion = (id: string, data: any) =>
+  apiRequest(`/admin/promotions/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+
+export const apiTogglePromotionStatus = (id: string) =>
+  apiRequest(`/admin/promotions/${id}/toggle`, {
+    method: 'PATCH',
+  });
+
+export const apiDeletePromotion = (id: string) =>
+  apiRequest(`/admin/promotions/${id}`, {
+    method: 'DELETE',
+  });
+

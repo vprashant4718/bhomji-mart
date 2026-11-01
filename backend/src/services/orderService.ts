@@ -1,6 +1,7 @@
 import { Settings, ISettings } from '../models/Settings.js';
 import { Product, IProduct } from '../models/Product.js';
 import { IOrderItem } from '../models/Order.js';
+import { getActiveCampaigns, enrichProductWithPromotion } from './promotionService.js';
 
 export const getStoreSettings = async (): Promise<ISettings> => {
   let settings = await Settings.findOne();
@@ -44,24 +45,26 @@ export const validateAndCalculateCart = async (
 ): Promise<ProcessedCart> => {
   const processedItems: IOrderItem[] = [];
   let subtotal = 0;
+  const campaigns = await getActiveCampaigns();
 
   for (const raw of rawItems) {
-    const product = await Product.findById(raw.productId);
+    const rawProduct = await Product.findById(raw.productId);
 
-    if (!product) {
+    if (!rawProduct) {
       throw new Error(`Product not found with ID: ${raw.productId}`);
     }
 
-    if (!product.isActive) {
-      throw new Error(`Product "${product.name}" is currently inactive`);
+    if (!rawProduct.isActive) {
+      throw new Error(`Product "${rawProduct.name}" is currently inactive`);
     }
 
-    if (product.stockQuantity < raw.quantity) {
+    if (rawProduct.stockQuantity < raw.quantity) {
       throw new Error(
-        `Insufficient stock for "${product.name}". Available: ${product.stockQuantity}, Requested: ${raw.quantity}`
+        `Insufficient stock for "${rawProduct.name}". Available: ${rawProduct.stockQuantity}, Requested: ${raw.quantity}`
       );
     }
 
+    const product = enrichProductWithPromotion(rawProduct, campaigns);
     const itemTotal = product.sellingPrice * raw.quantity;
     subtotal += itemTotal;
 

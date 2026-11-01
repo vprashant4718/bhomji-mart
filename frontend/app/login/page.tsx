@@ -66,7 +66,6 @@ function LoginForm() {
   const [isVerifySuccess, setIsVerifySuccess] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(30);
   const [canResend, setCanResend] = useState(false);
-  const [devOtp, setDevOtp] = useState<string | null>(null);
 
   // New customer name step state
   const [customerName, setCustomerName] = useState('');
@@ -172,9 +171,6 @@ function LoginForm() {
       setIsSendSuccess(true);
       setResendCooldown(res.resendCooldown || 30);
       setCanResend(false);
-      if (res.devOtp) {
-        setDevOtp(res.devOtp);
-      }
 
       // Smooth deliberate transition (250ms)
       setTimeout(() => {
@@ -313,9 +309,6 @@ function LoginForm() {
       setResendCooldown(res.resendCooldown || 30);
       setCanResend(false);
       setOtpDigits(['', '', '', '', '', '']);
-      if (res.devOtp) {
-        setDevOtp(res.devOtp);
-      }
       showToast('A new 6-digit code has been sent to your phone.', 'info');
       otpInputRefs.current[0]?.focus();
     } catch (err: any) {
@@ -558,36 +551,6 @@ function LoginForm() {
                   <span className="font-bold text-on-surface">{maskPhoneNumber(rawPhone)}</span>.
                 </p>
               </div>
-
-              {/* Development Mode Helper Badge (Free Frictionless Testing) */}
-              {devOtp && (
-                <div className="p-3.5 bg-secondary-container/30 border border-secondary/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-sm animate-in fade-in">
-                  <div className="flex items-center gap-2 text-on-surface">
-                    <span className="material-symbols-outlined text-[20px] text-secondary">
-                      developer_mode
-                    </span>
-                    <span>
-                      Dev Code:{' '}
-                      <strong className="font-mono text-base tracking-widest text-primary font-bold">
-                        {devOtp}
-                      </strong>
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const digits = devOtp.split('').slice(0, 6);
-                      setOtpDigits(digits);
-                      setOtpError(null);
-                      submitOtp(devOtp);
-                    }}
-                    className="self-end sm:self-auto px-3 py-1.5 bg-primary text-on-primary rounded-xl font-bold text-xs hover:bg-primary-container transition shadow-xs cursor-pointer flex items-center gap-1 active:scale-95"
-                  >
-                    <span>Auto-fill &amp; Verify</span>
-                    <span className="material-symbols-outlined text-[14px]">bolt</span>
-                  </button>
-                </div>
-              )}
 
               {/* Inline OTP Error Alert */}
               {otpError && (

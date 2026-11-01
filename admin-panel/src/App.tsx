@@ -11,6 +11,7 @@ import { Categories } from './pages/Categories';
 import { Inventory } from './pages/Inventory';
 import { Customers } from './pages/Customers';
 import { Payments } from './pages/Payments';
+import { Discounts } from './pages/Discounts';
 import { Settings } from './pages/Settings';
 
 const AdminApp: React.FC = () => {
@@ -49,6 +50,7 @@ const AdminApp: React.FC = () => {
         <ProductEdit product={navParams?.product} onNavigate={handleNavigate} />
       )}
       {currentTab === 'categories' && <Categories />}
+      {currentTab === 'discounts' && <Discounts />}
       {currentTab === 'inventory' && <Inventory />}
       {currentTab === 'customers' && <Customers />}
       {currentTab === 'payments' && <Payments />}

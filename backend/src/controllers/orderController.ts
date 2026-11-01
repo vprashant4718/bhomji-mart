@@ -3,6 +3,8 @@ import { Order, IOrder, OrderStatus, IShippingAddressSnapshot } from '../models/
 import { Address } from '../models/Address.js';
 import { Notification } from '../models/Notification.js';
 import { Payment } from '../models/Payment.js';
+import { Promotion } from '../models/Promotion.js';
+import { validateAndApplyCoupon } from '../services/promotionService.js';
 import {
   getStoreSettings,
   generateOrderNumber,
@@ -44,7 +46,7 @@ export const getCheckoutSummary = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { items, pincode } = req.body;
+    const { items, pincode, couponCode } = req.body;
     const settings = await getStoreSettings();
 
     // 1. Verify and calculate cart
@@ -56,13 +58,36 @@ export const getCheckoutSummary = async (
       isPincodeServiceable = settings.serviceablePincodes.includes(pincode);
     }
 
-    // 3. Delivery Fee calculation
+    // 3. Optional coupon calculation
+    let discountAmount = 0;
+    let couponDetails: any = null;
+    let couponError: string | null = null;
+
+    if (couponCode) {
+      try {
+        const cRes = await validateAndApplyCoupon(couponCode, cart.subtotal);
+        discountAmount = cRes.discountAmount;
+        couponDetails = {
+          code: cRes.coupon.code,
+          title: cRes.coupon.title,
+          discountAmount: cRes.discountAmount,
+          discountType: cRes.coupon.discountType,
+          discountValue: cRes.coupon.discountValue,
+          message: cRes.message,
+        };
+      } catch (err: any) {
+        couponError = err.message || 'Invalid coupon';
+      }
+    }
+
+    // 4. Delivery Fee calculation
     let deliveryFee = settings.deliveryCharge;
+    const effectiveSubtotal = Math.max(0, cart.subtotal - discountAmount);
     if (cart.subtotal >= settings.freeDeliveryThreshold) {
       deliveryFee = 0; // Free delivery threshold achieved
     }
 
-    const total = cart.subtotal + deliveryFee;
+    const total = effectiveSubtotal + deliveryFee;
     const isMinOrderMet = cart.subtotal >= settings.minimumOrderValue;
 
     res.status(200).json({
@@ -70,6 +95,9 @@ export const getCheckoutSummary = async (
       summary: {
         itemCount: cart.items.length,
         subtotal: cart.subtotal,
+        discountAmount,
+        coupon: couponDetails,
+        couponError,
         deliveryFee,
         total,
         minimumOrderValue: settings.minimumOrderValue,
@@ -95,7 +123,7 @@ export const createOrder = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { items, addressId, shippingAddress, paymentMethod, notes } = req.body;
+    const { items, addressId, shippingAddress, paymentMethod, notes, couponCode } = req.body;
     const userId = req.user?._id;
 
     const settings = await getStoreSettings();
@@ -148,23 +176,46 @@ export const createOrder = async (
       return;
     }
 
-    // 4. Calculate Delivery Fee
+    // 4. Validate and apply coupon if provided
+    let discountAmount = 0;
+    let appliedCouponCode: string | undefined = undefined;
+
+    if (couponCode) {
+      try {
+        const cRes = await validateAndApplyCoupon(couponCode, cart.subtotal);
+        discountAmount = cRes.discountAmount;
+        appliedCouponCode = cRes.coupon.code;
+        // Atomically increment coupon usage
+        await Promotion.findByIdAndUpdate(cRes.coupon._id, { $inc: { usedCount: 1 } });
+      } catch (cErr: any) {
+        res.status(400).json({
+          success: false,
+          message: cErr.message || 'Invalid coupon applied',
+        });
+        return;
+      }
+    }
+
+    // 5. Calculate Delivery Fee & final total
     const deliveryFee =
       cart.subtotal >= settings.freeDeliveryThreshold ? 0 : settings.deliveryCharge;
-    const total = cart.subtotal + deliveryFee;
+    const effectiveSubtotal = Math.max(0, cart.subtotal - discountAmount);
+    const total = effectiveSubtotal + deliveryFee;
 
-    // 5. Decrement Stock atomically
+    // 6. Decrement Stock atomically
     await decrementProductStock(cart.items);
 
-    // 6. Generate unique order number
+    // 7. Generate unique order number
     const orderNumber = generateOrderNumber();
 
-    // 7. Save Order
+    // 8. Save Order
     const order = await Order.create({
       orderNumber,
       customer: userId,
       items: cart.items,
       subtotal: cart.subtotal,
+      discountAmount,
+      couponCode: appliedCouponCode,
       deliveryFee,
       total,
       orderStatus: 'Pending',

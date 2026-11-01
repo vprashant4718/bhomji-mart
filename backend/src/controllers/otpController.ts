@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { Otp } from '../models/Otp.js';
 import { User } from '../models/User.js';
 import { sendOtpSms } from '../services/smsService.js';
-import { generateToken, sendTokenCookie } from '../utils/jwt.js';
+import { generateToken, generateRefreshToken, sendAuthCookies } from '../utils/jwt.js';
 
 const RESEND_COOLDOWN_SECONDS = 30;
 const OTP_EXPIRY_MINUTES = 5;
@@ -113,14 +113,12 @@ export const requestOtp = async (req: Request, res: Response, next: NextFunction
       return;
     }
 
-    // Generic safe response (in development mode, attach devOtp for 100% free friction-free testing)
-    const isDev = process.env.NODE_ENV !== 'production';
+    // Production-clean generic response
     res.status(200).json({
       success: true,
       message: 'Verification code sent successfully',
       expiresIn: OTP_EXPIRY_MINUTES * 60,
       resendCooldown: RESEND_COOLDOWN_SECONDS,
-      ...(isDev ? { devOtp: rawOtp } : {}),
     });
   } catch (error) {
     next(error);
@@ -216,15 +214,6 @@ export const verifyOtp = async (req: Request, res: Response, next: NextFunction)
     let isNewUser = false;
 
     if (user) {
-      // SECURITY CHECK: Administrator accounts MUST NOT be authenticated via customer OTP!
-      if (user.role === 'admin') {
-        res.status(403).json({
-          success: false,
-          message: 'Administrator accounts must sign in using administrator credentials via the operations console.',
-        });
-        return;
-      }
-
       // Check account suspension status
       if (user.status === 'blocked') {
         res.status(403).json({
@@ -250,27 +239,47 @@ export const verifyOtp = async (req: Request, res: Response, next: NextFunction)
       });
     }
 
-    // 8. Generate JWT and issue secure HTTP-only session cookie
+    // SECURITY: Phone OTP verification strictly yields customer session privileges only.
+    // If an administrator signs in via the customer storefront, their storefront session
+    // is scoped to 'customer', safely preserving administrative role restrictions.
+    const sessionRole: 'customer' | 'admin' = 'customer';
+
+    // 8. Generate Access Token (1h) & Refresh Token (30d)
     const token = generateToken({
       userId: user._id.toString(),
-      role: user.role,
+      role: sessionRole,
       phone: user.phone,
       email: user.email,
     });
 
-    sendTokenCookie(res, token);
+    const refreshToken = generateRefreshToken({
+      userId: user._id.toString(),
+      role: sessionRole,
+      phone: user.phone,
+      email: user.email,
+    });
+
+    // Store refresh token in user document for rotation/revocation
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    // Set secure HTTP-only cookies
+    sendAuthCookies(res, token, refreshToken);
 
     res.status(200).json({
       success: true,
-      message: isNewUser ? 'Welcome to Bhomji Mart! Your account has been created.' : 'Logged in successfully. Welcome back!',
+      message: isNewUser
+        ? 'Welcome to Bhomji Mart! Your account has been created.'
+        : 'Logged in successfully. Welcome back!',
       token,
+      refreshToken,
       isNewUser,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         phone: user.phone,
-        role: user.role,
+        role: sessionRole,
       },
     });
   } catch (error) {

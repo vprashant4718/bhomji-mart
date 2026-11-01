@@ -15,7 +15,7 @@ interface AuthContextType {
   closeAuthModal: () => void;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, phone: string, password: string) => Promise<void>;
-  requestOtp: (phone: string) => Promise<{ success: boolean; message: string; expiresIn: number; resendCooldown: number; devOtp?: string }>;
+  requestOtp: (phone: string) => Promise<{ success: boolean; message: string; expiresIn: number; resendCooldown: number }>;
   verifyOtp: (data: { phone: string; otp: string; name?: string }) => Promise<{ isNewUser: boolean; user: any }>;
   logout: () => void; // Opens confirmation dialog
   requestLogout: () => void;

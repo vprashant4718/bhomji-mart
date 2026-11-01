@@ -5,7 +5,15 @@ interface RequestOptions extends RequestInit {
   data?: any;
 }
 
-async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+let isRefreshing = false;
+let refreshSubscribers: ((token: string) => void)[] = [];
+
+function onRefreshed(token: string) {
+  refreshSubscribers.forEach((callback) => callback(token));
+  refreshSubscribers = [];
+}
+
+async function request<T>(endpoint: string, options: RequestOptions = {}, isRetry = false): Promise<T> {
   const { data, headers, ...customConfig } = options;
 
   // Retrieve token from localStorage as fallback for cross-domain dev
@@ -31,6 +39,60 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
 
   const response = await fetch(url, config);
 
+  // Auto Refresh Token Handling on 401 Unauthorized
+  if (
+    response.status === 401 &&
+    !isRetry &&
+    !endpoint.includes('/auth/login') &&
+    !endpoint.includes('/auth/otp') &&
+    !endpoint.includes('/auth/refresh-token')
+  ) {
+    if (!isRefreshing) {
+      isRefreshing = true;
+      try {
+        const refreshRes = await fetch(`${API_URL}/auth/refresh-token`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+        });
+        const refreshData = await refreshRes.json();
+        if (refreshRes.ok && refreshData.token) {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('bm_token', refreshData.token);
+          }
+          isRefreshing = false;
+          onRefreshed(refreshData.token);
+          // Retry original request with new token
+          return request<T>(endpoint, options, true);
+        } else {
+          isRefreshing = false;
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('bm_token');
+          }
+        }
+      } catch {
+        isRefreshing = false;
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('bm_token');
+        }
+      }
+    } else {
+      // Queue requests while token refresh is in flight
+      return new Promise<T>((resolve, reject) => {
+        refreshSubscribers.push((newToken: string) => {
+          const retriedOptions = {
+            ...options,
+            headers: {
+              ...options.headers,
+              Authorization: `Bearer ${newToken}`,
+            },
+          };
+          request<T>(endpoint, retriedOptions, true).then(resolve).catch(reject);
+        });
+      });
+    }
+  }
+
   const result = await response.json().catch(() => ({
     success: false,
     message: 'Failed to parse JSON response from server',
@@ -51,20 +113,33 @@ export const api = {
       message: string;
       expiresIn: number;
       resendCooldown: number;
-      devOtp?: string;
     }>('/auth/otp/request', {
       method: 'POST',
       data: { phone },
     }),
 
   verifyOtp: (data: { phone: string; otp: string; name?: string }) =>
-    request<{ success: boolean; message: string; token: string; isNewUser: boolean; user: any }>(
-      '/auth/otp/verify',
-      {
-        method: 'POST',
-        data,
-      }
-    ),
+    request<{
+      success: boolean;
+      message: string;
+      token: string;
+      refreshToken?: string;
+      isNewUser: boolean;
+      user: any;
+    }>('/auth/otp/verify', {
+      method: 'POST',
+      data,
+    }),
+
+  refreshToken: () =>
+    request<{
+      success: boolean;
+      token: string;
+      refreshToken: string;
+      user: any;
+    }>('/auth/refresh-token', {
+      method: 'POST',
+    }),
 
   register: (data: { name: string; email: string; phone: string; password: string }) =>
     request<{ success: boolean; token: string; user: any }>('/auth/register', {
@@ -169,12 +244,26 @@ export const api = {
     ),
 
   // Orders & Cart
-  getCheckoutSummary: (items: Array<{ productId: string; quantity: number }>, pincode?: string) =>
+  getCheckoutSummary: (
+    items: Array<{ productId: string; quantity: number }>,
+    pincode?: string,
+    couponCode?: string
+  ) =>
     request<{
       success: boolean;
       summary: {
         itemCount: number;
         subtotal: number;
+        discountAmount?: number;
+        coupon?: {
+          code: string;
+          title: string;
+          discountAmount: number;
+          discountType: string;
+          discountValue: number;
+          message: string;
+        } | null;
+        couponError?: string | null;
         deliveryFee: number;
         total: number;
         minimumOrderValue: number;
@@ -184,7 +273,33 @@ export const api = {
         serviceablePincodes: string[];
       };
       items: any[];
-    }>('/orders/checkout-summary', { method: 'POST', data: { items, pincode } }),
+    }>('/orders/checkout-summary', {
+      method: 'POST',
+      data: { items, pincode, couponCode },
+    }),
+
+  validateCoupon: (code: string, subtotal: number) =>
+    request<{
+      success: boolean;
+      message: string;
+      coupon: {
+        code: string;
+        title: string;
+        discountType: string;
+        discountValue: number;
+      };
+      discountAmount: number;
+      finalTotal: number;
+    }>('/promotions/validate-coupon', {
+      method: 'POST',
+      data: { code, subtotal },
+    }),
+
+  getActivePromotions: () =>
+    request<{ success: boolean; count: number; campaigns: any[] }>(
+      '/promotions/active',
+      { method: 'GET' }
+    ),
 
   createOrder: (data: {
     items: Array<{ productId: string; quantity: number }>;
@@ -192,6 +307,7 @@ export const api = {
     shippingAddress?: any;
     paymentMethod: 'COD' | 'ONLINE';
     notes?: string;
+    couponCode?: string;
   }) =>
     request<{
       success: boolean;

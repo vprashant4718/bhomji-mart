@@ -1,6 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
 import { User } from '../models/User.js';
-import { generateToken, sendTokenCookie, clearTokenCookie } from '../utils/jwt.js';
+import {
+  generateToken,
+  generateRefreshToken,
+  verifyRefreshToken,
+  sendAuthCookies,
+  clearAuthCookies,
+} from '../utils/jwt.js';
 
 export const register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
@@ -33,14 +39,26 @@ export const register = async (req: Request, res: Response, next: NextFunction):
       userId: user._id.toString(),
       role: user.role,
       email: user.email,
+      phone: user.phone,
     });
 
-    sendTokenCookie(res, token);
+    const refreshToken = generateRefreshToken({
+      userId: user._id.toString(),
+      role: user.role,
+      email: user.email,
+      phone: user.phone,
+    });
+
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    sendAuthCookies(res, token, refreshToken);
 
     res.status(201).json({
       success: true,
       message: 'Account registered successfully',
       token,
+      refreshToken,
       user: {
         id: user._id,
         name: user.name,
@@ -94,14 +112,26 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
       userId: user._id.toString(),
       role: user.role,
       email: user.email,
+      phone: user.phone,
     });
 
-    sendTokenCookie(res, token);
+    const refreshToken = generateRefreshToken({
+      userId: user._id.toString(),
+      role: user.role,
+      email: user.email,
+      phone: user.phone,
+    });
+
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    sendAuthCookies(res, token, refreshToken);
 
     res.status(200).json({
       success: true,
       message: 'Logged in successfully',
       token,
+      refreshToken,
       user: {
         id: user._id,
         name: user.name,
@@ -115,8 +145,107 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
   }
 };
 
-export const logout = async (_req: Request, res: Response): Promise<void> => {
-  clearTokenCookie(res);
+export const refreshSession = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const rawRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
+
+    if (!rawRefreshToken) {
+      res.status(401).json({
+        success: false,
+        message: 'No refresh token provided',
+      });
+      return;
+    }
+
+    let decoded;
+    try {
+      decoded = verifyRefreshToken(rawRefreshToken);
+    } catch {
+      clearAuthCookies(res);
+      res.status(401).json({
+        success: false,
+        message: 'Invalid or expired refresh token. Please sign in again.',
+      });
+      return;
+    }
+
+    const user = await User.findById(decoded.userId).select('+refreshToken');
+    if (!user || user.status === 'blocked') {
+      clearAuthCookies(res);
+      res.status(401).json({
+        success: false,
+        message: 'User account not found or suspended.',
+      });
+      return;
+    }
+
+    // Verify stored refresh token matches (if token was recorded in DB)
+    if (user.refreshToken && user.refreshToken !== rawRefreshToken) {
+      clearAuthCookies(res);
+      res.status(401).json({
+        success: false,
+        message: 'Refresh token has been revoked.',
+      });
+      return;
+    }
+
+    // Rotate tokens
+    const newAccessToken = generateToken({
+      userId: user._id.toString(),
+      role: decoded.role || user.role,
+      email: user.email,
+      phone: user.phone,
+    });
+
+    const newRefreshToken = generateRefreshToken({
+      userId: user._id.toString(),
+      role: decoded.role || user.role,
+      email: user.email,
+      phone: user.phone,
+    });
+
+    user.refreshToken = newRefreshToken;
+    await user.save();
+
+    sendAuthCookies(res, newAccessToken, newRefreshToken);
+
+    res.status(200).json({
+      success: true,
+      token: newAccessToken,
+      refreshToken: newRefreshToken,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: decoded.role || user.role,
+      },
+    });
+  } catch (error) {
+    clearAuthCookies(res);
+    res.status(401).json({
+      success: false,
+      message: 'Unable to refresh session. Please sign in again.',
+    });
+  }
+};
+
+export const logout = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
+    if (refreshToken) {
+      try {
+        const decoded = verifyRefreshToken(refreshToken);
+        await User.findByIdAndUpdate(decoded.userId, { $unset: { refreshToken: 1 } });
+      } catch {
+        // ignore decode failure
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  clearAuthCookies(res);
   res.status(200).json({
     success: true,
     message: 'Logged out successfully',
@@ -259,7 +388,7 @@ export const deleteAccount = async (
     }
 
     await User.findByIdAndDelete(req.user?._id);
-    clearTokenCookie(res);
+    clearAuthCookies(res);
 
     res.status(200).json({
       success: true,

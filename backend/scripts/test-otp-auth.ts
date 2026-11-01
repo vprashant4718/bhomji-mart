@@ -157,10 +157,34 @@ async function runOtpTests() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ phone: adminUser.phone, otp: adminOtpCode }),
     });
+    const adminOtpData = await adminOtpVerifyRes.json();
     assert(
-      adminOtpVerifyRes.status === 403,
+      adminOtpVerifyRes.status === 200 && adminOtpData.user.role === 'customer',
+      'Storefront Sign-In for Admin Number',
+      'Allowed to sign in to storefront with scoped customer role'
+    );
+
+    // Verify this customer-scoped token is strictly blocked from admin routes
+    const adminRouteRes = await fetch(`${baseUrl}/admin/categories`, {
+      headers: { Authorization: `Bearer ${adminOtpData.token}` },
+    });
+    assert(
+      adminRouteRes.status === 403,
       'Admin Privilege Separation Shield',
-      'Admin phone blocked from gaining privileges via customer OTP (403)'
+      'Customer OTP session strictly blocked from admin resources (403)'
+    );
+
+    // Test 9: Refresh Token Rotation
+    const refreshRes = await fetch(`${baseUrl}/auth/refresh-token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: verifyData.refreshToken }),
+    });
+    const refreshData = await refreshRes.json();
+    assert(
+      refreshRes.status === 200 && !!refreshData.token && !!refreshData.refreshToken,
+      'Refresh Token Rotation',
+      'Issued fresh access token and rotated refresh token'
     );
 
     // Cleanup test data

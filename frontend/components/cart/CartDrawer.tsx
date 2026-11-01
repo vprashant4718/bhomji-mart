@@ -104,7 +104,20 @@ export const CartDrawer: React.FC = () => {
                     <h4 className="font-title-md text-title-md text-on-surface font-semibold truncate">
                       {product.name}
                     </h4>
-                    <p className="font-body-sm text-body-sm text-on-surface-variant">{product.unit}</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <p className="font-body-sm text-body-sm text-on-surface-variant">{product.unit}</p>
+                      {product.campaign && (
+                        <span
+                          className="text-[10px] font-bold px-1.5 py-0.2 rounded"
+                          style={{
+                            backgroundColor: `${product.campaign.badgeColor || '#005429'}18`,
+                            color: product.campaign.badgeColor || '#005429',
+                          }}
+                        >
+                          {product.campaign.badgeText}
+                        </span>
+                      )}
+                    </div>
                     <div className="flex items-center justify-between mt-2">
                       <span className="font-price-display text-price-display text-primary font-bold">
                         ₹{product.sellingPrice * quantity}
