@@ -1,69 +1,176 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useEffect, useState } from 'react';
+import { HeroCarousel } from '../components/home/HeroCarousel';
+import { CategoryGrid } from '../components/home/CategoryGrid';
+import { CategoryProductSections } from '../components/home/CategoryProductSections';
+import { ProductShelf } from '../components/home/ProductShelf';
+import { DealsShelf } from '../components/home/DealsShelf';
+import { api } from '../lib/api';
+import { HomepageFeedResponse } from '../lib/types';
+
+export default function HomePage() {
+  const [feed, setFeed] = useState<HomepageFeedResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadHomepage() {
+      try {
+        const res = await api.getHomepageFeed();
+        if (isMounted && res.success) {
+          setFeed(res);
+        }
+      } catch (err) {
+        console.error('Error loading homepage feed:', err);
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadHomepage();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="w-full px-3 sm:px-6 md:px-8 py-6 space-y-6">
+        {/* Banner Skeleton */}
+        <div className="w-full h-48 sm:h-72 rounded-3xl bg-surface-container-low animate-pulse" />
+
+        {/* Categories Skeleton */}
+        <div className="space-y-3">
+          <div className="h-6 w-40 bg-surface-container rounded animate-pulse" />
+          <div className="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <div key={i} className="h-24 rounded-2xl bg-surface-container-low animate-pulse" />
+            ))}
+          </div>
+        </div>
+
+        {/* Product Shelf Skeleton */}
+        <div className="space-y-4 pt-4">
+          <div className="h-7 w-60 bg-surface-container rounded animate-pulse" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="h-64 rounded-2xl bg-surface-container-low animate-pulse" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const sections = feed?.sections;
+  const categories = feed?.categories || [];
+  const banners = feed?.banners || [];
+
+  const hasAnyProducts =
+    (sections?.bestsellers && sections.bestsellers.length > 0) ||
+    (sections?.dailyEssentials && sections.dailyEssentials.length > 0) ||
+    (sections?.categoryShelves && sections.categoryShelves.length > 0) ||
+    (sections?.deals && sections.deals.length > 0);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="w-full px-3 sm:px-6 md:px-8 flex flex-col space-y-2">
+      {/* SECTION 2: Quick Grocery Categories (Aisle Directory) */}
+      <CategoryGrid categories={categories} />
+
+      {/* SECTION 3: Promotional Banner Carousel */}
+      <HeroCarousel banners={banners} />
+
+      {/* SECTION 9: Buy Again (Rendered prominently if customer has past purchases) */}
+      {sections?.buyAgain && sections.buyAgain.length > 0 && (
+        <ProductShelf
+          id="buy-again-shelf"
+          badgeText="Personalized Picks"
+          badgeIcon="history"
+          title="Buy Again"
+          subtitle="Quickly reorder everyday staples from your recent shopping baskets"
+          products={sections.buyAgain}
+          viewAllLink="/orders"
+          viewAllText="Order History"
+          maxDisplay={6}
+          highlightTheme="amber"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+      )}
+
+      {/* SECTION 4: Bestsellers / Most Loved Products */}
+      {sections?.bestsellers && sections.bestsellers.length > 0 && (
+        <ProductShelf
+          id="bestsellers-shelf"
+          badgeText="Customer Favorites"
+          badgeIcon="award_star"
+          title="Bestsellers — Most Loved Products"
+          subtitle="Top rated groceries and high-demand daily essentials loved by Bhomji Mart customers"
+          products={sections.bestsellers}
+          viewAllLink="/products?isPopular=true"
+          viewAllText="View All Bestsellers"
+          maxDisplay={6}
+          highlightTheme="default"
+        />
+      )}
+
+      {/* SECTION 5: Everyday Essentials */}
+      {sections?.dailyEssentials && sections.dailyEssentials.length > 0 && (
+        <ProductShelf
+          id="daily-essentials-shelf"
+          badgeText="Kitchen Staples"
+          badgeIcon="kitchen"
+          title="Everyday Essentials"
+          subtitle="Fresh milk, artisan breads, unpolished dals, premium rice, and pure cooking oils"
+          products={sections.dailyEssentials}
+          viewAllLink="/products?category=atta-rice-dals"
+          viewAllText="Shop All Essentials"
+          maxDisplay={6}
+          highlightTheme="emerald"
+        />
+      )}
+
+      {/* SECTION 6: Deals & Savings (Deals You Don't Want to Miss) */}
+      {sections?.deals && sections.deals.length > 0 && (
+        <DealsShelf products={sections.deals} />
+      )}
+
+      {/* SECTION 7: Shop by Category Shelves (Solves 100-limit clamp, independent category shelves) */}
+      {sections?.categoryShelves && sections.categoryShelves.length > 0 && (
+        <CategoryProductSections shelves={sections.categoryShelves} />
+      )}
+
+      {/* SECTION 8: Fresh Arrivals */}
+      {sections?.freshArrivals && sections.freshArrivals.length > 0 && (
+        <ProductShelf
+          id="fresh-arrivals-shelf"
+          badgeText="Fresh in Store"
+          badgeIcon="new_releases"
+          title="Fresh Arrivals"
+          subtitle="Newly harvested farm produce, seasonal fruits, and fresh store arrivals"
+          products={sections.freshArrivals}
+          viewAllLink="/products?sort=newest"
+          viewAllText="Explore New Additions"
+          maxDisplay={6}
+          highlightTheme="blue"
+        />
+      )}
+
+      {/* Catalog Empty State Fallback */}
+      {!hasAnyProducts && (
+        <div className="bg-surface-container-lowest rounded-2xl border border-surface-container p-8 text-center my-8 shadow-xs">
+          <span className="material-symbols-outlined text-[32px] text-primary mx-auto mb-2">
+            storefront
+          </span>
+          <h3 className="font-headline-sm text-headline-sm text-on-surface">Store Catalog Initializing</h3>
+          <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md mx-auto mt-1">
+            Products added by the store manager will automatically appear here.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      )}
     </div>
   );
 }

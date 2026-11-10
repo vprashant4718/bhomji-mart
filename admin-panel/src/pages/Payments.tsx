@@ -1,0 +1,336 @@
+import React, { useState, useEffect } from 'react';
+import { apiGetAdminPayments } from '../lib/api';
+
+export const Payments: React.FC = () => {
+  const [payments, setPayments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [gatewayFilter, setGatewayFilter] = useState<'All' | 'Razorpay' | 'COD'>('All');
+  const [statusFilter, setStatusFilter] = useState<'All' | 'Successful' | 'Pending' | 'Failed'>('All');
+
+  const fetchPayments = async () => {
+    try {
+      setLoading(true);
+      const res = await apiGetAdminPayments({
+        gateway: gatewayFilter === 'All' ? undefined : gatewayFilter,
+        status: statusFilter === 'All' ? undefined : statusFilter,
+      });
+      if (res.success && res.payments) {
+        setPayments(res.payments);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPayments();
+  }, [gatewayFilter, statusFilter]);
+
+  const totalCollected = payments
+    .filter((p) => p.status === 'Successful')
+    .reduce((sum, p) => sum + (p.amount || 0), 0);
+  const codTotal = payments
+    .filter((p) => p.gateway === 'COD' && p.status === 'Successful')
+    .reduce((sum, p) => sum + (p.amount || 0), 0);
+  const onlineTotal = payments
+    .filter((p) => p.gateway === 'Razorpay' && p.status === 'Successful')
+    .reduce((sum, p) => sum + (p.amount || 0), 0);
+  const successCount = payments.filter((p) => p.status === 'Successful').length;
+
+  return (
+    <div className="flex flex-col w-full gap-space-lg">
+      {/* Top Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-surface-container-lowest p-3.5 sm:p-4 rounded-xl shadow-2xs border border-outline-variant/20">
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">
+              Payments &amp; Reconciliation
+            </h1>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+              Live Feed
+            </span>
+          </div>
+          <p className="text-xs text-on-surface-variant max-w-2xl">
+            Real-time payment reconciliations, customer transaction ledger, and cash-on-delivery settlements for Bhomji Mart.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 self-start lg:self-center shrink-0">
+          <button
+            onClick={() => {
+              const csvContent =
+                'data:text/csv;charset=utf-8,' +
+                ['PaymentID,OrderNumber,Customer,Amount,Gateway,Status,Date']
+                  .concat(
+                    payments.map(
+                      (p) =>
+                        `"${p._id}","${p.order?.orderNumber || ''}","${p.customer?.name || ''}",${p.amount},"${p.gateway}","${p.status}","${new Date(p.createdAt).toISOString()}"`
+                    )
+                  )
+                  .join('\n');
+              const encodedUri = encodeURI(csvContent);
+              const link = document.createElement('a');
+              link.setAttribute('href', encodedUri);
+              link.setAttribute('download', 'payments_reconciliation.csv');
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container text-xs font-semibold shadow-2xs transition-all cursor-pointer border border-outline-variant/30"
+          >
+            <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
+              download
+            </span>
+            <span>Export Ledger (CSV)</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Summary Metric Cards (4-column grid) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {/* Total Revenue */}
+        <div className="p-3 sm:p-3.5 bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
+                Total Reconciled
+              </span>
+              {loading ? (
+                <div className="h-5 w-20 bg-surface-container rounded-md animate-pulse my-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-primary font-bold mt-0.5">
+                  ₹{totalCollected.toLocaleString()}
+                </span>
+              )}
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">payments</span>
+            </div>
+          </div>
+          <span className="text-[10px] text-secondary mt-1.5">
+            Verified settlements
+          </span>
+        </div>
+
+        {/* Razorpay Online */}
+        <div className="p-3 sm:p-3.5 bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
+                Online (Razorpay)
+              </span>
+              {loading ? (
+                <div className="h-5 w-20 bg-surface-container rounded-md animate-pulse my-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-on-surface font-bold mt-0.5">
+                  ₹{onlineTotal.toLocaleString()}
+                </span>
+              )}
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined text-[18px]">account_balance</span>
+            </div>
+          </div>
+          <span className="text-[10px] text-on-surface-variant mt-1.5">
+            Instant bank transfers
+          </span>
+        </div>
+
+        {/* Cash On Delivery */}
+        <div className="p-3 sm:p-3.5 bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
+                COD Cash Collected
+              </span>
+              {loading ? (
+                <div className="h-5 w-20 bg-surface-container rounded-md animate-pulse my-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-secondary font-bold mt-0.5">
+                  ₹{codTotal.toLocaleString()}
+                </span>
+              )}
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">local_shipping</span>
+            </div>
+          </div>
+          <span className="text-[10px] text-secondary mt-1.5">
+            Rider handoff settled
+          </span>
+        </div>
+
+        {/* Success Rate */}
+        <div className="p-3 sm:p-3.5 bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col justify-between">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
+                Success Transactions
+              </span>
+              {loading ? (
+                <div className="h-5 w-14 bg-surface-container rounded-md animate-pulse my-1" />
+              ) : (
+                <span className="text-base sm:text-lg text-on-surface font-bold mt-0.5">
+                  {successCount}
+                </span>
+              )}
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+              <span className="material-symbols-outlined text-[18px]">check_circle</span>
+            </div>
+          </div>
+          <span className="text-[10px] text-on-surface-variant mt-1.5">
+            {payments.length} total entries
+          </span>
+        </div>
+      </div>
+
+      {/* Filter Tabs Strip */}
+      <div className="bg-surface-container-lowest p-2.5 sm:p-3 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <div className="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg">
+          {(['All', 'Razorpay', 'COD'] as const).map((gw) => (
+            <button
+              key={gw}
+              onClick={() => setGatewayFilter(gw)}
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer ${
+                gatewayFilter === gw
+                  ? 'bg-surface-container-lowest shadow-xs text-primary font-bold'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {gw === 'Razorpay' ? 'Online (Razorpay)' : gw === 'COD' ? 'Cash on Delivery' : 'All Gateways'}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg">
+          {(['All', 'Successful', 'Pending', 'Failed'] as const).map((st) => (
+            <button
+              key={st}
+              onClick={() => setStatusFilter(st)}
+              className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
+                statusFilter === st
+                  ? 'bg-primary text-on-primary font-bold shadow-xs'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Payments Ledger Table */}
+      <div className="bg-surface-container-lowest rounded-xl shadow-2xs border border-outline-variant/20 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">
+                <th className="py-2 px-3">Transaction ID</th>
+                <th className="py-2 px-3">Order #</th>
+                <th className="py-2 px-3">Customer</th>
+                <th className="py-2 px-3">Gateway Mode</th>
+                <th className="py-2 px-3">Amount</th>
+                <th className="py-2 px-3">Status</th>
+                <th className="py-2 px-3 text-right">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant/10">
+              {loading ? (
+                [...Array(6)].map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-24"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-20"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-28"></div>
+                      <div className="h-2.5 bg-surface-container rounded w-20 mt-1"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-16"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-3.5 bg-surface-container rounded w-16"></div>
+                    </td>
+                    <td className="py-2 px-3">
+                      <div className="h-4 bg-surface-container rounded-full w-16"></div>
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      <div className="h-3.5 bg-surface-container rounded w-20 ml-auto"></div>
+                    </td>
+                  </tr>
+                ))
+              ) : payments.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-on-surface-variant text-xs">
+                    No transactions match the selected filter.
+                  </td>
+                </tr>
+              ) : (
+                payments.map((pmt) => (
+                  <tr key={pmt._id} className="hover:bg-surface-container-low/40 transition-colors">
+                    <td className="py-2 px-3 font-mono text-[11px] text-primary">
+                      {pmt.razorpayPaymentId || pmt._id.slice(-8).toUpperCase()}
+                    </td>
+
+                    <td className="py-2 px-3 font-semibold text-on-surface text-xs">
+                      #{pmt.order?.orderNumber || 'N/A'}
+                    </td>
+
+                    <td className="py-2 px-3">
+                      <div className="font-medium text-on-surface text-xs">
+                        {pmt.customer?.name || 'Customer'}
+                      </div>
+                      <div className="text-[10px] text-on-surface-variant">{pmt.customer?.phone}</div>
+                    </td>
+
+                    <td className="py-2 px-3">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-on-surface">
+                        <span className="material-symbols-outlined text-[14px] text-secondary">
+                          {pmt.gateway === 'COD' ? 'local_shipping' : 'credit_card'}
+                        </span>
+                        {pmt.gateway}
+                      </span>
+                    </td>
+
+                    <td className="py-2 px-3 font-bold text-on-surface text-xs">
+                      ₹{pmt.amount}
+                    </td>
+
+                    <td className="py-2 px-3">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          pmt.status === 'Successful'
+                            ? 'bg-secondary-container text-on-secondary-container'
+                            : pmt.status === 'Pending'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-error-container text-error'
+                        }`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                        {pmt.status}
+                      </span>
+                    </td>
+
+                    <td className="py-2 px-3 text-right text-[10px] text-on-surface-variant">
+                      {new Date(pmt.createdAt).toLocaleString([], {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      })}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
