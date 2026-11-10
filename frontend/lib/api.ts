@@ -1,3 +1,5 @@
+import { HomepageFeedResponse, Banner, Product } from './types';
+
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -210,6 +212,22 @@ export const api = {
       method: 'GET',
     }),
 
+  // Homepage Merchandising & Discovery Feed
+  getHomepageFeed: () =>
+    request<HomepageFeedResponse>('/homepage/feed', {
+      method: 'GET',
+    }),
+
+  getBanners: () =>
+    request<{ success: boolean; banners: Banner[] }>('/homepage/banners', {
+      method: 'GET',
+    }),
+
+  getBuyAgainProducts: () =>
+    request<{ success: boolean; products: Product[] }>('/homepage/buy-again', {
+      method: 'GET',
+    }),
+
   // Products
   getProducts: (params?: Record<string, any>) => {
     const query = params
@@ -296,7 +314,7 @@ export const api = {
     }),
 
   getActivePromotions: () =>
-    request<{ success: boolean; count: number; campaigns: any[] }>(
+    request<{ success: boolean; count: number; campaigns: any[]; coupons?: any[] }>(
       '/promotions/active',
       { method: 'GET' }
     ),

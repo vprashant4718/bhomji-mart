@@ -13,13 +13,13 @@ export const GroceryBackground: React.FC = () => {
       className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0"
       aria-hidden="true"
     >
-      {/* Soft ambient background gradient glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-secondary-container/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 left-10 w-80 h-80 bg-primary-fixed/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-20 right-10 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none" />
+      {/* Soft ambient background gradient glow (lightweight, zero CPU overhead) */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[600px] h-[300px] sm:h-[450px] bg-secondary-container/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-10 left-6 sm:left-10 w-48 sm:w-80 h-48 sm:h-80 bg-primary-fixed/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-12 right-6 sm:right-10 w-48 sm:w-96 h-48 sm:h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* 1. Tomato - Top Left */}
-      <div className="absolute top-16 left-[5%] md:left-[10%] lg:left-[14%] animate-float-1 opacity-80 sm:opacity-90 transition-transform duration-700">
+      {/* 1. Tomato - Top Left (Desktop only to prevent mobile clutter & CPU lag) */}
+      <div className="hidden md:block absolute top-16 left-[5%] md:left-[10%] lg:left-[14%] animate-float-1 opacity-80 sm:opacity-90 transition-transform duration-700">
         <div className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md">
           <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
             {/* Tomato Body */}
@@ -44,7 +44,7 @@ export const GroceryBackground: React.FC = () => {
       </div>
 
       {/* 2. Carrot - Top Right */}
-      <div className="absolute top-20 right-[6%] md:right-[12%] lg:right-[15%] animate-float-2 opacity-80 sm:opacity-95">
+      <div className="hidden md:block absolute top-20 right-[6%] md:right-[12%] lg:right-[15%] animate-float-2 opacity-80 sm:opacity-95">
         <div className="w-14 h-14 sm:w-18 sm:h-18 -rotate-12 drop-shadow-md">
           <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
             {/* Carrot Greens */}
@@ -69,7 +69,7 @@ export const GroceryBackground: React.FC = () => {
       </div>
 
       {/* 3. Milk Carton - Mid Left */}
-      <div className="hidden sm:block absolute top-[44%] left-[4%] lg:left-[8%] animate-float-curved opacity-75 sm:opacity-90">
+      <div className="hidden md:block absolute top-[44%] left-[4%] lg:left-[8%] animate-float-curved opacity-75 sm:opacity-90">
         <div className="w-16 h-20 sm:w-20 sm:h-24 drop-shadow-lg">
           <svg viewBox="0 0 100 120" fill="none" className="w-full h-full">
             {/* Carton Gable Top */}
@@ -91,7 +91,7 @@ export const GroceryBackground: React.FC = () => {
       </div>
 
       {/* 4. Fresh Orange - Mid Right */}
-      <div className="hidden sm:block absolute top-[42%] right-[5%] lg:right-[9%] animate-float-3 opacity-80 sm:opacity-95">
+      <div className="hidden md:block absolute top-[42%] right-[5%] lg:right-[9%] animate-float-3 opacity-80 sm:opacity-95">
         <div className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md">
           <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
             {/* Orange Sphere */}
@@ -117,7 +117,7 @@ export const GroceryBackground: React.FC = () => {
       </div>
 
       {/* 5. Banana Bunch - Bottom Left */}
-      <div className="absolute bottom-16 left-[6%] md:left-[11%] lg:left-[13%] animate-float-2 opacity-75 sm:opacity-90">
+      <div className="hidden md:block absolute bottom-16 left-[6%] md:left-[11%] lg:left-[13%] animate-float-2 opacity-75 sm:opacity-90">
         <div className="w-16 h-16 sm:w-20 sm:h-20 rotate-12 drop-shadow-md">
           <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
             {/* Banana Crown */}
@@ -140,7 +140,7 @@ export const GroceryBackground: React.FC = () => {
       </div>
 
       {/* 6. Bell Pepper (Capsicum) - Bottom Right */}
-      <div className="absolute bottom-14 right-[6%] md:right-[11%] lg:right-[14%] animate-float-1 opacity-75 sm:opacity-90">
+      <div className="hidden md:block absolute bottom-14 right-[6%] md:right-[11%] lg:right-[14%] animate-float-1 opacity-75 sm:opacity-90">
         <div className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-md">
           <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
             {/* Pepper Lobes */}
@@ -203,14 +203,14 @@ export const GroceryBackground: React.FC = () => {
       </div>
 
       {/* 9. Floating Drifting Leaves (Natural accents) */}
-      <div className="absolute top-[28%] left-[2%] sm:left-[6%] animate-drift-leaf opacity-60">
+      <div className="hidden md:block absolute top-[28%] left-[2%] sm:left-[6%] animate-drift-leaf opacity-60">
         <svg viewBox="0 0 40 40" className="w-7 h-7 sm:w-9 sm:h-9">
           <path d="M10 30 C10 14 26 10 30 10 C30 26 16 30 10 30 Z" fill="#40916c" />
           <path d="M10 30 L26 14" stroke="#ffffff" strokeWidth="1" strokeOpacity="0.5" />
         </svg>
       </div>
 
-      <div className="absolute bottom-[28%] right-[3%] sm:right-[7%] animate-drift-leaf opacity-50" style={{ animationDelay: '3.5s' }}>
+      <div className="hidden md:block absolute bottom-[28%] right-[3%] sm:right-[7%] animate-drift-leaf opacity-50" style={{ animationDelay: '3.5s' }}>
         <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-8 sm:h-8 -rotate-45">
           <path d="M10 30 C10 14 26 10 30 10 C30 26 16 30 10 30 Z" fill="#52b788" />
           <path d="M10 30 L26 14" stroke="#ffffff" strokeWidth="1" strokeOpacity="0.5" />

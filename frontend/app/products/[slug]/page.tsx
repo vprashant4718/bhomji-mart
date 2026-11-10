@@ -346,7 +346,7 @@ export default function ProductDetailPage() {
           {product.campaign?.badgeText && (
             <span
               style={{ backgroundColor: product.campaign.badgeColor || '#14532d' }}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-white font-extrabold text-xs shadow-xs tracking-wider uppercase"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-white font-bold text-xs shadow-xs tracking-normal uppercase"
             >
               <span>{product.campaign.badgeText}</span>
             </span>

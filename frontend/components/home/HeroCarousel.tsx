@@ -1,7 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import { Banner } from '../../lib/types';
+
+interface HeroCarouselProps {
+  banners?: Banner[];
+}
 
 interface Slide {
   id: string;
@@ -137,13 +142,51 @@ const CAROUSEL_SLIDES: Slide[] = [
   },
 ];
 
-export const HeroCarousel: React.FC = () => {
+export const HeroCarousel: React.FC<HeroCarouselProps> = ({ banners }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
   const touchEndXRef = useRef<number | null>(null);
 
-  const totalSlides = CAROUSEL_SLIDES.length;
+  const slides: Slide[] = useMemo(() => {
+    if (banners && banners.length > 0) {
+      return banners.map((b, i) => {
+        const parts = b.title.split('.');
+        const title = parts[0] ? `${parts[0]}.` : b.title;
+        const titleHighlight = parts.slice(1).join('.').trim() || '';
+
+        return {
+          id: b._id || `banner-${i}`,
+          badgeIcon: b.badgeIcon || 'local_offer',
+          badgeText: b.badgeText || 'Special Offer',
+          title: title,
+          titleHighlight: titleHighlight,
+          subtitle: b.subtitle || '',
+          primaryCtaText: b.primaryCtaText || 'Shop Now',
+          primaryCtaLink: b.primaryCtaLink || '/products',
+          secondaryCtaText: b.secondaryCtaText || '',
+          secondaryCtaLink: b.secondaryCtaLink || '',
+          image: b.image,
+          imageAlt: b.imageAlt || b.title,
+          pills: [
+            { icon: 'verified', text: '100% Quality Assurance' },
+            { icon: 'local_shipping', text: 'Express Delivery' },
+            { icon: 'savings', text: 'Super Saver Pricing' },
+          ],
+          bgGradient: b.bgGradient || 'from-primary-container via-primary to-emerald-950',
+          floatingBadge: {
+            icon: 'local_offer',
+            title: 'Featured Deal',
+            subtitle: 'Live On Bhomji Mart',
+            status: 'Active',
+          },
+        };
+      });
+    }
+    return CAROUSEL_SLIDES;
+  }, [banners]);
+
+  const totalSlides = slides.length;
 
   const goToNextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % totalSlides);
@@ -198,8 +241,8 @@ export const HeroCarousel: React.FC = () => {
     >
       <div className="relative overflow-hidden rounded-3xl bg-surface-container-low shadow-sm border border-surface-container/70 group">
         {/* Slides Track */}
-        <div className="relative min-h-[440px] sm:min-h-[460px] lg:min-h-[430px]">
-          {CAROUSEL_SLIDES.map((slide, index) => {
+        <div className="relative min-h-[260px] sm:min-h-[360px] lg:min-h-[410px]">
+          {slides.map((slide, index) => {
             const isActive = index === currentSlide;
             return (
               <div
@@ -210,21 +253,21 @@ export const HeroCarousel: React.FC = () => {
                     : 'opacity-0 z-0 translate-x-4 pointer-events-none'
                 }`}
               >
-                <div className="grid grid-cols-1 lg:grid-cols-12 items-center h-full min-h-[440px] sm:min-h-[460px] lg:min-h-[430px]">
+                <div className="grid grid-cols-1 lg:grid-cols-12 items-center h-full min-h-[260px] sm:min-h-[360px] lg:min-h-[410px]">
                   {/* Left Column Content */}
-                  <div className="lg:col-span-7 p-space-md sm:p-space-lg lg:p-space-xl flex flex-col items-start z-10">
+                  <div className="lg:col-span-7 p-4 sm:p-space-lg lg:p-space-xl flex flex-col items-start z-10">
                     {/* Category / Offer Tag */}
-                    <div className="inline-flex items-center gap-1.5 bg-surface-container-lowest/90 backdrop-blur-xs px-3.5 py-1.5 rounded-full shadow-xs mb- space-xs sm:mb-space-sm border border-surface-container">
-                      <span className="material-symbols-outlined text-secondary text-[18px]">
+                    <div className="inline-flex items-center gap-1.5 bg-surface-container-lowest/90 backdrop-blur-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-xs mb-2 sm:mb-space-sm border border-surface-container">
+                      <span className="material-symbols-outlined text-secondary text-[16px] sm:text-[18px]">
                         {slide.badgeIcon}
                       </span>
-                      <span className="font-label-sm text-[11px] sm:text-xs text-on-surface uppercase tracking-wider font-extrabold">
+                      <span className="font-label-sm text-[10px] sm:text-xs text-on-surface uppercase tracking-wider font-extrabold">
                         {slide.badgeText}
                       </span>
                     </div>
 
                     {/* Headline */}
-                    <h1 className="font-headline text-2xl sm:text-4xl lg:text-5xl text-primary font-black tracking-tight mb-2 sm:mb-3 leading-[1.15]">
+                    <h1 className="font-headline text-xl sm:text-3xl lg:text-5xl text-primary font-black tracking-tight mb-1.5 sm:mb-3 leading-[1.2]">
                       {slide.title}
                       <br className="hidden sm:inline" />
                       <span className="text-secondary block sm:inline sm:ml-2">
@@ -233,24 +276,24 @@ export const HeroCarousel: React.FC = () => {
                     </h1>
 
                     {/* Subtitle */}
-                    <p className="font-body text-xs sm:text-sm lg:text-base text-on-surface-variant max-w-xl mb-4 sm:mb-6 line-clamp-3 leading-relaxed">
+                    <p className="font-body text-xs sm:text-sm lg:text-base text-on-surface-variant max-w-xl mb-3 sm:mb-5 line-clamp-2 sm:line-clamp-3 leading-relaxed">
                       {slide.subtitle}
                     </p>
 
                     {/* Action Buttons */}
-                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+                    <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                       <Link
                         href={slide.primaryCtaLink}
-                        className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-container text-on-primary font-bold text-xs sm:text-sm px-5 sm:px-6 py-2.5 sm:py-3.5 rounded-2xl shadow-md transition-all active:scale-[0.98]"
+                        className="inline-flex items-center justify-center gap-1.5 bg-primary hover:bg-primary-container text-on-primary font-bold text-xs sm:text-sm px-4 sm:px-6 py-2 sm:py-3 rounded-xl sm:rounded-2xl shadow-sm transition-all active:scale-[0.98]"
                       >
                         <span>{slide.primaryCtaText}</span>
-                        <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                        <span className="material-symbols-outlined text-[16px] sm:text-[18px]">arrow_forward</span>
                       </Link>
                       <Link
                         href={slide.secondaryCtaLink}
-                        className="inline-flex items-center justify-center gap-2 bg-surface-container-lowest text-primary hover:bg-surface-container font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-2xl shadow-xs transition-all border border-surface-container"
+                        className="inline-flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-surface-container font-bold text-xs sm:text-sm px-3 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl shadow-2xs transition-all border border-surface-container"
                       >
-                        <span className="material-symbols-outlined text-secondary text-[18px]">
+                        <span className="material-symbols-outlined text-secondary text-[16px] sm:text-[18px]">
                           local_offer
                         </span>
                         <span>{slide.secondaryCtaText}</span>
@@ -258,10 +301,10 @@ export const HeroCarousel: React.FC = () => {
                     </div>
 
                     {/* Trust Badges */}
-                    <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 flex flex-wrap items-center gap-y-2 gap-x-4 sm:gap-x-6 text-on-surface-variant font-medium text-[11px] sm:text-xs border-t border-surface-container/70 w-full">
-                      {slide.pills.map((pill, pIdx) => (
-                        <div key={pIdx} className="flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-secondary text-[16px] sm:text-[18px]">
+                    <div className="mt-3 sm:mt-5 pt-2 sm:pt-3 flex flex-wrap items-center gap-y-1.5 gap-x-3 sm:gap-x-6 text-on-surface-variant font-medium text-[10px] sm:text-xs border-t border-surface-container/70 w-full">
+                      {slide.pills.slice(0, 3).map((pill, pIdx) => (
+                        <div key={pIdx} className="flex items-center gap-1">
+                          <span className="material-symbols-outlined text-secondary text-[14px] sm:text-[18px]">
                             {pill.icon}
                           </span>
                           <span>{pill.text}</span>
@@ -270,8 +313,8 @@ export const HeroCarousel: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Right Column Image Mosaic */}
-                  <div className="lg:col-span-5 relative h-56 sm:h-72 lg:h-full min-h-[220px] sm:min-h-[300px] lg:min-h-[430px] p-space-sm sm:p-space-md flex items-center justify-center overflow-hidden">
+                  {/* Right Column Image Mosaic (shown on tablet and desktop) */}
+                  <div className="hidden lg:flex lg:col-span-5 relative h-full min-h-[300px] lg:min-h-[410px] p-space-sm sm:p-space-md items-center justify-center overflow-hidden">
                     <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-sm">
                       <img
                         className="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-700"
@@ -330,7 +373,7 @@ export const HeroCarousel: React.FC = () => {
 
         {/* Carousel Slide Indicators (Dots / Active Pill) */}
         <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 bg-surface-container-lowest/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-surface-container shadow-xs">
-          {CAROUSEL_SLIDES.map((_, index) => {
+          {slides.map((_, index) => {
             const isActive = index === currentSlide;
             return (
               <button

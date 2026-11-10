@@ -343,9 +343,9 @@ function LoginForm() {
       <GroceryBackground />
 
       {/* Official Top Bar */}
-      <header className="relative z-10 w-full px-6 py-4 flex items-center justify-between border-b border-surface-container/60 bg-surface-container-lowest/80 backdrop-blur-md">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden group-hover:scale-105 transition-transform p-0.5">
+      <header className="relative z-10 w-full px-3.5 sm:px-6 py-3 sm:py-4 flex items-center justify-between border-b border-surface-container/60 bg-surface-container-lowest/80 backdrop-blur-md">
+        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+          <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden group-hover:scale-105 transition-transform p-0.5">
             <img
               src={storeLogo}
               alt={storeName}
@@ -356,10 +356,10 @@ function LoginForm() {
             />
           </div>
           <div className="flex flex-col">
-            <span className="font-headline-sm text-headline-sm text-primary tracking-tight leading-none font-bold">
+            <span className="font-headline text-sm sm:text-base md:text-headline-sm text-primary tracking-tight leading-none font-bold whitespace-nowrap">
               {storeName}
             </span>
-            <span className="font-label-sm text-[10px] text-secondary leading-none uppercase tracking-widest mt-0.5 font-semibold">
+            <span className="font-label-sm text-[9px] sm:text-[10px] text-secondary leading-none uppercase tracking-widest mt-0.5 font-semibold">
               Grocery Express
             </span>
           </div>
@@ -367,31 +367,31 @@ function LoginForm() {
 
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-label-md text-on-surface-variant hover:text-primary transition-colors py-1.5 px-3 rounded-full hover:bg-surface-container/70 border border-transparent hover:border-surface-container"
+          className="inline-flex items-center gap-1 text-xs sm:text-sm font-label-md font-bold text-on-surface-variant hover:text-primary transition-colors py-1 sm:py-1.5 px-2.5 sm:px-3 rounded-full hover:bg-surface-container/70 border border-transparent hover:border-surface-container shrink-0"
         >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          <span className="material-symbols-outlined text-[16px] sm:text-[18px]">arrow_back</span>
           <span>Back to Store</span>
         </Link>
       </header>
 
       {/* Main Authentication Card */}
-      <main className="relative z-10 flex-1 flex items-center justify-center py-8 px-4 sm:px-6">
-        <div className="max-w-md w-full bg-surface-container-lowest/95 backdrop-blur-md p-7 sm:p-9 rounded-3xl border border-surface-container shadow-2xl transition-all duration-300">
+      <main className="relative z-10 flex-1 flex items-center justify-center py-5 sm:py-8 px-3.5 sm:px-6">
+        <div className="max-w-md w-full bg-surface-container-lowest/95 backdrop-blur-md p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-surface-container shadow-xl sm:shadow-2xl transition-all duration-300">
 
           {/* STEP 1: MOBILE NUMBER ENTRY */}
           {step === 'phone' && (
-            <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300">
               {/* Header Badge & Title */}
               <div className="text-center">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container text-xs font-bold uppercase tracking-wider mb-3">
-                  <span className="material-symbols-outlined text-[15px] text-secondary">local_shipping</span>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2.5">
+                  <span className="material-symbols-outlined text-[14px] sm:text-[15px] text-secondary">local_shipping</span>
                   <span>WELCOME TO BHOMJI MART</span>
                 </div>
 
-                <h1 className="font-headline-lg text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                <h1 className="font-headline text-xl sm:text-2xl md:text-3xl font-extrabold text-primary tracking-tight">
                   Groceries made easy.
                 </h1>
-                <p className="font-body-md text-on-surface-variant mt-1.5 text-sm sm:text-base leading-relaxed">
+                <p className="font-body-md text-on-surface-variant mt-1 text-xs sm:text-sm sm:text-base leading-normal">
                   Enter your mobile number to sign in or create your account.
                 </p>
               </div>
@@ -400,9 +400,9 @@ function LoginForm() {
               {phoneError && (
                 <div
                   role="alert"
-                  className="p-3.5 bg-error-container/80 text-on-error-container rounded-2xl flex items-start gap-2.5 text-sm animate-in fade-in border border-error/20"
+                  className="p-3 bg-error-container/80 text-on-error-container rounded-xl sm:rounded-2xl flex items-start gap-2 text-xs sm:text-sm animate-in fade-in border border-error/20"
                 >
-                  <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5 text-error">
+                  <span className="material-symbols-outlined text-[18px] sm:text-[20px] shrink-0 mt-0.5 text-error">
                     error
                   </span>
                   <div className="flex-1 font-medium">{phoneError}</div>
@@ -410,23 +410,23 @@ function LoginForm() {
               )}
 
               {/* Mobile Number Entry Form */}
-              <form onSubmit={handlePhoneSubmit} noValidate className="space-y-5">
+              <form onSubmit={handlePhoneSubmit} noValidate className="space-y-4 sm:space-y-5">
                 <div>
                   <label
                     htmlFor="mobile-number-input"
-                    className="block font-label-md text-xs sm:text-sm font-bold text-on-surface mb-2"
+                    className="block font-label-md text-xs sm:text-sm font-bold text-on-surface mb-1.5 sm:mb-2"
                   >
                     Mobile Number
                   </label>
 
-                  {/* Accessible Country Prefix + Number Input */}
-                  <div className="relative flex items-center rounded-2xl bg-surface-container-low border border-surface-container focus-within:border-primary focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary/20 transition-all overflow-hidden shadow-xs">
+                  {/* Clean Country Prefix + Number Input without Cancel Button */}
+                  <div className="relative flex items-center rounded-xl sm:rounded-2xl bg-surface-container-low border border-surface-container focus-within:border-primary focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary/20 transition-all overflow-hidden shadow-xs">
                     {/* India Prefix Selector Badge */}
-                    <div className="flex items-center gap-1.5 px-3.5 py-3.5 border-r border-surface-container bg-surface-container/40 select-none">
-                      <span className="text-base" role="img" aria-label="India Flag">
+                    <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-3 border-r border-surface-container bg-surface-container/40 select-none shrink-0">
+                      <span className="text-sm sm:text-base" role="img" aria-label="India Flag">
                         🇮🇳
                       </span>
-                      <span className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
+                      <span className="font-headline text-sm sm:text-base font-bold text-on-surface">
                         +91
                       </span>
                     </div>
@@ -439,32 +439,17 @@ function LoginForm() {
                       autoComplete="tel"
                       value={formatPhoneNumber(rawPhone)}
                       onChange={handlePhoneChange}
-                      placeholder="Enter your mobile number"
+                      placeholder="Enter mobile number"
                       maxLength={11} // allows 10 digits + 1 formatting space
                       required
                       autoFocus
                       disabled={isSendingOtp}
                       aria-invalid={!!phoneError}
-                      className="w-full px-4 py-3.5 bg-transparent font-headline-sm text-base sm:text-lg font-bold text-on-surface placeholder:text-outline/60 outline-none tracking-wide"
+                      className="w-full px-3.5 sm:px-4 py-3 bg-transparent font-headline text-base sm:text-lg font-bold text-on-surface placeholder:text-outline/60 outline-none tracking-wide"
                     />
-
-                    {rawPhone.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRawPhone('');
-                          setPhoneError(null);
-                          phoneInputRef.current?.focus();
-                        }}
-                        className="p-2 mr-2 text-outline hover:text-on-surface transition rounded-full hover:bg-surface-container"
-                        aria-label="Clear mobile number"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">cancel</span>
-                      </button>
-                    )}
                   </div>
 
-                  <p className="font-body-sm text-xs text-outline mt-1.5 ml-1">
+                  <p className="font-body-sm text-[11px] sm:text-xs text-outline mt-1.5 ml-0.5">
                     We will send a 6-digit OTP code to verify your mobile number.
                   </p>
                 </div>
@@ -473,7 +458,7 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={!isPhoneValid || isSendingOtp}
-                  className={`w-full py-4 px-6 rounded-2xl font-label-lg text-base font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] ${
+                  className={`w-full py-3.5 sm:py-4 px-5 sm:px-6 rounded-xl sm:rounded-2xl font-label-lg text-sm sm:text-base font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] ${
                     isPhoneValid && !isSendingOtp
                       ? 'bg-primary hover:bg-primary-container text-on-primary hover:shadow-lg'
                       : 'bg-surface-container-high text-outline cursor-not-allowed opacity-70'
@@ -482,14 +467,14 @@ function LoginForm() {
                   {isSendingOtp ? (
                     isSendSuccess ? (
                       <>
-                        <span className="material-symbols-outlined text-[22px] text-secondary-fixed">
+                        <span className="material-symbols-outlined text-[20px] sm:text-[22px] text-secondary-fixed">
                           check_circle
                         </span>
                         <span>OTP Dispatched!</span>
                       </>
                     ) : (
                       <>
-                        <span className="material-symbols-outlined text-[22px] animate-spin">
+                        <span className="material-symbols-outlined text-[20px] sm:text-[22px] animate-spin">
                           progress_activity
                         </span>
                         <span>Sending OTP...</span>
@@ -498,7 +483,7 @@ function LoginForm() {
                   ) : (
                     <>
                       <span>Continue</span>
-                      <span className="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">
+                      <span className="material-symbols-outlined text-[18px] sm:text-[20px] transition-transform group-hover:translate-x-1">
                         arrow_forward
                       </span>
                     </>
@@ -507,7 +492,7 @@ function LoginForm() {
               </form>
 
               {/* Terms and Privacy statement */}
-              <p className="text-center text-xs text-outline leading-relaxed pt-2">
+              <p className="text-center text-[11px] sm:text-xs text-outline leading-relaxed pt-1 sm:pt-2">
                 By continuing, you agree to our{' '}
                 <Link href="/help" className="text-primary font-semibold hover:underline">
                   Terms of Service
@@ -523,7 +508,7 @@ function LoginForm() {
 
           {/* STEP 2: 6-DIGIT OTP VERIFICATION */}
           {step === 'otp' && (
-            <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-300">
               {/* Back to Phone Step Button */}
               <button
                 type="button"
@@ -531,22 +516,22 @@ function LoginForm() {
                   setStep('phone');
                   setOtpError(null);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface-variant hover:text-primary transition py-1 px-2.5 -ml-2.5 rounded-full hover:bg-surface-container"
+                className="inline-flex items-center gap-1 text-xs font-bold text-on-surface-variant hover:text-primary transition py-1 px-2.5 -ml-2 rounded-full hover:bg-surface-container"
               >
-                <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                <span className="material-symbols-outlined text-[15px]">arrow_back</span>
                 <span>Change mobile number</span>
               </button>
 
               {/* Header Title */}
-              <div className="text-center pt-1">
-                <div className="w-12 h-12 rounded-2xl bg-secondary-container/40 text-secondary flex items-center justify-center mx-auto mb-3 shadow-xs">
-                  <span className="material-symbols-outlined text-[24px]">sms</span>
+              <div className="text-center pt-0.5">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-secondary-container/40 text-secondary flex items-center justify-center mx-auto mb-2 sm:mb-3 shadow-xs">
+                  <span className="material-symbols-outlined text-[20px] sm:text-[24px]">sms</span>
                 </div>
 
-                <h1 className="font-headline-lg text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                <h1 className="font-headline text-xl sm:text-2xl md:text-3xl font-extrabold text-primary tracking-tight">
                   Verify your number
                 </h1>
-                <p className="font-body-md text-on-surface-variant mt-1.5 text-sm sm:text-base">
+                <p className="font-body-md text-on-surface-variant mt-1 text-xs sm:text-sm">
                   Enter the 6-digit code sent to{' '}
                   <span className="font-bold text-on-surface">{maskPhoneNumber(rawPhone)}</span>.
                 </p>
@@ -556,19 +541,19 @@ function LoginForm() {
               {otpError && (
                 <div
                   role="alert"
-                  className="p-3.5 bg-error-container/80 text-on-error-container rounded-2xl flex items-start gap-2.5 text-sm animate-in fade-in border border-error/20"
+                  className="p-3 bg-error-container/80 text-on-error-container rounded-xl sm:rounded-2xl flex items-start gap-2 text-xs sm:text-sm animate-in fade-in border border-error/20"
                 >
-                  <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5 text-error">
+                  <span className="material-symbols-outlined text-[18px] sm:text-[20px] shrink-0 mt-0.5 text-error">
                     error
                   </span>
                   <div className="flex-1 font-medium">{otpError}</div>
                 </div>
               )}
 
-              {/* 6 Individual Digit Inputs */}
-              <div className="space-y-3">
+              {/* 6 Individual Digit Inputs - Mobile-Optimized Grid */}
+              <div className="space-y-2.5 sm:space-y-3">
                 <div
-                  className="grid grid-cols-6 gap-2 sm:gap-3 justify-center"
+                  className="grid grid-cols-6 gap-1.5 sm:gap-2.5 justify-center"
                   onPaste={handleOtpPaste}
                 >
                   {otpDigits.map((digit, idx) => (
@@ -587,7 +572,7 @@ function LoginForm() {
                       autoComplete={idx === 0 ? 'one-time-code' : 'off'}
                       disabled={isVerifyingOtp}
                       aria-label={`Digit ${idx + 1} of verification code`}
-                      className={`w-full aspect-square text-center font-headline-lg text-xl sm:text-2xl font-bold rounded-2xl outline-none transition-all border ${
+                      className={`w-full aspect-square text-center font-headline text-lg sm:text-2xl font-bold rounded-xl sm:rounded-2xl outline-none transition-all border ${
                         digit
                           ? 'border-primary bg-surface-container-lowest text-primary shadow-xs ring-2 ring-primary/20'
                           : otpError
@@ -599,7 +584,7 @@ function LoginForm() {
                 </div>
 
                 {/* Resend Cooldown Action */}
-                <div className="flex items-center justify-between text-xs sm:text-sm pt-2">
+                <div className="flex items-center justify-between text-xs sm:text-sm pt-1.5">
                   <span className="text-outline">Didn&apos;t receive code?</span>
 
                   {canResend ? (
@@ -612,7 +597,7 @@ function LoginForm() {
                       Resend OTP
                     </button>
                   ) : (
-                    <span className="font-semibold text-outline">
+                    <span className="font-semibold text-outline text-[11px] sm:text-xs">
                       Resend in <span className="text-primary font-bold">{resendCooldown}s</span>
                     </span>
                   )}
@@ -624,7 +609,7 @@ function LoginForm() {
                 type="button"
                 onClick={() => submitOtp()}
                 disabled={otpDigits.some((d) => !d) || isVerifyingOtp}
-                className={`w-full py-4 px-6 rounded-2xl font-label-lg text-base font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] ${
+                className={`w-full py-3.5 sm:py-4 px-5 sm:px-6 rounded-xl sm:rounded-2xl font-label-lg text-sm sm:text-base font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] ${
                   otpDigits.every((d) => d) && !isVerifyingOtp
                     ? 'bg-primary hover:bg-primary-container text-on-primary hover:shadow-lg'
                     : 'bg-surface-container-high text-outline cursor-not-allowed opacity-70'
@@ -633,14 +618,14 @@ function LoginForm() {
                 {isVerifyingOtp ? (
                   isVerifySuccess ? (
                     <>
-                      <span className="material-symbols-outlined text-[22px] text-secondary-fixed">
+                      <span className="material-symbols-outlined text-[20px] sm:text-[22px] text-secondary-fixed">
                         check_circle
                       </span>
                       <span>Verified!</span>
                     </>
                   ) : (
                     <>
-                      <span className="material-symbols-outlined text-[22px] animate-spin">
+                      <span className="material-symbols-outlined text-[20px] sm:text-[22px] animate-spin">
                         progress_activity
                       </span>
                       <span>Verifying code...</span>
@@ -649,7 +634,7 @@ function LoginForm() {
                 ) : (
                   <>
                     <span>Verify &amp; Continue</span>
-                    <span className="material-symbols-outlined text-[20px]">verified</span>
+                    <span className="material-symbols-outlined text-[18px] sm:text-[20px]">verified</span>
                   </>
                 )}
               </button>
@@ -658,30 +643,30 @@ function LoginForm() {
 
           {/* STEP 3: NEW CUSTOMER QUICK ONBOARDING (Optional Name) */}
           {step === 'name_prompt' && (
-            <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-300">
               <div className="text-center">
-                <div className="w-12 h-12 rounded-2xl bg-primary-fixed/40 text-primary flex items-center justify-center mx-auto mb-3 shadow-xs">
-                  <span className="material-symbols-outlined text-[24px]">celebration</span>
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-primary-fixed/40 text-primary flex items-center justify-center mx-auto mb-2 sm:mb-3 shadow-xs">
+                  <span className="material-symbols-outlined text-[20px] sm:text-[24px]">celebration</span>
                 </div>
 
-                <h1 className="font-headline-lg text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+                <h1 className="font-headline text-xl sm:text-2xl md:text-3xl font-extrabold text-primary tracking-tight">
                   Welcome to Bhomji Mart!
                 </h1>
-                <p className="font-body-md text-on-surface-variant mt-1.5 text-sm sm:text-base">
+                <p className="font-body-md text-on-surface-variant mt-1 text-xs sm:text-sm">
                   What should we call you?
                 </p>
               </div>
 
-              <form onSubmit={handleSaveName} className="space-y-5">
+              <form onSubmit={handleSaveName} className="space-y-4 sm:space-y-5">
                 <div>
                   <label
                     htmlFor="customer-name-input"
-                    className="block font-label-md text-xs sm:text-sm font-bold text-on-surface mb-2"
+                    className="block font-label-md text-xs sm:text-sm font-bold text-on-surface mb-1.5 sm:mb-2"
                   >
                     Your Full Name
                   </label>
                   <div className="relative">
-                    <span className="material-symbols-outlined absolute left-3.5 top-3.5 text-outline text-[20px]">
+                    <span className="material-symbols-outlined absolute left-3.5 top-3 text-outline text-[18px] sm:text-[20px]">
                       person
                     </span>
                     <input
@@ -691,7 +676,7 @@ function LoginForm() {
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="e.g. Rahul Sharma"
-                      className="w-full pl-11 pr-4 py-3.5 bg-surface-container-low rounded-2xl text-on-surface font-body-md text-base border border-surface-container focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
+                      className="w-full pl-10 sm:pl-11 pr-4 py-3 bg-surface-container-low rounded-xl sm:rounded-2xl text-on-surface font-body-md text-sm sm:text-base border border-surface-container focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
                     />
                   </div>
                 </div>
@@ -699,11 +684,11 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={isSavingName}
-                  className="w-full py-4 px-6 rounded-2xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-base font-bold transition shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+                  className="w-full py-3.5 sm:py-4 px-5 sm:px-6 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-sm sm:text-base font-bold transition shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                 >
                   {isSavingName ? (
                     <>
-                      <span className="material-symbols-outlined text-[20px] animate-spin">
+                      <span className="material-symbols-outlined text-[18px] sm:text-[20px] animate-spin">
                         progress_activity
                       </span>
                       <span>Setting up your cart...</span>
@@ -711,7 +696,7 @@ function LoginForm() {
                   ) : (
                     <>
                       <span>Start Shopping</span>
-                      <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+                      <span className="material-symbols-outlined text-[18px] sm:text-[20px]">arrow_forward</span>
                     </>
                   )}
                 </button>

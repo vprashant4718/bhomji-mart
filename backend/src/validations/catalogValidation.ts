@@ -34,6 +34,8 @@ export const createProductSchema = z.object({
     stockQuantity: z.number().int().min(0, 'Stock cannot be negative').default(0),
     isActive: z.boolean().optional().default(true),
     isPopular: z.boolean().optional().default(false),
+    isDailyEssential: z.boolean().optional().default(false),
+    isFeatured: z.boolean().optional().default(false),
   }),
 });
 
@@ -49,6 +51,8 @@ export const updateProductSchema = z.object({
     stockQuantity: z.number().int().min(0).optional(),
     isActive: z.boolean().optional(),
     isPopular: z.boolean().optional(),
+    isDailyEssential: z.boolean().optional(),
+    isFeatured: z.boolean().optional(),
   }),
 });
 

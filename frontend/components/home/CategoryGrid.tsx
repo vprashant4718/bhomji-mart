@@ -70,7 +70,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
     ? categories.map((cat) => ({
         name: cat.name,
         slug: cat.slug,
-        count: 'Fresh Harvest',
+        count: cat.productCount !== undefined ? `${cat.productCount}+ Items` : 'Explore Aisle',
         img: cat.image || 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=200',
       }))
     : [
@@ -85,47 +85,47 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
       ];
 
   return (
-    <section className="w-full py-space-lg">
-      <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-space-sm mb-space-md">
+    <section className="w-full py-4 sm:py-space-lg">
+      <div className="flex items-center justify-between gap-space-sm mb-3 sm:mb-space-md">
         <div>
-          <div className="flex items-center gap-space-xs font-label-sm text-label-sm text-secondary uppercase tracking-widest font-bold">
+          <div className="flex items-center gap-space-xs font-label-sm text-[10px] sm:text-xs text-secondary uppercase tracking-widest font-bold">
             <span>Aisle Directory</span>
           </div>
-          <h2 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+          <h2 className="font-headline text-lg sm:text-2xl lg:text-headline-lg text-on-surface tracking-tight font-extrabold">
             Shop by Category
           </h2>
         </div>
         <Link
           href="/products"
-          className="inline-flex items-center gap-1 font-label-md text-label-md text-secondary hover:text-primary transition-colors font-bold group"
+          className="inline-flex items-center gap-1 font-label-md text-xs sm:text-sm text-secondary hover:text-primary transition-colors font-bold group"
         >
-          <span>View All Aisles</span>
-          <span className="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">
+          <span>All Aisles</span>
+          <span className="material-symbols-outlined text-[16px] sm:text-[18px] group-hover:translate-x-0.5 transition-transform">
             arrow_forward
           </span>
         </Link>
       </div>
 
-      {/* Category Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-space-sm">
+      {/* Category Grid - 4 columns on mobile, 4 on sm, 8 on lg */}
+      <div className="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-space-sm">
         {displayList.map((cat) => (
           <Link
             key={cat.slug}
             href={`/products?category=${cat.slug}`}
-            className="group flex flex-col items-center text-center p-3 rounded-2xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-xs hover:shadow-md border border-surface-container/60 hover:border-primary/40"
+            className="group flex flex-col items-center text-center p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-200 shadow-2xs hover:shadow-md border border-surface-container/60 hover:border-primary/40"
           >
-            <div className="w-16 h-16 rounded-2xl bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-2 shadow-inner p-1">
+            <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-1.5 shadow-inner p-1">
               <img
                 src={cat.img}
                 alt={cat.name}
-                className="w-full h-full object-cover rounded-xl group-hover:scale-110 transition-transform"
+                className="w-full h-full object-cover rounded-lg sm:rounded-xl group-hover:scale-110 transition-transform"
                 loading="lazy"
               />
             </div>
-            <span className="font-label-md text-label-md text-on-surface font-bold group-hover:text-primary line-clamp-1">
+            <span className="font-label-md text-[11px] sm:text-xs text-on-surface font-bold group-hover:text-primary line-clamp-1 leading-tight">
               {cat.name}
             </span>
-            <span className="font-body-sm text-[11px] text-on-surface-variant mt-0.5">
+            <span className="font-body-sm text-[9px] sm:text-[11px] text-on-surface-variant mt-0.5 hidden sm:block">
               {cat.count}
             </span>
           </Link>

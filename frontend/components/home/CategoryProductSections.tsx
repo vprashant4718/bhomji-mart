@@ -6,18 +6,24 @@ import { Category, Product } from '../../lib/types';
 import { ProductCard } from '../product/ProductCard';
 
 interface CategoryProductSectionsProps {
-  categories: Category[];
-  products: Product[];
+  categories?: Category[];
+  products?: Product[];
+  shelves?: { category: Category; products: Product[] }[];
   isLoading?: boolean;
 }
 
 export const CategoryProductSections: React.FC<CategoryProductSectionsProps> = ({
-  categories,
-  products,
+  categories = [],
+  products = [],
+  shelves,
   isLoading = false,
 }) => {
-  // Group products by category matching ID, slug, or name
+  // Use direct shelves from server if provided, otherwise group products by category
   const categoryShelves = useMemo(() => {
+    if (shelves && shelves.length > 0) {
+      return shelves;
+    }
+
     if (!categories || categories.length === 0 || !products || products.length === 0) {
       return [];
     }
@@ -44,7 +50,7 @@ export const CategoryProductSections: React.FC<CategoryProductSectionsProps> = (
         };
       })
       .filter((shelf) => shelf.products.length > 0);
-  }, [categories, products]);
+  }, [shelves, categories, products]);
 
   if (isLoading) {
     return (
@@ -86,10 +92,10 @@ export const CategoryProductSections: React.FC<CategoryProductSectionsProps> = (
             className="w-full pb-8 sm:pb-10 border-b border-surface-container/70 last:border-b-0 animate-in fade-in duration-300"
           >
             {/* Category Shelf Header Bar */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3 mb-4 sm:mb-6">
-              <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center justify-between gap-2 mb-3 sm:mb-6">
+              <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
                 {/* Category Thumbnail / Icon Avatar */}
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-surface-container-low overflow-hidden flex items-center justify-center shrink-0 border border-surface-container shadow-xs">
+                <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-surface-container-low overflow-hidden flex items-center justify-center shrink-0 border border-surface-container shadow-xs">
                   {cat.image ? (
                     <img
                       src={cat.image}
@@ -98,57 +104,57 @@ export const CategoryProductSections: React.FC<CategoryProductSectionsProps> = (
                       loading="lazy"
                     />
                   ) : (
-                    <span className="material-symbols-outlined text-[26px] text-primary">
+                    <span className="material-symbols-outlined text-[22px] sm:text-[26px] text-primary">
                       {cat.icon || 'storefront'}
                     </span>
                   )}
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="font-headline text-xl sm:text-2xl lg:text-3xl font-extrabold text-on-surface tracking-tight">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <h2 className="font-headline text-lg sm:text-2xl lg:text-3xl font-extrabold text-on-surface tracking-tight truncate">
                       {cat.name}
                     </h2>
-                    <span className="inline-flex items-center gap-1 bg-secondary-container/40 text-secondary font-bold text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full border border-secondary-container/60">
+                    <span className="inline-flex items-center gap-1 bg-secondary-container/40 text-secondary font-bold text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full border border-secondary-container/60 shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
                       <span>{catProducts.length}+ Items</span>
                     </span>
                   </div>
                   {cat.description && (
-                    <p className="font-body text-xs sm:text-sm text-on-surface-variant line-clamp-1 mt-0.5 max-w-xl">
+                    <p className="font-body text-[11px] sm:text-sm text-on-surface-variant line-clamp-1 mt-0.5 max-w-xl">
                       {cat.description}
                     </p>
                   )}
                 </div>
               </div>
 
-              {/* Top-Right Quick Link */}
+              {/* Top-Right Quick Link (Visible on mobile & desktop) */}
               <Link
                 href={`/products?category=${cat.slug}`}
-                className="hidden sm:inline-flex items-center gap-1 font-bold text-xs sm:text-sm text-secondary hover:text-primary transition-colors group cursor-pointer"
+                className="inline-flex items-center gap-1 font-bold text-xs sm:text-sm text-secondary hover:text-primary transition-colors group cursor-pointer shrink-0"
               >
-                <span>View All ({catProducts.length})</span>
-                <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
+                <span>View All</span>
+                <span className="material-symbols-outlined text-[16px] sm:text-[18px] group-hover:translate-x-1 transition-transform">
                   arrow_forward
                 </span>
               </Link>
             </div>
 
             {/* Product Cards Grid: 2 on mobile, 3 on sm, 4 on md, 5 on lg, 6 on xl */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-4">
               {displayProducts.map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
             </div>
 
             {/* Dedicated Action Button: See all products of this category */}
-            <div className="flex justify-center mt-6 sm:mt-8">
+            <div className="flex justify-center mt-5 sm:mt-8 px-2">
               <Link
                 href={`/products?category=${cat.slug}`}
-                className="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 rounded-2xl bg-surface-container-low hover:bg-primary hover:text-on-primary text-primary font-bold text-xs sm:text-sm border border-surface-container hover:border-primary shadow-xs hover:shadow-md transition-all active:scale-[0.98] group cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-8 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-surface-container-low hover:bg-primary hover:text-on-primary text-primary font-bold text-xs sm:text-sm border border-surface-container hover:border-primary shadow-xs hover:shadow-md transition-all active:scale-[0.98] group cursor-pointer max-w-full"
               >
-                <span>See all {cat.name} products ({catProducts.length})</span>
-                <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1.5 transition-transform">
+                <span className="truncate">See all {cat.name} products ({catProducts.length})</span>
+                <span className="material-symbols-outlined text-[16px] sm:text-[18px] group-hover:translate-x-1.5 transition-transform shrink-0">
                   arrow_forward
                 </span>
               </Link>

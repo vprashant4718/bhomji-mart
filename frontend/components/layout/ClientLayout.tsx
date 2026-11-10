@@ -35,8 +35,8 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
       {/* Sticky Stitch Top Header */}
       <Navbar />
 
-      {/* Main Page Area - responsive top padding for fixed navbar */}
-      <main className="flex-1 w-full pt-44 sm:pt-40 bg-surface min-h-screen">
+      {/* Main Page Area - responsive top padding for fixed navbar & bottom clearance for mobile nav */}
+      <main className="flex-1 w-full pt-[162px] sm:pt-[164px] md:pt-[164px] pb-20 md:pb-8 bg-surface min-h-screen">
         {children}
       </main>
 

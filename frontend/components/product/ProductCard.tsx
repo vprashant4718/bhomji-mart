@@ -29,22 +29,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           className="relative w-full aspect-square bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center mb-space-sm block cursor-pointer"
         >
           {discountPercent > 0 && (
-            <span className="absolute top-2 left-2 z-10 bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-md font-bold shadow-xs">
+            <span className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-10 bg-secondary-container text-on-secondary-container text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded-md shadow-xs leading-none pointer-events-none">
               {discountPercent}% OFF
             </span>
           )}
 
           {product.campaign?.badgeText ? (
-            <span
-              style={{ backgroundColor: product.campaign.badgeColor || '#14532d' }}
-              className="absolute top-2 right-2 z-10 text-white font-extrabold text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full shadow-xs tracking-wider uppercase"
-            >
-              {product.campaign.badgeText}
-            </span>
+            <div className="absolute bottom-1.5 inset-x-1 sm:bottom-2 sm:inset-x-2 z-10 flex justify-center pointer-events-none">
+              <span
+                style={{ backgroundColor: product.campaign.badgeColor || '#14532d' }}
+                className="text-white font-bold text-[8.5px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full shadow-xs truncate max-w-[95%] uppercase tracking-tight leading-tight"
+              >
+                {product.campaign.badgeText}
+              </span>
+            </div>
           ) : product.isPopular ? (
-            <span className="absolute top-2 right-2 z-10 bg-primary text-on-primary font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold shadow-xs">
-              Farm Fresh
-            </span>
+            <div className="absolute bottom-1.5 inset-x-1 sm:bottom-2 sm:inset-x-2 z-10 flex justify-center pointer-events-none">
+              <span className="bg-primary text-on-primary text-[8.5px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-full font-bold shadow-xs truncate max-w-[95%] leading-tight">
+                Farm Fresh
+              </span>
+            </div>
           ) : null}
 
           <img
@@ -59,12 +63,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </Link>
 
         {/* Category / Unit Pill */}
-        <div className="flex items-center gap-1.5 mb-1">
-          <span className="inline-block bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm">
+        <div className="flex items-center gap-1 mb-1">
+          <span className="inline-block bg-surface-container px-1.5 py-0.5 rounded text-on-surface-variant text-[10px] sm:text-xs font-medium">
             {product.unit || '1 unit'}
           </span>
           {product.category?.name && (
-            <span className="text-[11px] font-medium text-on-surface-variant/75 truncate">
+            <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant/75 truncate">
               • {product.category.name}
             </span>
           )}
@@ -73,31 +77,31 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         {/* Product Title */}
         <Link
           href={`/products/${product.slug}`}
-          className="font-title-md text-title-md text-on-surface font-semibold line-clamp-2 leading-snug hover:text-primary transition-colors block"
+          className="font-headline text-xs sm:text-sm md:text-base text-on-surface font-semibold line-clamp-2 leading-tight hover:text-primary transition-colors block"
         >
           {product.name}
         </Link>
       </div>
 
       {/* Price & Action Row */}
-      <div className="mt-space-md pt-space-xs flex items-center justify-between gap-2 border-t border-surface-container-low">
-        <div className="flex flex-col">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-price-display text-price-display text-on-surface font-bold">
+      <div className="mt-2.5 sm:mt-space-md pt-1.5 sm:pt-space-xs flex items-center justify-between gap-1.5 border-t border-surface-container-low">
+        <div className="flex flex-col min-w-0">
+          <div className="flex items-baseline gap-1">
+            <span className="text-sm sm:text-base md:text-price-display text-on-surface font-bold">
               ₹{product.sellingPrice}
             </span>
             {product.mrp > product.sellingPrice && (
-              <span className="font-body-sm text-body-sm text-outline line-through">
+              <span className="text-[10px] sm:text-xs text-outline line-through">
                 ₹{product.mrp}
               </span>
             )}
           </div>
           {isOutOfStock ? (
-            <span className="text-[10px] font-bold text-error uppercase tracking-wider">
+            <span className="text-[9px] sm:text-[10px] font-bold text-error uppercase tracking-wider">
               Out of stock
             </span>
           ) : (
-            <span className="font-body-sm text-body-sm text-on-surface-variant text-[11px]">
+            <span className="text-[9px] sm:text-[11px] text-on-surface-variant truncate">
               {product.stockQuantity <= 5 ? `Only ${product.stockQuantity} left` : 'Fresh harvest'}
             </span>
           )}
@@ -107,37 +111,37 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         {isOutOfStock ? (
           <button
             disabled
-            className="bg-surface-container text-outline px-3 py-1.5 rounded-lg font-label-sm text-label-sm cursor-not-allowed font-medium"
+            className="bg-surface-container text-outline px-2.5 py-1 sm:py-1.5 rounded-lg text-xs cursor-not-allowed font-medium shrink-0"
           >
             Sold Out
           </button>
         ) : quantity > 0 ? (
-          <div className="flex items-center bg-primary text-on-primary rounded-lg shadow-sm px-1 py-1 font-label-md text-label-md">
+          <div className="flex items-center bg-primary text-on-primary rounded-lg shadow-sm px-1 py-1 font-label-md text-xs sm:text-sm shrink-0">
             <button
               type="button"
               aria-label="Decrease quantity"
               onClick={() => updateQuantity(product._id, quantity - 1)}
-              className="w-6 h-6 flex items-center justify-center hover:bg-primary-container rounded transition-colors"
+              className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center hover:bg-primary-container rounded transition-colors"
             >
-              <span className="material-symbols-outlined text-[16px]">remove</span>
+              <span className="material-symbols-outlined text-[14px] sm:text-[16px]">remove</span>
             </button>
-            <span className="px-2 font-bold min-w-[20px] text-center">{quantity}</span>
+            <span className="px-1.5 sm:px-2 font-bold min-w-[16px] text-center text-xs sm:text-sm">{quantity}</span>
             <button
               type="button"
               aria-label="Increase quantity"
               onClick={() => updateQuantity(product._id, quantity + 1)}
-              className="w-6 h-6 flex items-center justify-center hover:bg-primary-container rounded transition-colors"
+              className="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center hover:bg-primary-container rounded transition-colors"
             >
-              <span className="material-symbols-outlined text-[16px]">add</span>
+              <span className="material-symbols-outlined text-[14px] sm:text-[16px]">add</span>
             </button>
           </div>
         ) : (
           <button
             type="button"
             onClick={() => addToCart(product, 1)}
-            className="cart-action-btn flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg border border-primary/20 shadow-xs font-label-md text-label-md font-bold transition-all active:scale-95"
+            className="cart-action-btn flex items-center justify-center gap-1 bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-primary/20 shadow-xs text-xs sm:text-sm font-bold transition-all active:scale-95 shrink-0"
           >
-            <span className="material-symbols-outlined text-[16px]">add</span>
+            <span className="material-symbols-outlined text-[14px] sm:text-[16px]">add</span>
             <span>Add</span>
           </button>
         )}

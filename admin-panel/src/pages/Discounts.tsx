@@ -84,7 +84,7 @@ export const Discounts: React.FC = () => {
   const [formDiscountValue, setFormDiscountValue] = useState<number | string>(15);
   const [formMaxDiscount, setFormMaxDiscount] = useState<number | string>('');
   const [formMinOrder, setFormMinOrder] = useState<number | string>('');
-  const [formTargetType, setFormTargetType] = useState<'CATEGORY' | 'PRODUCT' | 'ALL'>('CATEGORY');
+  const [formTargetType, setFormTargetType] = useState<'CATEGORY' | 'PRODUCT' | 'ALL'>('ALL');
   const [formSelectedCategories, setFormSelectedCategories] = useState<string[]>([]);
   const [formSelectedProducts, setFormSelectedProducts] = useState<string[]>([]);
   const [formBadgeText, setFormBadgeText] = useState('⚡ FLASH DEAL');
@@ -137,12 +137,12 @@ export const Discounts: React.FC = () => {
     setFormType(type);
     setFormTitle('');
     setFormDescription('');
-    setFormCode(type === 'COUPON' ? 'SALE20' : '');
+    setFormCode(type === 'COUPON' ? `SAVE${Math.floor(10 + Math.random() * 90)}` : '');
     setFormDiscountType('percentage');
     setFormDiscountValue(15);
     setFormMaxDiscount('');
     setFormMinOrder(type === 'COUPON' ? 299 : '');
-    setFormTargetType('CATEGORY');
+    setFormTargetType(type === 'COUPON' ? 'ALL' : 'CATEGORY');
     setFormSelectedCategories(categories.length > 0 ? [categories[0]._id] : []);
     setFormSelectedProducts(products.length > 0 ? [products[0]._id] : []);
     setFormBadgeText(type === 'CAMPAIGN' ? '⚡ FLASH DEAL' : '🏷️ DISCOUNT');
@@ -172,7 +172,7 @@ export const Discounts: React.FC = () => {
     setFormSelectedProducts(
       promo.targetProducts ? promo.targetProducts.map((p) => p._id) : []
     );
-    setFormBadgeText(promo.badgeText || '⚡ FLASH DEAL');
+    setFormBadgeText(promo.badgeText || (promo.type === 'COUPON' ? '🏷️ DISCOUNT' : '⚡ FLASH DEAL'));
     setFormBadgeColor(promo.badgeColor || '#14532d');
     setFormStartDate(
       promo.startDate ? new Date(promo.startDate).toISOString().slice(0, 10) : ''
@@ -210,6 +210,7 @@ export const Discounts: React.FC = () => {
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (err: any) {
       setError(err.message || 'Failed to delete promotion');
+      setTimeout(() => setError(null), 3000);
     }
   };
 
@@ -217,11 +218,11 @@ export const Discounts: React.FC = () => {
   const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formTitle.trim()) {
-      alert('Please provide a title');
+      alert('Please provide an offer title');
       return;
     }
     if (formType === 'COUPON' && !formCode.trim()) {
-      alert('Please provide a promo code for coupons');
+      alert('Please provide a coupon promo code');
       return;
     }
 
@@ -239,7 +240,7 @@ export const Discounts: React.FC = () => {
         targetType: formTargetType,
         targetCategories: formTargetType === 'CATEGORY' ? formSelectedCategories : [],
         targetProducts: formTargetType === 'PRODUCT' ? formSelectedProducts : [],
-        badgeText: formBadgeText.trim(),
+        badgeText: formBadgeText.trim() || (formType === 'COUPON' ? '🏷️ DISCOUNT' : '⚡ FLASH DEAL'),
         badgeColor: formBadgeColor,
         startDate: formStartDate ? new Date(formStartDate) : new Date(),
         endDate: formEndDate ? new Date(formEndDate) : undefined,
@@ -279,125 +280,149 @@ export const Discounts: React.FC = () => {
   }, [promotions]);
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
-      {/* 1. Header with Blinkit-Style Actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[28px] text-primary">
-              local_offer
+    <div className="flex flex-col w-full gap-4 sm:gap-5">
+      {/* 1. Header with Stitch UI Style & Blinkit Actions */}
+      <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-surface-container-lowest p-3.5 sm:p-4 rounded-xl shadow-2xs border border-outline-variant/20">
+        <div className="flex flex-col min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center justify-center w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+            <span className="text-[10px] text-secondary uppercase tracking-widest font-semibold">
+              Bhomji Mart • Promotion &amp; Pricing Engine
             </span>
-            <h1 className="font-headline text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-              Discounts, Flash Deals &amp; Coupons
-            </h1>
           </div>
-          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
-            Create Blinkit-style category flash sales, custom badges, and checkout promo codes.
+          <div className="flex items-center gap-2 mt-0.5">
+            <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">
+              Discounts, Deals &amp; Coupons
+            </h1>
+            <span className="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full text-[10px] font-semibold">
+              Blinkit Engine
+            </span>
+          </div>
+          <p className="text-xs text-on-surface-variant max-w-2xl mt-0.5">
+            Create automatic category flash deals with storefront badges, or configure checkout promo code vouchers with minimum cart thresholds.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap pt-1 xl:pt-0">
           <button
             type="button"
             onClick={() => handleOpenCreate('CAMPAIGN')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition-all active:scale-[0.98] cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
           >
-            <span className="material-symbols-outlined text-[18px]">bolt</span>
+            <span className="material-symbols-outlined text-[16px]">bolt</span>
             <span>+ New Flash Campaign</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleOpenCreate('COUPON')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-bold text-xs sm:text-sm border border-surface-container-high shadow-xs transition-all active:scale-[0.98] cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold transition-colors shadow-2xs cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]">confirmation_number</span>
+            <span className="material-symbols-outlined text-[16px]">confirmation_number</span>
             <span>+ New Promo Code</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* 2. Success & Error Alerts */}
+      {/* 2. Success & Error Feedback Banners */}
       {successMsg && (
-        <div className="p-3.5 bg-secondary-container/60 text-secondary border border-secondary-container rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold animate-in fade-in">
-          <span className="material-symbols-outlined text-[20px]">check_circle</span>
+        <div className="p-3 bg-secondary-container/60 text-secondary border border-secondary-container rounded-xl flex items-center gap-2 text-xs font-bold animate-in fade-in">
+          <span className="material-symbols-outlined text-[18px]">check_circle</span>
           <span>{successMsg}</span>
         </div>
       )}
       {error && (
-        <div className="p-3.5 bg-error-container/60 text-on-error-container border border-error/20 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold animate-in fade-in">
-          <span className="material-symbols-outlined text-[20px] text-error">error</span>
+        <div className="p-3 bg-error-container/60 text-on-error-container border border-error/20 rounded-xl flex items-center gap-2 text-xs font-bold animate-in fade-in">
+          <span className="material-symbols-outlined text-[18px] text-error">error</span>
           <span>{error}</span>
         </div>
       )}
 
-      {/* 3. Blinkit Analytics KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-outline">
-              Active Store Campaigns
-            </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="font-headline text-2xl sm:text-3xl font-black text-primary">
-                {stats.campaignsCount}
+      {/* 3. Blinkit Analytics KPI Strip (Matches Dashboard & Products) */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {/* Card 1: Active Store Campaigns */}
+        <div className="flex flex-col justify-between bg-surface-container-lowest p-3 sm:p-3.5 rounded-xl shadow-2xs border border-outline-variant/20 group hover:shadow-xs transition-shadow">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                Active Store Campaigns
               </span>
-              <span className="flex items-center gap-1 text-[11px] font-bold text-secondary bg-secondary-container/40 px-2 py-0.5 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
-                Live on Storefront
-              </span>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-base sm:text-lg font-bold text-on-surface tracking-tight">
+                  {stats.campaignsCount}
+                </span>
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-bold">
+                  <span className="w-1 h-1 rounded-full bg-secondary animate-pulse" />
+                  Live on Store
+                </span>
+              </div>
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-secondary-container/30 flex items-center justify-center text-secondary">
+              <span className="material-symbols-outlined text-[18px]">bolt</span>
             </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-secondary-container/30 text-secondary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[26px]">bolt</span>
+          <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-outline-variant/15 text-[11px] text-on-surface-variant">
+            Auto-applied flash deals &amp; catalog badges
           </div>
         </div>
 
-        <div className="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-outline">
-              Active Promo Coupons
-            </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="font-headline text-2xl sm:text-3xl font-black text-on-surface">
-                {stats.couponsCount}
+        {/* Card 2: Active Promo Coupons */}
+        <div className="flex flex-col justify-between bg-surface-container-lowest p-3 sm:p-3.5 rounded-xl shadow-2xs border border-outline-variant/20 group hover:shadow-xs transition-shadow">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                Active Promo Coupons
               </span>
-              <span className="text-xs text-on-surface-variant font-medium">Codes Available</span>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-base sm:text-lg font-bold text-on-surface tracking-tight">
+                  {stats.couponsCount}
+                </span>
+                <span className="text-[11px] text-on-surface-variant font-medium">Codes Available</span>
+              </div>
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-primary-fixed/40 flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined text-[18px]">confirmation_number</span>
             </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-primary-fixed/40 text-on-primary-fixed flex items-center justify-center">
-            <span className="material-symbols-outlined text-[26px]">confirmation_number</span>
+          <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-outline-variant/15 text-[11px] text-on-surface-variant">
+            Redeemable voucher codes at checkout
           </div>
         </div>
 
-        <div className="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-outline">
-              Total Offer Redemptions
-            </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="font-headline text-2xl sm:text-3xl font-black text-secondary">
-                {stats.totalRedemptions}
+        {/* Card 3: Total Offer Redemptions */}
+        <div className="flex flex-col justify-between bg-surface-container-lowest p-3 sm:p-3.5 rounded-xl shadow-2xs border border-outline-variant/20 group hover:shadow-xs transition-shadow">
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                Total Offer Redemptions
               </span>
-              <span className="text-xs text-on-surface-variant font-medium">Orders Saved</span>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-base sm:text-lg font-bold text-secondary tracking-tight">
+                  {stats.totalRedemptions}
+                </span>
+                <span className="text-[11px] text-on-surface-variant font-medium">Orders Saved</span>
+              </div>
+            </div>
+            <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined text-[18px]">savings</span>
             </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-surface-container text-primary flex items-center justify-center">
-            <span className="material-symbols-outlined text-[26px]">savings</span>
+          <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-outline-variant/15 text-[11px] text-on-surface-variant">
+            Cumulative verified customer savings
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* 4. Controls: Tabs, Filters, and Search */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface-container-lowest p-3 rounded-2xl border border-surface-container shadow-xs">
-        {/* Type Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+      {/* 4. Controls: Tabs, Status Filter, and Search */}
+      <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-surface-container-lowest p-2.5 rounded-xl border border-outline-variant/20 shadow-2xs">
+        {/* Type Filter Tabs */}
+        <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
           <button
             type="button"
             onClick={() => setActiveTab('ALL')}
-            className={`px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
               activeTab === 'ALL'
-                ? 'bg-primary text-on-primary shadow-xs'
+                ? 'bg-primary text-on-primary shadow-xs font-bold'
                 : 'text-on-surface-variant hover:bg-surface-container'
             }`}
           >
@@ -406,9 +431,9 @@ export const Discounts: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('CAMPAIGN')}
-            className={`px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
               activeTab === 'CAMPAIGN'
-                ? 'bg-primary text-on-primary shadow-xs'
+                ? 'bg-primary text-on-primary shadow-xs font-bold'
                 : 'text-on-surface-variant hover:bg-surface-container'
             }`}
           >
@@ -417,9 +442,9 @@ export const Discounts: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('COUPON')}
-            className={`px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
               activeTab === 'COUPON'
-                ? 'bg-primary text-on-primary shadow-xs'
+                ? 'bg-primary text-on-primary shadow-xs font-bold'
                 : 'text-on-surface-variant hover:bg-surface-container'
             }`}
           >
@@ -427,12 +452,12 @@ export const Discounts: React.FC = () => {
           </button>
         </div>
 
-        {/* Right Search & Status Dropdown */}
+        {/* Right Search & Status Filter */}
         <div className="flex items-center gap-2">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 bg-surface-container-low rounded-xl text-xs font-semibold text-on-surface outline-none border border-surface-container cursor-pointer"
+            className="px-2.5 py-1.5 bg-surface-container-low rounded-lg text-xs font-medium text-on-surface outline-none border border-outline-variant/20 cursor-pointer"
           >
             <option value="all">All Status</option>
             <option value="active">Active Now</option>
@@ -441,8 +466,8 @@ export const Discounts: React.FC = () => {
             <option value="paused">Paused</option>
           </select>
 
-          <div className="relative flex-1 sm:w-56">
-            <span className="material-symbols-outlined text-[18px] absolute left-2.5 top-1/2 -translate-y-1/2 text-outline">
+          <div className="relative flex-1 sm:w-52">
+            <span className="material-symbols-outlined text-[16px] absolute left-2.5 top-1/2 -translate-y-1/2 text-outline">
               search
             </span>
             <input
@@ -450,62 +475,77 @@ export const Discounts: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search offer or code..."
-              className="w-full pl-8 pr-3 py-1.5 bg-surface-container-low rounded-xl text-xs text-on-surface outline-none border border-surface-container focus:ring-1 focus:ring-primary"
+              className="w-full pl-8 pr-2.5 py-1.5 bg-surface-container-low rounded-lg text-xs text-on-surface outline-none border border-outline-variant/20 focus:ring-1 focus:ring-primary font-medium"
             />
           </div>
         </div>
-      </div>
+      </section>
 
       {/* 5. Promotion Cards Grid */}
       {isLoading ? (
-        <div className="py-20 flex flex-col items-center justify-center text-on-surface-variant">
-          <span className="material-symbols-outlined text-[36px] text-primary animate-spin mb-2">
+        <div className="py-16 flex flex-col items-center justify-center text-on-surface-variant">
+          <span className="material-symbols-outlined text-[32px] text-primary animate-spin mb-2">
             progress_activity
           </span>
-          <p className="font-bold text-xs sm:text-sm">Loading promotions and campaigns...</p>
+          <p className="font-semibold text-xs text-on-surface-variant">Loading promotions and campaigns...</p>
         </div>
       ) : promotions.length === 0 ? (
-        <div className="bg-surface-container-lowest rounded-3xl p-12 text-center border border-surface-container shadow-xs">
-          <div className="w-14 h-14 rounded-3xl bg-secondary-container/40 text-secondary flex items-center justify-center mx-auto mb-3">
-            <span className="material-symbols-outlined text-[32px]">local_offer</span>
+        <div className="bg-surface-container-lowest rounded-xl p-8 sm:p-12 text-center border border-outline-variant/20 shadow-2xs">
+          <div className="w-12 h-12 rounded-xl bg-secondary-container/30 text-secondary flex items-center justify-center mx-auto mb-3">
+            <span className="material-symbols-outlined text-[26px]">local_offer</span>
           </div>
-          <h3 className="font-headline text-lg sm:text-xl font-bold text-on-surface">
-            No promotions found
-          </h3>
-          <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto mt-1 mb-5">
+          <h3 className="text-base font-bold text-on-surface">No promotions found</h3>
+          <p className="text-xs text-on-surface-variant max-w-sm mx-auto mt-1 mb-4">
             Create your first promotional campaign to boost storefront sales with Blinkit-style flash deals!
           </p>
           <button
             type="button"
             onClick={() => handleOpenCreate('CAMPAIGN')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary font-bold text-xs sm:text-sm shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-bold text-xs shadow-xs cursor-pointer active:scale-95 transition-all"
           >
-            <span className="material-symbols-outlined text-[18px]">bolt</span>
+            <span className="material-symbols-outlined text-[16px]">bolt</span>
             <span>Create First Campaign</span>
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {promotions.map((promo) => {
             const isCoupon = promo.type === 'COUPON';
-            const targetCat = promo.targetCategories?.[0]?.name;
+
+            // Determine friendly target scope text
+            let targetLabel = 'Storewide (All Catalog)';
+            if (isCoupon && (!promo.targetCategories || promo.targetCategories.length === 0) && promo.targetType !== 'PRODUCT') {
+              targetLabel = 'Entire Order (Cart Subtotal)';
+            } else if (promo.targetType === 'CATEGORY') {
+              if (promo.targetCategories && promo.targetCategories.length > 0) {
+                targetLabel = `Category: ${promo.targetCategories.map((c) => c.name).join(', ')}`;
+              } else {
+                targetLabel = 'Category (All Pantry)';
+              }
+            } else if (promo.targetType === 'PRODUCT') {
+              if (promo.targetProducts && promo.targetProducts.length > 0) {
+                targetLabel = `SKU: ${promo.targetProducts.map((p) => p.name).join(', ')}`;
+              } else {
+                targetLabel = 'Selected SKUs';
+              }
+            }
 
             return (
               <div
                 key={promo._id}
-                className={`bg-surface-container-lowest rounded-2xl p-5 border transition-all flex flex-col justify-between shadow-xs hover:shadow-md ${
+                className={`bg-surface-container-lowest rounded-xl p-3.5 sm:p-4 border transition-all flex flex-col justify-between shadow-2xs hover:shadow-xs ${
                   promo.isActive
-                    ? 'border-surface-container hover:border-primary/40'
-                    : 'border-surface-container opacity-70 bg-surface-container-low/40'
+                    ? 'border-outline-variant/20 hover:border-primary/40'
+                    : 'border-outline-variant/15 opacity-75 bg-surface-container-low/40'
                 }`}
               >
-                <div className="space-y-3">
-                  {/* Top Badge & Status Row */}
+                <div className="space-y-2.5">
+                  {/* Top Badge & Status Toggle Row */}
                   <div className="flex items-center justify-between gap-2">
-                    {/* Blinkit Custom Badge Preview */}
+                    {/* Blinkit Custom Badge Chip */}
                     <span
                       style={{ backgroundColor: promo.badgeColor || '#14532d' }}
-                      className="text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-2xs tracking-wide uppercase inline-flex items-center gap-1"
+                      className="text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-2xs tracking-tight uppercase inline-flex items-center gap-1 truncate max-w-[65%]"
                     >
                       {promo.badgeText || (isCoupon ? '🏷️ PROMO' : '⚡ FLASH DEAL')}
                     </span>
@@ -518,8 +558,8 @@ export const Discounts: React.FC = () => {
                         onChange={() => handleToggle(promo._id)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
-                      <span className="ml-1.5 text-[11px] font-bold text-on-surface-variant">
+                      <div className="w-8 h-4 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-secondary"></div>
+                      <span className="ml-1.5 text-[10px] font-semibold text-on-surface-variant">
                         {promo.isActive ? 'Active' : 'Paused'}
                       </span>
                     </label>
@@ -527,66 +567,68 @@ export const Discounts: React.FC = () => {
 
                   {/* Title & Description */}
                   <div>
-                    <h3 className="font-headline font-bold text-base text-on-surface line-clamp-1">
+                    <h3 className="text-xs sm:text-sm font-bold text-on-surface line-clamp-1">
                       {promo.title}
                     </h3>
                     {promo.description && (
-                      <p className="text-xs text-on-surface-variant line-clamp-2 mt-0.5">
+                      <p className="text-[11px] text-on-surface-variant line-clamp-2 mt-0.5 leading-snug">
                         {promo.description}
                       </p>
                     )}
                   </div>
 
-                  {/* Discount Value Display */}
-                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container-low border border-surface-container">
-                    <span className="material-symbols-outlined text-[22px] text-primary">
-                      {isCoupon ? 'confirmation_number' : 'percent'}
-                    </span>
-                    <div className="flex-1">
-                      <span className="font-headline font-black text-sm text-primary">
-                        {promo.discountType === 'percentage'
-                          ? `Flat ${promo.discountValue}% OFF`
-                          : `Flat ₹${promo.discountValue} OFF`}
-                      </span>
-                      {promo.maxDiscountAmount && (
-                        <span className="text-[11px] text-on-surface-variant block">
-                          (Up to ₹{promo.maxDiscountAmount} max discount)
+                  {/* Discount Strip (Blinkit Style) */}
+                  <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface-container-low border border-outline-variant/15">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-md bg-primary-container/20 flex items-center justify-center text-primary shrink-0">
+                        <span className="material-symbols-outlined text-[16px]">
+                          {isCoupon ? 'confirmation_number' : 'percent'}
                         </span>
-                      )}
-                      {promo.minOrderValue ? (
-                        <span className="text-[11px] text-outline block">
-                          Min. Order: ₹{promo.minOrderValue}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="text-xs sm:text-sm font-bold text-primary block leading-none truncate">
+                          {promo.discountType === 'percentage'
+                            ? `Flat ${promo.discountValue}% OFF`
+                            : `Flat ₹${promo.discountValue} OFF`}
                         </span>
-                      ) : null}
+                        <div className="flex items-center gap-1.5 mt-1 flex-wrap text-[10px] text-on-surface-variant">
+                          {promo.maxDiscountAmount && (
+                            <span className="font-medium text-secondary">
+                              Up to ₹{promo.maxDiscountAmount} max
+                            </span>
+                          )}
+                          {promo.minOrderValue ? (
+                            <span className="text-outline">
+                              • Min. Order: ₹{promo.minOrderValue}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
                     </div>
 
                     {/* Code Chip for Coupons */}
                     {isCoupon && promo.code && (
-                      <span className="bg-primary-fixed/70 text-on-primary-fixed font-mono font-extrabold text-xs px-2.5 py-1 rounded-lg border border-primary/20">
+                      <span className="bg-primary-fixed text-on-primary-fixed font-mono font-bold text-xs px-2 py-0.5 rounded border border-primary/20 shrink-0">
                         {promo.code}
                       </span>
                     )}
                   </div>
 
-                  {/* Target Scope Tag */}
-                  <div className="text-[11px] text-on-surface-variant space-y-1">
-                    <div className="flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[14px] text-outline">
-                        category
+                  {/* Scope & Metadata Details */}
+                  <div className="text-[11px] text-on-surface-variant space-y-1 pt-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[13px] text-outline shrink-0">
+                        tune
                       </span>
-                      <span className="font-bold text-on-surface">Target:</span>
-                      <span>
-                        {promo.targetType === 'CATEGORY'
-                          ? `Category: ${targetCat || 'Selected Category'}`
-                          : promo.targetType === 'PRODUCT'
-                          ? 'Specific SKUs'
-                          : 'Storewide (All Catalog)'}
-                      </span>
+                      <span className="font-semibold text-on-surface shrink-0">Target:</span>
+                      <span className="truncate">{targetLabel}</span>
                     </div>
 
                     {promo.endDate && (
-                      <div className="flex items-center gap-1 text-outline">
-                        <span className="material-symbols-outlined text-[14px]">calendar_today</span>
+                      <div className="flex items-center gap-1.5 text-outline">
+                        <span className="material-symbols-outlined text-[13px] shrink-0">
+                          calendar_today
+                        </span>
                         <span>
                           Valid until {new Date(promo.endDate).toLocaleDateString()}
                         </span>
@@ -595,29 +637,32 @@ export const Discounts: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Bottom Row Actions */}
-                <div className="mt-4 pt-3 border-t border-surface-container flex items-center justify-between text-xs">
-                  <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px]">check_circle</span>
-                    <span>{promo.usedCount || 0} times used</span>
+                {/* Bottom Row: Redemptions & Actions */}
+                <div className="mt-3 pt-2.5 border-t border-outline-variant/15 flex items-center justify-between text-xs">
+                  <span className="text-[10px] font-semibold text-secondary flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[13px]">check_circle</span>
+                    <span>
+                      {promo.usedCount || 0}
+                      {promo.usageLimit ? ` / ${promo.usageLimit}` : ''} used
+                    </span>
                   </span>
 
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(promo)}
-                      className="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors cursor-pointer"
+                      className="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors cursor-pointer"
                       title="Edit offer"
                     >
-                      <span className="material-symbols-outlined text-[18px]">edit</span>
+                      <span className="material-symbols-outlined text-[16px]">edit</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(promo._id, promo.title)}
-                      className="p-1.5 text-on-surface-variant hover:text-error hover:bg-error-container/40 rounded-lg transition-colors cursor-pointer"
+                      className="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/30 transition-colors cursor-pointer"
                       title="Delete offer"
                     >
-                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                      <span className="material-symbols-outlined text-[16px]">delete</span>
                     </button>
                   </div>
                 </div>
@@ -629,52 +674,59 @@ export const Discounts: React.FC = () => {
 
       {/* 6. Blinkit Offer Creator / Editor Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-surface-container-lowest rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-xl border border-surface-container animate-in fade-in zoom-in-95 my-8">
-            <div className="flex items-center justify-between pb-3 border-b border-surface-container">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-surface-container-lowest rounded-xl max-w-xl w-full p-4 sm:p-5 shadow-xl border border-outline-variant/20 animate-in fade-in zoom-in-95 my-6">
+            <div className="flex items-center justify-between pb-2.5 border-b border-outline-variant/15">
               <div>
-                <h2 className="font-headline text-lg sm:text-xl font-bold text-on-surface">
-                  {editingPromotion ? 'Edit Promotion Deal' : 'Create New Promotion / Discount'}
+                <h2 className="text-base sm:text-lg font-bold text-primary tracking-tight">
+                  {editingPromotion ? 'Edit Promotion Deal' : 'Create Promotion / Discount'}
                 </h2>
                 <p className="text-xs text-on-surface-variant">
-                  Configure real-time Blinkit-style discounts on your store catalog.
+                  Configure real-time Blinkit-style discounts on your store catalog or checkout vouchers.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer"
+                className="w-7 h-7 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer transition-colors"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <span className="material-symbols-outlined text-[16px]">close</span>
               </button>
             </div>
 
-            <form onSubmit={handleSubmitForm} className="space-y-4 pt-4 text-xs sm:text-sm">
+            <form onSubmit={handleSubmitForm} className="space-y-3.5 pt-3 text-xs">
               {/* Type Switcher */}
-              <div className="flex p-1 bg-surface-container-low rounded-xl border border-surface-container">
+              <div className="flex p-0.5 bg-surface-container-low rounded-lg border border-outline-variant/20">
                 <button
                   type="button"
-                  onClick={() => setFormType('CAMPAIGN')}
-                  className={`flex-1 py-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  onClick={() => {
+                    setFormType('CAMPAIGN');
+                    if (formTargetType === 'ALL') setFormTargetType('CATEGORY');
+                  }}
+                  className={`flex-1 py-1.5 rounded-md font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     formType === 'CAMPAIGN'
                       ? 'bg-primary text-on-primary shadow-xs'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[16px]">bolt</span>
+                  <span className="material-symbols-outlined text-[15px]">bolt</span>
                   <span>Storefront Campaign (Auto-Applied)</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setFormType('COUPON')}
-                  className={`flex-1 py-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  onClick={() => {
+                    setFormType('COUPON');
+                    if (!formCode) setFormCode(`SAVE${Math.floor(10 + Math.random() * 90)}`);
+                    if (!formMinOrder) setFormMinOrder(299);
+                  }}
+                  className={`flex-1 py-1.5 rounded-md font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     formType === 'COUPON'
                       ? 'bg-primary text-on-primary shadow-xs'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[16px]">confirmation_number</span>
-                  <span>Checkout Coupon Code</span>
+                  <span className="material-symbols-outlined text-[15px]">confirmation_number</span>
+                  <span>Checkout Promo Code</span>
                 </button>
               </div>
 
@@ -686,24 +738,35 @@ export const Discounts: React.FC = () => {
                   required
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
-                  placeholder="e.g. Morning Dairy Flash Deal, 20% OFF Veggies"
-                  className="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none focus:ring-2 focus:ring-primary text-on-surface font-medium"
+                  placeholder="e.g. Weekend Kitchen Staples Special, Morning Dairy 20% OFF"
+                  className="w-full px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary text-on-surface font-medium text-xs"
                 />
               </div>
 
-              {/* If Coupon: Promo Code Input */}
+              <div className="space-y-1">
+                <label className="font-bold text-on-surface">Offer Description (Marketing Text)</label>
+                <input
+                  type="text"
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder="e.g. Flat ₹50 instant discount on grocery basket of ₹399 or more."
+                  className="w-full px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary text-on-surface font-medium text-xs"
+                />
+              </div>
+
+              {/* If Coupon: Promo Code Input with Auto-Generate */}
               {formType === 'COUPON' && (
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <label className="font-bold text-on-surface">Coupon Code *</label>
+                    <label className="font-bold text-on-surface">Coupon Promo Code *</label>
                     <button
                       type="button"
                       onClick={() =>
                         setFormCode(`BHOMJI${Math.floor(10 + Math.random() * 90)}`)
                       }
-                      className="text-secondary font-bold text-xs hover:underline cursor-pointer"
+                      className="text-secondary font-bold text-[11px] hover:underline cursor-pointer"
                     >
-                      Generate Code
+                      + Generate Code
                     </button>
                   </div>
                   <input
@@ -711,26 +774,26 @@ export const Discounts: React.FC = () => {
                     required
                     value={formCode}
                     onChange={(e) => setFormCode(e.target.value.toUpperCase())}
-                    placeholder="e.g. FRESH20, WELCOME50"
-                    className="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none focus:ring-2 focus:ring-primary text-on-surface font-mono font-bold uppercase tracking-wider"
+                    placeholder="e.g. FRESH20, WELCOME50, BHOMJI10"
+                    className="w-full px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary text-on-surface font-mono font-bold uppercase tracking-wider text-xs"
                   />
                 </div>
               )}
 
-              {/* Custom Blinkit Badge Selector (for Campaigns and Badges) */}
+              {/* Promotional Card Badge Selector */}
               <div className="space-y-1.5">
                 <label className="font-bold text-on-surface">
-                  Promotional Custom Badge (Displayed on Product Cards)
+                  Promotional Card Badge (Displayed on Storefront Cards)
                 </label>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1">
                   {BADGE_PRESETS.map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setFormBadgeText(preset)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-semibold transition-all cursor-pointer ${
                         formBadgeText === preset
-                          ? 'bg-secondary text-on-secondary shadow-xs'
+                          ? 'bg-secondary text-on-secondary shadow-xs font-bold'
                           : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'
                       }`}
                     >
@@ -738,27 +801,39 @@ export const Discounts: React.FC = () => {
                     </button>
                   ))}
                 </div>
-                <input
-                  type="text"
-                  value={formBadgeText}
-                  onChange={(e) => setFormBadgeText(e.target.value)}
-                  placeholder="Or type custom badge..."
-                  className="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none focus:ring-2 focus:ring-primary text-on-surface font-medium"
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={formBadgeText}
+                    onChange={(e) => setFormBadgeText(e.target.value)}
+                    placeholder="Or type custom badge..."
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary text-on-surface font-medium text-xs"
+                  />
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <input
+                      type="color"
+                      value={formBadgeColor}
+                      onChange={(e) => setFormBadgeColor(e.target.value)}
+                      className="w-7 h-7 rounded-lg border border-outline-variant/20 cursor-pointer p-0.5 bg-surface-container-low"
+                      title="Badge Background Color"
+                    />
+                    <span className="text-[10px] text-outline font-mono">{formBadgeColor}</span>
+                  </div>
+                </div>
               </div>
 
-              {/* Target Scope (Category vs All) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Target Scope */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="space-y-1">
                   <label className="font-bold text-on-surface">Target Scope</label>
                   <select
                     value={formTargetType}
                     onChange={(e: any) => setFormTargetType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none focus:ring-2 focus:ring-primary font-medium"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary font-medium text-xs"
                   >
+                    <option value="ALL">Storewide (All Categories / Entire Cart)</option>
                     <option value="CATEGORY">Target Specific Category</option>
                     <option value="PRODUCT">Target Specific Product SKU</option>
-                    <option value="ALL">Storewide (All Categories &amp; SKUs)</option>
                   </select>
                 </div>
 
@@ -768,7 +843,7 @@ export const Discounts: React.FC = () => {
                     <select
                       value={formSelectedCategories[0] || ''}
                       onChange={(e) => setFormSelectedCategories([e.target.value])}
-                      className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none focus:ring-2 focus:ring-primary font-medium"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary font-medium text-xs"
                     >
                       {categories.map((c) => (
                         <option key={c._id} value={c._id}>
@@ -785,7 +860,7 @@ export const Discounts: React.FC = () => {
                     <select
                       value={formSelectedProducts[0] || ''}
                       onChange={(e) => setFormSelectedProducts([e.target.value])}
-                      className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none focus:ring-2 focus:ring-primary font-medium"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary font-medium text-xs"
                     >
                       {products.map((p) => (
                         <option key={p._id} value={p._id}>
@@ -797,14 +872,14 @@ export const Discounts: React.FC = () => {
                 )}
               </div>
 
-              {/* Discount Mechanics: Type & Value */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {/* Discount Mechanics: Type, Value, Max Cap */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <div className="space-y-1">
                   <label className="font-bold text-on-surface">Discount Type</label>
                   <select
                     value={formDiscountType}
                     onChange={(e: any) => setFormDiscountType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none focus:ring-2 focus:ring-primary font-medium"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary font-medium text-xs"
                   >
                     <option value="percentage">Percentage (%)</option>
                     <option value="flat">Flat Amount (₹)</option>
@@ -813,7 +888,7 @@ export const Discounts: React.FC = () => {
 
                 <div className="space-y-1">
                   <label className="font-bold text-on-surface">
-                    Discount Value {formDiscountType === 'percentage' ? '(%)' : '(₹)'} *
+                    Discount {formDiscountType === 'percentage' ? '(%)' : '(₹)'} *
                   </label>
                   <input
                     type="number"
@@ -821,34 +896,71 @@ export const Discounts: React.FC = () => {
                     required
                     value={formDiscountValue}
                     onChange={(e) => setFormDiscountValue(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none focus:ring-2 focus:ring-primary font-bold text-primary"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary font-bold text-primary text-xs"
                   />
                 </div>
 
                 {formDiscountType === 'percentage' && (
                   <div className="space-y-1 col-span-2 sm:col-span-1">
-                    <label className="font-bold text-on-surface">Max Discount (₹)</label>
+                    <label className="font-bold text-on-surface">Max Discount Cap (₹)</label>
                     <input
                       type="number"
                       min="0"
                       value={formMaxDiscount}
                       onChange={(e) => setFormMaxDiscount(e.target.value)}
-                      placeholder="Optional cap"
-                      className="w-full px-3.5 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none focus:ring-2 focus:ring-primary font-medium"
+                      placeholder="e.g. 100"
+                      className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary font-medium text-xs"
                     />
                   </div>
                 )}
               </div>
 
+              {/* Blinkit Requirements: Minimum Order Value & Usage Limit */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <label className="font-bold text-on-surface">
+                    Minimum Order Value (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={formMinOrder}
+                    onChange={(e) => setFormMinOrder(e.target.value)}
+                    placeholder="e.g. 199 or 299"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary font-medium text-xs"
+                  />
+                  <span className="text-[10px] text-outline block">
+                    Customer must add this cart value to qualify
+                  </span>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-bold text-on-surface">
+                    Usage Limit (Max Orders)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formUsageLimit}
+                    onChange={(e) => setFormUsageLimit(e.target.value)}
+                    placeholder="e.g. 500 (Optional)"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none focus:ring-1 focus:ring-primary font-medium text-xs"
+                  />
+                  <span className="text-[10px] text-outline block">
+                    Total times this offer can be claimed storewide
+                  </span>
+                </div>
+              </div>
+
               {/* Validity Dates */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div className="space-y-1">
                   <label className="font-bold text-on-surface">Start Date</label>
                   <input
                     type="date"
                     value={formStartDate}
                     onChange={(e) => setFormStartDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none text-xs font-medium"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none text-xs font-medium"
                   />
                 </div>
                 <div className="space-y-1">
@@ -857,28 +969,28 @@ export const Discounts: React.FC = () => {
                     type="date"
                     value={formEndDate}
                     onChange={(e) => setFormEndDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container-low border border-surface-container outline-none text-xs font-medium"
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant/20 outline-none text-xs font-medium"
                   />
                 </div>
               </div>
 
               {/* Modal Action Buttons */}
-              <div className="pt-3 border-t border-surface-container flex items-center justify-end gap-2.5">
+              <div className="pt-2.5 border-t border-outline-variant/15 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container font-bold text-xs sm:text-sm cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-semibold text-xs cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-bold text-xs sm:text-sm shadow-md transition-all active:scale-[0.98] cursor-pointer disabled:opacity-70 flex items-center gap-1.5"
+                  className="px-4 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-bold text-xs shadow-xs transition-all active:scale-[0.98] cursor-pointer disabled:opacity-70 flex items-center gap-1.5"
                 >
                   {isSaving ? (
                     <>
-                      <span className="material-symbols-outlined text-[16px] animate-spin">
+                      <span className="material-symbols-outlined text-[15px] animate-spin">
                         progress_activity
                       </span>
                       <span>Saving...</span>

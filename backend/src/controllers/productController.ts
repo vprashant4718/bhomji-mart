@@ -94,7 +94,7 @@ export const getProducts = async (
     if (sort === 'popular') sortCriteria = { isPopular: -1, createdAt: -1 };
 
     const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 20));
+    const limitNum = Math.min(300, Math.max(1, parseInt(String(limit), 10) || 20));
     const skip = (pageNum - 1) * limitNum;
 
     const [products, total] = await Promise.all([

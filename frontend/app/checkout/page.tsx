@@ -53,10 +53,34 @@ export default function CheckoutPage() {
     discountValue: number;
   } | null>(null);
 
-  const availableQuickCoupons = [
-    { code: 'FRESH20', title: 'Flat ₹20 OFF on orders above ₹199' },
-    { code: 'WELCOME50', title: '10% OFF up to ₹50 on orders above ₹299' },
-  ];
+  const [availableQuickCoupons, setAvailableQuickCoupons] = useState<Array<{
+    code: string;
+    title: string;
+    minOrderValue?: number;
+  }>>([
+    { code: 'FRESH20', title: 'Flat 20% OFF on orders over ₹299', minOrderValue: 299 },
+    { code: 'WELCOME50', title: '₹50 Flat Instant Savings on First Order', minOrderValue: 399 },
+  ]);
+
+  useEffect(() => {
+    async function loadActiveCoupons() {
+      try {
+        const res = await api.getActivePromotions();
+        if (res.success && res.coupons && res.coupons.length > 0) {
+          setAvailableQuickCoupons(
+            res.coupons.map((c: any) => ({
+              code: c.code,
+              title: c.title,
+              minOrderValue: c.minOrderValue,
+            }))
+          );
+        }
+      } catch (err) {
+        // Fallback to presets
+      }
+    }
+    loadActiveCoupons();
+  }, []);
 
   // Delivery fee calculation
   const freeDeliveryThreshold = 500;

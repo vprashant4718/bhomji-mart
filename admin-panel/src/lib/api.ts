@@ -206,3 +206,30 @@ export const apiDeletePromotion = (id: string) =>
     method: 'DELETE',
   });
 
+// Banners & Merchandising
+export const apiGetAdminBanners = () => apiRequest('/admin/banners');
+
+export const apiGetAdminBannerById = (id: string) => apiRequest(`/admin/banners/${id}`);
+
+export const apiCreateBanner = (bannerData: any) =>
+  apiRequest('/admin/banners', {
+    method: 'POST',
+    body: JSON.stringify(bannerData),
+  });
+
+export const apiUpdateBanner = (id: string, bannerData: any) =>
+  apiRequest(`/admin/banners/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(bannerData),
+  });
+
+export const apiToggleBannerStatus = (id: string) =>
+  apiRequest(`/admin/banners/${id}/toggle`, {
+    method: 'PATCH',
+  });
+
+export const apiDeleteBanner = (id: string) =>
+  apiRequest(`/admin/banners/${id}`, {
+    method: 'DELETE',
+  });
+

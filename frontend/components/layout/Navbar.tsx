@@ -102,11 +102,11 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Main Navbar */}
-        <div className="h-20 w-full px-4 sm:px-8 flex items-center justify-between gap-space-md">
+        <div className="h-14 sm:h-16 md:h-20 w-full px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo & Delivery Location */}
-          <div className="flex items-center gap-space-lg">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="h-11 w-11 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden group-hover:scale-105 transition-transform p-0.5">
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+              <div className="h-9 w-9 sm:h-10 sm:w-10 md:h-11 md:w-11 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden group-hover:scale-105 transition-transform p-0.5">
                 <img
                   src={storeLogo}
                   alt={storeName}
@@ -117,10 +117,10 @@ export const Navbar: React.FC = () => {
                 />
               </div>
               <div className="flex flex-col">
-                <span className="font-headline-sm text-headline-sm text-primary tracking-tight leading-none font-bold">
+                <span className="font-headline text-sm sm:text-base md:text-headline-sm text-primary tracking-tight leading-none font-bold whitespace-nowrap">
                   {storeName}
                 </span>
-                <span className="font-label-sm text-label-sm text-secondary leading-none uppercase tracking-widest mt-1 font-semibold">
+                <span className="font-label-sm text-[8px] sm:text-[9px] md:text-label-sm text-secondary leading-none uppercase tracking-widest mt-0.5 font-semibold">
                   Grocery Express
                 </span>
               </div>
@@ -368,12 +368,12 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={openCartDrawer}
-              className="flex items-center gap-space-sm bg-primary text-on-primary hover:bg-primary-container px-space-md py-2.5 rounded-full shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-all active:scale-95"
+              className="flex items-center gap-1.5 sm:gap-2 bg-primary text-on-primary hover:bg-primary-container px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-full shadow-xs transition-all active:scale-95 shrink-0"
             >
-              <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
-              <div className="flex items-center gap-space-xs">
-                <span className="font-label-md text-label-md font-bold">₹{subtotal.toFixed(0)}</span>
-                <span className="bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-1.5 py-0.2 rounded-full font-bold">
+              <span className="material-symbols-outlined text-[18px] sm:text-[20px]">shopping_bag</span>
+              <div className="flex items-center gap-1">
+                <span className="font-label-md text-xs sm:text-sm font-bold">₹{subtotal.toFixed(0)}</span>
+                <span className="bg-secondary-container text-on-secondary-container font-label-sm text-[10px] sm:text-xs px-1.5 py-0.2 rounded-full font-bold">
                   {itemCount}
                 </span>
               </div>
@@ -384,31 +384,31 @@ export const Navbar: React.FC = () => {
         {/* Mobile Location Quick Bar */}
         <div
           onClick={openLocationModal}
-          className="md:hidden flex items-center justify-between px-4 py-1.5 bg-surface-container-low border-t border-surface-container text-xs cursor-pointer hover:bg-surface-container transition-colors"
+          className="md:hidden flex items-center justify-between px-3 py-1 bg-surface-container-low border-t border-surface-container text-[11px] cursor-pointer hover:bg-surface-container transition-colors"
         >
-          <div className="flex items-center gap-1.5 text-on-surface truncate">
-            <span className="material-symbols-outlined text-[16px] text-primary shrink-0">location_on</span>
-            <span className="text-on-surface-variant font-medium">Delivering to:</span>
-            <span className="font-bold truncate">{location.area || location.city}, {location.pincode}</span>
+          <div className="flex items-center gap-1.5 text-on-surface truncate min-w-0">
+            <span className="material-symbols-outlined text-[15px] text-primary shrink-0">location_on</span>
+            <span className="text-on-surface-variant font-medium shrink-0">Delivering to:</span>
+            <span className="font-bold truncate text-[11px]">{location.area || location.city}, {location.pincode}</span>
             {!location.isServiceable && (
-              <span className="text-[10px] bg-error-container text-on-error-container font-bold px-1.5 rounded-full">
+              <span className="text-[9px] bg-error-container text-on-error-container font-bold px-1.5 rounded-full shrink-0">
                 Unavailable
               </span>
             )}
           </div>
-          <span className="material-symbols-outlined text-[16px] text-primary shrink-0">expand_more</span>
+          <span className="material-symbols-outlined text-[15px] text-primary shrink-0">expand_more</span>
         </div>
 
         {/* Mobile Dedicated Search Bar */}
-        <div className="md:hidden px-3.5 py-1.5 bg-surface-container-lowest border-t border-surface-container">
+        <div className="md:hidden px-3 py-1 bg-surface-container-lowest border-t border-surface-container">
           <SearchBar isMobile className="w-full" />
         </div>
 
         {/* Sub-Aisles Horizontal Bar */}
-        <nav className="w-full px-4 sm:px-8 overflow-x-auto flex items-center gap-space-xs bg-surface-container-low/80 backdrop-blur-md h-11 border-t border-surface-container-high/40">
+        <nav className="w-full px-3 sm:px-6 md:px-8 overflow-x-auto no-scrollbar flex items-center gap-1.5 bg-surface-container-low/90 backdrop-blur-md h-9 sm:h-10 border-t border-surface-container-high/40">
           <Link
             href="/products"
-            className="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors"
+            className="whitespace-nowrap px-2.5 py-0.5 rounded-full font-label-sm text-xs text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors font-medium"
           >
             All Products
           </Link>
@@ -416,7 +416,7 @@ export const Navbar: React.FC = () => {
             <Link
               key={aisle.slug}
               href={`/products?category=${aisle.slug}`}
-              className="whitespace-nowrap px-space-md py-1 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors"
+              className="whitespace-nowrap px-2.5 py-0.5 rounded-full font-label-sm text-xs text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors font-medium"
             >
               {aisle.name}
             </Link>

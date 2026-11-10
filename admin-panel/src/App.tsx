@@ -12,6 +12,7 @@ import { Inventory } from './pages/Inventory';
 import { Customers } from './pages/Customers';
 import { Payments } from './pages/Payments';
 import { Discounts } from './pages/Discounts';
+import { Banners } from './pages/Banners';
 import { Settings } from './pages/Settings';
 
 const AdminApp: React.FC = () => {
@@ -51,6 +52,7 @@ const AdminApp: React.FC = () => {
       )}
       {currentTab === 'categories' && <Categories />}
       {currentTab === 'discounts' && <Discounts />}
+      {currentTab === 'banners' && <Banners />}
       {currentTab === 'inventory' && <Inventory />}
       {currentTab === 'customers' && <Customers />}
       {currentTab === 'payments' && <Payments />}

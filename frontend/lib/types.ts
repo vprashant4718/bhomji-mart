@@ -7,6 +7,26 @@ export interface Category {
   description?: string;
   displayOrder: number;
   isActive: boolean;
+  productCount?: number;
+}
+
+export interface Banner {
+  _id: string;
+  title: string;
+  subtitle?: string;
+  badgeText?: string;
+  badgeIcon?: string;
+  image: string;
+  imageAlt?: string;
+  primaryCtaText?: string;
+  primaryCtaLink?: string;
+  secondaryCtaText?: string;
+  secondaryCtaLink?: string;
+  bgGradient?: string;
+  displayOrder: number;
+  isActive: boolean;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface Product {
@@ -27,6 +47,8 @@ export interface Product {
   stockQuantity: number;
   isActive: boolean;
   isPopular: boolean;
+  isDailyEssential?: boolean;
+  isFeatured?: boolean;
   campaign?: {
     id: string;
     title: string;
@@ -40,6 +62,23 @@ export interface Product {
     endDate?: string;
   };
   createdAt: string;
+}
+
+export interface HomepageFeedResponse {
+  success: boolean;
+  banners: Banner[];
+  categories: Category[];
+  sections: {
+    bestsellers: Product[];
+    dailyEssentials: Product[];
+    deals: Product[];
+    freshArrivals: Product[];
+    categoryShelves: {
+      category: Category;
+      products: Product[];
+    }[];
+    buyAgain: Product[];
+  };
 }
 
 export interface CartItem {

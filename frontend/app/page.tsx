@@ -4,76 +4,173 @@ import React, { useEffect, useState } from 'react';
 import { HeroCarousel } from '../components/home/HeroCarousel';
 import { CategoryGrid } from '../components/home/CategoryGrid';
 import { CategoryProductSections } from '../components/home/CategoryProductSections';
-import { TrustPillars } from '../components/home/TrustPillars';
+import { ProductShelf } from '../components/home/ProductShelf';
+import { DealsShelf } from '../components/home/DealsShelf';
 import { api } from '../lib/api';
-import { Category, Product } from '../lib/types';
+import { HomepageFeedResponse } from '../lib/types';
 
 export default function HomePage() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [feed, setFeed] = useState<HomepageFeedResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    async function loadData() {
+    let isMounted = true;
+
+    async function loadHomepage() {
       try {
-        const [catRes, prodRes] = await Promise.allSettled([
-          api.getCategories(),
-          api.getProducts({ limit: 120 }),
-        ]);
-
-        if (catRes.status === 'fulfilled' && catRes.value.success) {
-          setCategories(catRes.value.categories || []);
-        }
-
-        if (prodRes.status === 'fulfilled' && prodRes.value.success) {
-          setAllProducts(prodRes.value.products || []);
+        const res = await api.getHomepageFeed();
+        if (isMounted && res.success) {
+          setFeed(res);
         }
       } catch (err) {
-        console.error('Error loading homepage data:', err);
+        console.error('Error loading homepage feed:', err);
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     }
 
-    loadData();
+    loadHomepage();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  return (
-    <div className="w-full px-4 sm:px-8 flex flex-col space-y-2">
-      {/* 1. Hero Promotional Carousel */}
-      <HeroCarousel />
+  if (isLoading) {
+    return (
+      <div className="w-full px-3 sm:px-6 md:px-8 py-6 space-y-6">
+        {/* Banner Skeleton */}
+        <div className="w-full h-48 sm:h-72 rounded-3xl bg-surface-container-low animate-pulse" />
 
-      {/* 2. Category Quick Explorer / Aisle Directory */}
+        {/* Categories Skeleton */}
+        <div className="space-y-3">
+          <div className="h-6 w-40 bg-surface-container rounded animate-pulse" />
+          <div className="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <div key={i} className="h-24 rounded-2xl bg-surface-container-low animate-pulse" />
+            ))}
+          </div>
+        </div>
+
+        {/* Product Shelf Skeleton */}
+        <div className="space-y-4 pt-4">
+          <div className="h-7 w-60 bg-surface-container rounded animate-pulse" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="h-64 rounded-2xl bg-surface-container-low animate-pulse" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const sections = feed?.sections;
+  const categories = feed?.categories || [];
+  const banners = feed?.banners || [];
+
+  const hasAnyProducts =
+    (sections?.bestsellers && sections.bestsellers.length > 0) ||
+    (sections?.dailyEssentials && sections.dailyEssentials.length > 0) ||
+    (sections?.categoryShelves && sections.categoryShelves.length > 0) ||
+    (sections?.deals && sections.deals.length > 0);
+
+  return (
+    <div className="w-full px-3 sm:px-6 md:px-8 flex flex-col space-y-2">
+      {/* SECTION 2: Quick Grocery Categories (Aisle Directory) */}
       <CategoryGrid categories={categories} />
 
-      {/* 3. Products Grouped by Category with 'See All' CTA & Next Category */}
-      {isLoading ? (
-        <div className="py-20 flex flex-col items-center justify-center text-on-surface-variant">
-          <span className="material-symbols-outlined text-[36px] text-primary animate-spin mb-2">
-            progress_activity
-          </span>
-          <p className="font-label-md text-label-md">Fetching freshest groceries...</p>
-        </div>
-      ) : allProducts.length > 0 ? (
-        <CategoryProductSections
-          categories={categories}
-          products={allProducts}
-          isLoading={isLoading}
+      {/* SECTION 3: Promotional Banner Carousel */}
+      <HeroCarousel banners={banners} />
+
+      {/* SECTION 9: Buy Again (Rendered prominently if customer has past purchases) */}
+      {sections?.buyAgain && sections.buyAgain.length > 0 && (
+        <ProductShelf
+          id="buy-again-shelf"
+          badgeText="Personalized Picks"
+          badgeIcon="history"
+          title="Buy Again"
+          subtitle="Quickly reorder everyday staples from your recent shopping baskets"
+          products={sections.buyAgain}
+          viewAllLink="/orders"
+          viewAllText="Order History"
+          maxDisplay={6}
+          highlightTheme="amber"
         />
-      ) : (
+      )}
+
+      {/* SECTION 4: Bestsellers / Most Loved Products */}
+      {sections?.bestsellers && sections.bestsellers.length > 0 && (
+        <ProductShelf
+          id="bestsellers-shelf"
+          badgeText="Customer Favorites"
+          badgeIcon="award_star"
+          title="Bestsellers — Most Loved Products"
+          subtitle="Top rated groceries and high-demand daily essentials loved by Bhomji Mart customers"
+          products={sections.bestsellers}
+          viewAllLink="/products?isPopular=true"
+          viewAllText="View All Bestsellers"
+          maxDisplay={6}
+          highlightTheme="default"
+        />
+      )}
+
+      {/* SECTION 5: Everyday Essentials */}
+      {sections?.dailyEssentials && sections.dailyEssentials.length > 0 && (
+        <ProductShelf
+          id="daily-essentials-shelf"
+          badgeText="Kitchen Staples"
+          badgeIcon="kitchen"
+          title="Everyday Essentials"
+          subtitle="Fresh milk, artisan breads, unpolished dals, premium rice, and pure cooking oils"
+          products={sections.dailyEssentials}
+          viewAllLink="/products?category=atta-rice-dals"
+          viewAllText="Shop All Essentials"
+          maxDisplay={6}
+          highlightTheme="emerald"
+        />
+      )}
+
+      {/* SECTION 6: Deals & Savings (Deals You Don't Want to Miss) */}
+      {sections?.deals && sections.deals.length > 0 && (
+        <DealsShelf products={sections.deals} />
+      )}
+
+      {/* SECTION 7: Shop by Category Shelves (Solves 100-limit clamp, independent category shelves) */}
+      {sections?.categoryShelves && sections.categoryShelves.length > 0 && (
+        <CategoryProductSections shelves={sections.categoryShelves} />
+      )}
+
+      {/* SECTION 8: Fresh Arrivals */}
+      {sections?.freshArrivals && sections.freshArrivals.length > 0 && (
+        <ProductShelf
+          id="fresh-arrivals-shelf"
+          badgeText="Fresh in Store"
+          badgeIcon="new_releases"
+          title="Fresh Arrivals"
+          subtitle="Newly harvested farm produce, seasonal fruits, and fresh store arrivals"
+          products={sections.freshArrivals}
+          viewAllLink="/products?sort=newest"
+          viewAllText="Explore New Additions"
+          maxDisplay={6}
+          highlightTheme="blue"
+        />
+      )}
+
+      {/* Catalog Empty State Fallback */}
+      {!hasAnyProducts && (
         <div className="bg-surface-container-lowest rounded-2xl border border-surface-container p-8 text-center my-8 shadow-xs">
           <span className="material-symbols-outlined text-[32px] text-primary mx-auto mb-2">
             storefront
           </span>
           <h3 className="font-headline-sm text-headline-sm text-on-surface">Store Catalog Initializing</h3>
           <p className="font-body-sm text-body-sm text-on-surface-variant max-w-md mx-auto mt-1">
-            Products added by the admin will automatically show up here.
+            Products added by the store manager will automatically appear here.
           </p>
         </div>
       )}
-
-      {/* 4. Trust Pillars & Physical Store Map Strip */}
-      <TrustPillars />
     </div>
   );
 }

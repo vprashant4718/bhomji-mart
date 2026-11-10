@@ -305,10 +305,22 @@ export const getActiveStorePromotions = async (
 ): Promise<void> => {
   try {
     const campaigns = await getActiveCampaigns();
+    const now = new Date();
+    const coupons = await Promotion.find({
+      type: 'COUPON',
+      isActive: true,
+      startDate: { $lte: now },
+      $or: [{ endDate: { $exists: false } }, { endDate: null }, { endDate: { $gte: now } }],
+    })
+      .select('code title description discountType discountValue maxDiscountAmount minOrderValue badgeText')
+      .sort({ minOrderValue: 1 })
+      .lean();
+
     res.status(200).json({
       success: true,
       count: campaigns.length,
       campaigns,
+      coupons,
     });
   } catch (error) {
     next(error);

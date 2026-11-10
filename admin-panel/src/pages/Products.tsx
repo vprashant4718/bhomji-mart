@@ -385,9 +385,21 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
                             )}
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <span className="text-xs font-semibold text-on-surface truncate max-w-xs block">
-                              {p.name}
-                            </span>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-xs font-semibold text-on-surface truncate max-w-xs block">
+                                {p.name}
+                              </span>
+                              {p.isPopular && (
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">
+                                  ★ Bestseller
+                                </span>
+                              )}
+                              {p.isDailyEssential && (
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">
+                                  Essential
+                                </span>
+                              )}
+                            </div>
                             <span className="text-[10px] text-on-surface-variant font-mono">
                               {p.unit} • SKU: {p.slug}
                             </span>
