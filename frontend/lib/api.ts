@@ -1,4 +1,13 @@
-import { HomepageFeedResponse, Banner, Product } from './types';
+import {
+  HomepageFeedResponse,
+  Banner,
+  Product,
+  DeliveryLocation,
+  LocationSuggestion,
+  SearchProductsResponse,
+  SearchSuggestionsResponse,
+  TrendingSearchesResponse,
+} from './types';
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
@@ -241,8 +250,36 @@ export const api = {
       success: boolean;
       products: any[];
       pagination: { total: number; page: number; limit: number; pages: number };
+      correctedQuery?: string;
+      didYouMean?: string;
+      availableBrands?: string[];
+      availableCategories?: { _id: string; name: string; slug: string; count: number }[];
+      priceRange?: { min: number; max: number };
     }>(`/products${query}`, { method: 'GET' });
   },
+
+  // Intelligent Search Engine APIs
+  searchProducts: (params?: Record<string, any>) => {
+    const query = params
+      ? '?' +
+        Object.entries(params)
+          .filter(([_, v]) => v !== undefined && v !== null && v !== '')
+          .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+          .join('&')
+      : '';
+    return request<SearchProductsResponse>(`/products/search${query}`, { method: 'GET' });
+  },
+
+  getSearchSuggestions: (q: string, limit = 6) =>
+    request<SearchSuggestionsResponse>(
+      `/products/search/suggestions?q=${encodeURIComponent(q)}&limit=${limit}`,
+      { method: 'GET' }
+    ),
+
+  getTrendingSearches: () =>
+    request<TrendingSearchesResponse>('/products/search/trending', {
+      method: 'GET',
+    }),
 
   getProductBySlugOrId: (idOrSlug: string) =>
     request<{ success: boolean; product: any }>(`/products/${idOrSlug}`, {
@@ -260,6 +297,39 @@ export const api = {
       '/orders/validate-pincode',
       { method: 'POST', data: { pincode } }
     ),
+
+  // Location & Serviceability (Backend Geocoding & Store Coverage)
+  reverseGeocode: (latitude: number, longitude: number, accuracy?: number) =>
+    request<{
+      success: boolean;
+      location: DeliveryLocation;
+      isServiceable: boolean;
+      serviceablePincodes?: string[];
+      message: string;
+    }>('/location/reverse-geocode', {
+      method: 'POST',
+      data: { latitude, longitude, accuracy },
+    }),
+
+  searchLocation: (query: string) =>
+    request<{
+      success: boolean;
+      suggestions: LocationSuggestion[];
+    }>('/location/search', {
+      method: 'POST',
+      data: { query },
+    }),
+
+  checkLocationServiceability: (pincode: string, latitude?: number, longitude?: number) =>
+    request<{
+      success: boolean;
+      pincode: string;
+      isServiceable: boolean;
+      message: string;
+    }>('/location/check-serviceability', {
+      method: 'POST',
+      data: { pincode, latitude, longitude },
+    }),
 
   // Orders & Cart
   getCheckoutSummary: (

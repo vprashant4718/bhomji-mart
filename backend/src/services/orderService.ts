@@ -14,16 +14,40 @@ export const getStoreSettings = async (): Promise<ISettings> => {
       minimumOrderValue: 100,
       deliveryCharge: 25,
       freeDeliveryThreshold: 500,
-      serviceablePincodes: [
-        '302026', '302001', '302002', '302003', '302004', '302005', '302006',
+      serviceablePincodes: ['302026'],
+      isStoreOpen: true,
+      supportHours: '8:00 AM - 9:00 PM',
+      openingTime: '07:00 AM',
+      closingTime: '10:00 PM',
+      isCodEnabled: true,
+      isRazorpayEnabled: true,
+    });
+  } else {
+    // Automatically purge legacy unconfigured seed pincodes (e.g. 560038, 400001, 302001)
+    // so only admin-configured pincodes (strictly starting with Mahapura 302026) are allowed
+    const hasLegacySeed =
+      settings.serviceablePincodes.includes('560038') ||
+      settings.serviceablePincodes.includes('400001');
+
+    if (hasLegacySeed) {
+      const legacyDummyList = new Set([
+        '302001', '302002', '302003', '302004', '302005', '302006',
         '302011', '302012', '302015', '302017', '302018', '302019', '302020',
         '302021', '302022', '302023', '302024', '302025', '302027', '302028',
         '302029', '302030', '302031', '302032', '302033', '302034', '302039',
         '560038', '560001', '560025', '560034', '560008', '560075', '110001', '400001'
-      ],
-      isStoreOpen: true,
-      supportHours: '8:00 AM - 9:00 PM',
-    });
+      ]);
+      const customPincodes = settings.serviceablePincodes.filter((p) => !legacyDummyList.has(p));
+      settings.serviceablePincodes = Array.from(new Set(['302026', ...customPincodes]));
+      await settings.save();
+    } else {
+      // Ensure existing pincodes array has no duplicates
+      const uniquePins = Array.from(new Set(settings.serviceablePincodes));
+      if (uniquePins.length !== settings.serviceablePincodes.length) {
+        settings.serviceablePincodes = uniquePins;
+        await settings.save();
+      }
+    }
   }
   return settings;
 };

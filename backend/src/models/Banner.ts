@@ -2,15 +2,16 @@ import mongoose, { Document, Schema, Model } from 'mongoose';
 
 export interface IBanner extends Document {
   title: string;
-  subtitle?: string;
-  badgeText?: string;
-  badgeIcon?: string;
   image: string;
   imageAlt?: string;
+  link?: string;
   primaryCtaText?: string;
   primaryCtaLink?: string;
   secondaryCtaText?: string;
   secondaryCtaLink?: string;
+  subtitle?: string;
+  badgeText?: string;
+  badgeIcon?: string;
   bgGradient?: string;
   displayOrder: number;
   isActive: boolean;
@@ -52,6 +53,11 @@ const bannerSchema = new Schema<IBanner>(
       type: String,
       trim: true,
       default: 'Promotional Banner',
+    },
+    link: {
+      type: String,
+      trim: true,
+      default: '/products',
     },
     primaryCtaText: {
       type: String,

@@ -1,26 +1,54 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { useLocation } from '../../context/LocationContext';
 import { api } from '../../lib/api';
 
 export default function CartPage() {
   const router = useRouter();
   const { items, itemCount, subtotal, updateQuantity, removeFromCart, clearCart, addToCart } = useCart();
   const { user } = useAuth();
+  const { isLocationSelected, location, openLocationModal } = useLocation();
 
-  const [pincode, setPincode] = useState('560038');
+  const [pincode, setPincode] = useState(location?.pincode || '');
   const [pincodeMessage, setPincodeMessage] = useState<string | null>(null);
-  const [isServiceable, setIsServiceable] = useState<boolean | null>(true);
+  const [isServiceable, setIsServiceable] = useState<boolean | null>(
+    isLocationSelected && location ? location.isServiceable : null
+  );
   const [isCheckingPincode, setIsCheckingPincode] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
   const [instructionText, setInstructionText] = useState('');
 
-  const freeDeliveryThreshold = 500;
-  const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : 40;
+  const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState(500);
+  const [deliveryCharge, setDeliveryCharge] = useState(25);
+
+  useEffect(() => {
+    if (location?.pincode) {
+      setPincode(location.pincode);
+      setIsServiceable(location.isServiceable);
+    }
+  }, [location]);
+
+  useEffect(() => {
+    api.getSettings()
+      .then((res) => {
+        if (res.success && res.settings) {
+          if (typeof res.settings.freeDeliveryThreshold === 'number') {
+            setFreeDeliveryThreshold(res.settings.freeDeliveryThreshold);
+          }
+          if (typeof res.settings.deliveryCharge === 'number') {
+            setDeliveryCharge(res.settings.deliveryCharge);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : deliveryCharge;
   const packagingFee = items.length > 0 ? 10 : 0;
   const total = subtotal + deliveryFee + packagingFee;
   const remainingForFree = Math.max(0, freeDeliveryThreshold - subtotal);
@@ -49,6 +77,10 @@ export default function CartPage() {
   const handleProceedToCheckout = () => {
     if (!user) {
       router.push('/login?redirect=/checkout');
+      return;
+    }
+    if (!isLocationSelected) {
+      openLocationModal();
       return;
     }
     router.push('/checkout');

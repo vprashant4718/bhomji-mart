@@ -11,6 +11,7 @@ import uploadRoutes from './uploadRoutes.js';
 import notificationRoutes from './notificationRoutes.js';
 import promotionRoutes from './promotionRoutes.js';
 import homepageRoutes from './homepageRoutes.js';
+import locationRoutes from './locationRoutes.js';
 
 const apiRouter = Router();
 
@@ -26,5 +27,6 @@ apiRouter.use('/upload', uploadRoutes);
 apiRouter.use('/notifications', notificationRoutes);
 apiRouter.use('/promotions', promotionRoutes);
 apiRouter.use('/homepage', homepageRoutes);
+apiRouter.use('/location', locationRoutes);
 
 export default apiRouter;

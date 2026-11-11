@@ -7,6 +7,7 @@ export interface ICategory extends Document {
   icon?: string;
   image?: string;
   description?: string;
+  aliases?: string[];
   displayOrder: number;
   isActive: boolean;
   createdAt: Date;
@@ -40,6 +41,10 @@ const categorySchema = new Schema<ICategory>(
       type: String,
       trim: true,
       maxlength: [500, 'Description cannot exceed 500 characters'],
+    },
+    aliases: {
+      type: [String],
+      default: [],
     },
     displayOrder: {
       type: Number,

@@ -48,12 +48,7 @@ export const Settings: React.FC = () => {
   const [minOrderValue, setMinOrderValue] = useState('150');
 
   const [serviceablePincodes, setServiceablePincodes] = useState<string[]>([
-    '560038',
-    '560008',
-    '560075',
-    '560001',
-    '560025',
-    '560071',
+    '302026',
   ]);
   const [newPincode, setNewPincode] = useState('');
 

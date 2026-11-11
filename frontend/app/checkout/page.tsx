@@ -21,7 +21,7 @@ export default function CheckoutPage() {
   const { user, isLoading: isAuthLoading } = useAuth();
   const { items, subtotal, clearCart } = useCart();
   const { showToast } = useToast();
-  const { location } = useLocation();
+  const { location, isLocationSelected, openLocationModal } = useLocation();
 
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
@@ -31,9 +31,9 @@ export default function CheckoutPage() {
     phone: '',
     streetAddress: '',
     landmark: '',
-    pincode: location.pincode || '302026',
-    city: location.city || 'Jaipur',
-    state: 'Rajasthan',
+    pincode: location?.pincode || '',
+    city: location?.city || 'Jaipur',
+    state: location?.state || 'Rajasthan',
   });
 
   const [deliveryInstructions, setDeliveryInstructions] = useState('');
@@ -57,10 +57,7 @@ export default function CheckoutPage() {
     code: string;
     title: string;
     minOrderValue?: number;
-  }>>([
-    { code: 'FRESH20', title: 'Flat 20% OFF on orders over ₹299', minOrderValue: 299 },
-    { code: 'WELCOME50', title: '₹50 Flat Instant Savings on First Order', minOrderValue: 399 },
-  ]);
+  }>>([]);
 
   useEffect(() => {
     async function loadActiveCoupons() {
@@ -74,9 +71,11 @@ export default function CheckoutPage() {
               minOrderValue: c.minOrderValue,
             }))
           );
+        } else {
+          setAvailableQuickCoupons([]);
         }
       } catch (err) {
-        // Fallback to presets
+        setAvailableQuickCoupons([]);
       }
     }
     loadActiveCoupons();
@@ -193,10 +192,26 @@ export default function CheckoutPage() {
       return;
     }
 
+    const selectedAddr = addresses.find((a) => a._id === selectedAddressId);
+    const pinToCheck = selectedAddr ? selectedAddr.pincode : newAddress.pincode;
+
+    if (!pinToCheck || !/^\d{6}$/.test(pinToCheck.trim())) {
+      setError('Please provide a valid 6-digit postal pincode for delivery.');
+      return;
+    }
+
     setIsPlacingOrder(true);
     setError(null);
 
     try {
+      // Validate pincode delivery serviceability before order placement
+      const servRes = await api.checkLocationServiceability(pinToCheck.trim()).catch(() => null);
+      if (servRes && !servRes.isServiceable) {
+        setError(`Sorry, we do not deliver to pincode ${pinToCheck} yet. Please change your delivery address.`);
+        setIsPlacingOrder(false);
+        return;
+      }
+
       const fullInstructions = deliveryInstructions
         ? `Grocery Mart Direct Delivery (30–45 mins). Instructions: ${deliveryInstructions}`.trim()
         : 'Grocery Mart Direct Delivery (30–45 mins)';

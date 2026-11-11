@@ -141,13 +141,37 @@ export const createOrder = async (
         recipientName: savedAddress.recipientName,
         phone: savedAddress.phone,
         streetAddress: savedAddress.streetAddress,
+        houseNo: savedAddress.houseNo,
+        building: savedAddress.building,
+        locality: savedAddress.locality,
         landmark: savedAddress.landmark,
+        formattedAddress: savedAddress.formattedAddress,
         pincode: savedAddress.pincode,
         city: savedAddress.city,
         state: savedAddress.state,
+        latitude: savedAddress.latitude,
+        longitude: savedAddress.longitude,
+        accuracy: savedAddress.accuracy,
+        deliveryInstructions: savedAddress.deliveryInstructions || notes,
       };
     } else if (shippingAddress) {
-      finalAddress = shippingAddress;
+      finalAddress = {
+        recipientName: shippingAddress.recipientName,
+        phone: shippingAddress.phone,
+        streetAddress: shippingAddress.streetAddress,
+        houseNo: shippingAddress.houseNo,
+        building: shippingAddress.building,
+        locality: shippingAddress.locality,
+        landmark: shippingAddress.landmark,
+        formattedAddress: shippingAddress.formattedAddress,
+        pincode: shippingAddress.pincode,
+        city: shippingAddress.city || 'Jaipur',
+        state: shippingAddress.state || 'Rajasthan',
+        latitude: shippingAddress.latitude,
+        longitude: shippingAddress.longitude,
+        accuracy: shippingAddress.accuracy,
+        deliveryInstructions: shippingAddress.deliveryInstructions || notes,
+      };
     } else {
       res.status(400).json({
         success: false,

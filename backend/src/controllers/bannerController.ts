@@ -7,8 +7,9 @@ export const DEFAULT_BANNERS = [
     subtitle: 'Handpicked at sunrise from regional certified organic growers right to your doorstep. Crisp greens, juicy fruits, and daily kitchen staples.',
     badgeText: '100% Certified Organic & Local Growers',
     badgeIcon: 'eco',
-    image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=1000&auto=format&fit=crop&q=80',
+    image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&h=500&fit=crop&q=80',
     imageAlt: 'Farm fresh produce composition',
+    link: '/products?category=fruits-vegetables',
     primaryCtaText: 'Shop Fresh Produce',
     primaryCtaLink: '/products?category=fruits-vegetables',
     secondaryCtaText: "Browse Today's Deals",
@@ -22,8 +23,9 @@ export const DEFAULT_BANNERS = [
     subtitle: 'Pure Desi Cow Milk, golden Bilona Ghee, fresh soft malai paneer, artisanal sandwich breads, and country eggs delivered every morning.',
     badgeText: 'Pure A2 Cow Milk & Sunrise Bakery',
     badgeIcon: 'egg_alt',
-    image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=1000&auto=format&fit=crop&q=80',
+    image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=1600&h=500&fit=crop&q=80',
     imageAlt: 'Fresh milk and artisanal bakery products',
+    link: '/products?category=dairy-bread-eggs',
     primaryCtaText: 'Explore Dairy & Bread',
     primaryCtaLink: '/products?category=dairy-bread-eggs',
     secondaryCtaText: 'Morning Essentials',
@@ -37,8 +39,9 @@ export const DEFAULT_BANNERS = [
     subtitle: 'Chakki-fresh whole wheat flour, aged fragrant Basmati rice, unpolished high-protein pulses, and cold-pressed cooking oils for healthy everyday cooking.',
     badgeText: 'Pantry Super Savings • Up to 25% OFF',
     badgeIcon: 'grain',
-    image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=1000&auto=format&fit=crop&q=80',
+    image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=1600&h=500&fit=crop&q=80',
     imageAlt: 'High quality grains and pulses staples',
+    link: '/products?category=atta-rice-dals',
     primaryCtaText: 'Stock Your Pantry',
     primaryCtaLink: '/products?category=atta-rice-dals',
     secondaryCtaText: 'View Staples & Oils',
@@ -52,8 +55,9 @@ export const DEFAULT_BANNERS = [
     subtitle: 'Artisanal cookies, roasted makhanas, imported chocolates, refreshing juices, and instant ramen ready to satisfy hunger anytime.',
     badgeText: 'Snack Station • Buy 2 Get 1 Free',
     badgeIcon: 'cookie',
-    image: 'https://images.unsplash.com/photo-1621996346565-e3d5d6281699?w=1000&auto=format&fit=crop&q=80',
+    image: 'https://images.unsplash.com/photo-1621996346565-e3d5d6281699?w=1600&h=500&fit=crop&q=80',
     imageAlt: 'Evening tea and tasty snack items',
+    link: '/products?category=snacks-munchies',
     primaryCtaText: 'Grab Quick Bites',
     primaryCtaLink: '/products?category=snacks-munchies',
     secondaryCtaText: 'Beverages & Sips',
@@ -143,7 +147,13 @@ export const createAdminBanner = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const banner = await Banner.create(req.body);
+    const bannerData = { ...req.body };
+    if (bannerData.link && !bannerData.primaryCtaLink) {
+      bannerData.primaryCtaLink = bannerData.link;
+    } else if (bannerData.primaryCtaLink && !bannerData.link) {
+      bannerData.link = bannerData.primaryCtaLink;
+    }
+    const banner = await Banner.create(bannerData);
     res.status(201).json({
       success: true,
       message: 'Banner created successfully',
@@ -162,7 +172,13 @@ export const updateAdminBanner = async (
 ): Promise<void> => {
   try {
     const { id } = req.params;
-    const banner = await Banner.findByIdAndUpdate(id, req.body, {
+    const bannerData = { ...req.body };
+    if (bannerData.link && !bannerData.primaryCtaLink) {
+      bannerData.primaryCtaLink = bannerData.link;
+    } else if (bannerData.primaryCtaLink && !bannerData.link) {
+      bannerData.link = bannerData.primaryCtaLink;
+    }
+    const banner = await Banner.findByIdAndUpdate(id, bannerData, {
       new: true,
       runValidators: true,
     });

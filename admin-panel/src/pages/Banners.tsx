@@ -11,28 +11,23 @@ import {
 interface BannerItem {
   _id: string;
   title: string;
-  subtitle?: string;
-  badgeText?: string;
-  badgeIcon?: string;
   image: string;
   imageAlt?: string;
-  primaryCtaText?: string;
+  link?: string;
   primaryCtaLink?: string;
-  secondaryCtaText?: string;
-  secondaryCtaLink?: string;
-  bgGradient?: string;
   displayOrder: number;
   isActive: boolean;
-  startDate?: string;
-  endDate?: string;
   createdAt: string;
 }
 
-const GRADIENT_OPTIONS = [
-  { label: 'Emerald Forest', value: 'from-primary-container via-primary to-emerald-950' },
-  { label: 'Deep Mint', value: 'from-emerald-900 via-primary to-primary-container' },
-  { label: 'Pantry Ochre', value: 'from-emerald-950 via-secondary to-primary' },
-  { label: 'Midnight Teal', value: 'from-primary via-emerald-900 to-emerald-950' },
+const LINK_PRESETS = [
+  { label: 'All Products', value: '/products' },
+  { label: 'Fruits & Veggies', value: '/products?category=fruits-vegetables' },
+  { label: 'Dairy & Breads', value: '/products?category=dairy-bread-eggs' },
+  { label: 'Atta, Rice & Dals', value: '/products?category=atta-rice-dals' },
+  { label: 'Snacks & Munchies', value: '/products?category=snacks-munchies' },
+  { label: 'Oils & Masalas', value: '/products?category=oils-masalas' },
+  { label: 'Trending Deals', value: '/products?isPopular=true' },
 ];
 
 export const Banners: React.FC = () => {
@@ -43,17 +38,9 @@ export const Banners: React.FC = () => {
 
   // Form State
   const [title, setTitle] = useState('');
-  const [subtitle, setSubtitle] = useState('');
-  const [badgeText, setBadgeText] = useState('');
-  const [badgeIcon, setBadgeIcon] = useState('local_offer');
   const [image, setImage] = useState('');
-  const [imageAlt, setImageAlt] = useState('');
-  const [primaryCtaText, setPrimaryCtaText] = useState('Shop Now');
-  const [primaryCtaLink, setPrimaryCtaLink] = useState('/products');
-  const [secondaryCtaText, setSecondaryCtaText] = useState('');
-  const [secondaryCtaLink, setSecondaryCtaLink] = useState('');
-  const [bgGradient, setBgGradient] = useState(GRADIENT_OPTIONS[0].value);
-  const [displayOrder, setDisplayOrder] = useState(0);
+  const [link, setLink] = useState('/products');
+  const [displayOrder, setDisplayOrder] = useState(1);
   const [isActive, setIsActive] = useState(true);
 
   const [saving, setSaving] = useState(false);
@@ -83,16 +70,8 @@ export const Banners: React.FC = () => {
   const handleOpenCreate = () => {
     setEditingBanner(null);
     setTitle('');
-    setSubtitle('');
-    setBadgeText('');
-    setBadgeIcon('local_offer');
-    setImage('https://images.unsplash.com/photo-1542838132-92c53300491e?w=1000&auto=format&fit=crop&q=80');
-    setImageAlt('Promotional Grocery Banner');
-    setPrimaryCtaText('Shop Now');
-    setPrimaryCtaLink('/products');
-    setSecondaryCtaText('');
-    setSecondaryCtaLink('');
-    setBgGradient(GRADIENT_OPTIONS[0].value);
+    setImage('https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&h=500&fit=crop&q=80');
+    setLink('/products');
     setDisplayOrder(banners.length + 1);
     setIsActive(true);
     setError(null);
@@ -102,17 +81,9 @@ export const Banners: React.FC = () => {
   const handleOpenEdit = (banner: BannerItem) => {
     setEditingBanner(banner);
     setTitle(banner.title);
-    setSubtitle(banner.subtitle || '');
-    setBadgeText(banner.badgeText || '');
-    setBadgeIcon(banner.badgeIcon || 'local_offer');
     setImage(banner.image);
-    setImageAlt(banner.imageAlt || '');
-    setPrimaryCtaText(banner.primaryCtaText || 'Shop Now');
-    setPrimaryCtaLink(banner.primaryCtaLink || '/products');
-    setSecondaryCtaText(banner.secondaryCtaText || '');
-    setSecondaryCtaLink(banner.secondaryCtaLink || '');
-    setBgGradient(banner.bgGradient || GRADIENT_OPTIONS[0].value);
-    setDisplayOrder(banner.displayOrder || 0);
+    setLink(banner.link || banner.primaryCtaLink || '/products');
+    setDisplayOrder(banner.displayOrder || 1);
     setIsActive(banner.isActive);
     setError(null);
     setModalOpen(true);
@@ -130,7 +101,7 @@ export const Banners: React.FC = () => {
         setImage(res.url);
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to upload banner image.');
+      setError(err.message || 'Failed to upload poster image.');
     } finally {
       setUploadingImage(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -139,30 +110,30 @@ export const Banners: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!image.trim()) {
+      setError('Banner image is required');
+      return;
+    }
+
     setError(null);
     setSuccessMsg(null);
     setSaving(true);
 
     try {
+      const destinationLink = link.trim() || '/products';
       const payload = {
-        title,
-        subtitle,
-        badgeText,
-        badgeIcon,
-        image,
-        imageAlt: imageAlt || title,
-        primaryCtaText,
-        primaryCtaLink,
-        secondaryCtaText: secondaryCtaText.trim() || undefined,
-        secondaryCtaLink: secondaryCtaLink.trim() || undefined,
-        bgGradient,
-        displayOrder: Number(displayOrder),
+        title: title.trim() || 'Promotional Poster',
+        image: image.trim(),
+        imageAlt: title.trim() || 'Bhomji Mart Promotional Offer',
+        link: destinationLink,
+        primaryCtaLink: destinationLink,
+        displayOrder: Number(displayOrder) || 1,
         isActive,
       };
 
       if (editingBanner) {
         await apiUpdateBanner(editingBanner._id, payload);
-        setSuccessMsg('Banner updated successfully.');
+        setSuccessMsg('Banner poster updated successfully.');
       } else {
         await apiCreateBanner(payload);
         setSuccessMsg('New promotional banner created successfully.');
@@ -206,26 +177,26 @@ export const Banners: React.FC = () => {
   return (
     <div className="flex flex-col gap-4 sm:gap-6 pb-12 w-full animate-in fade-in">
       {/* 1. Header Bar */}
-      <header className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-outline-variant/20 pb-4">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline-variant/20 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[20px] text-primary">view_carousel</span>
+            <span className="material-symbols-outlined text-[22px] text-primary">view_carousel</span>
             <h1 className="text-base sm:text-lg font-bold text-on-surface tracking-tight">
-              Homepage Hero &amp; Promotional Banners
+              Homepage Carousel Posters (16:5 / 15:5)
             </h1>
           </div>
           <p className="text-xs text-on-surface-variant max-w-2xl mt-0.5">
-            Curate carousel slides, promotional headline banners, badges, and shopping destination links for Bhomji Mart customers.
+            Manage custom designed advertisement posters created by mart staff. Each poster links to a category or search page without any HTML buttons or overlays.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95 shrink-0"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95 shrink-0 self-start sm:self-auto"
         >
-          <span className="material-symbols-outlined text-[16px]">add_photo_alternate</span>
-          <span>+ New Hero Banner</span>
+          <span className="material-symbols-outlined text-[18px]">add_photo_alternate</span>
+          <span>+ Upload New Poster</span>
         </button>
       </header>
 
@@ -245,41 +216,41 @@ export const Banners: React.FC = () => {
 
       {/* 3. KPI Summary Strip */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="flex flex-col justify-between bg-surface-container-lowest p-3 sm:p-3.5 rounded-xl shadow-2xs border border-outline-variant/20">
+        <div className="flex flex-col justify-between bg-surface-container-lowest p-3.5 rounded-xl shadow-2xs border border-outline-variant/20">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
             Live Carousel Slides
           </span>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="text-base sm:text-lg font-bold text-on-surface">{activeCount}</span>
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-bold">
-              <span className="w-1 h-1 rounded-full bg-secondary animate-pulse" />
-              Active on Storefront
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-bold">
+              <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+              Active in Storefront
             </span>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between bg-surface-container-lowest p-3 sm:p-3.5 rounded-xl shadow-2xs border border-outline-variant/20">
+        <div className="flex flex-col justify-between bg-surface-container-lowest p-3.5 rounded-xl shadow-2xs border border-outline-variant/20">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
-            Total Configured Banners
+            Total Posters in Database
           </span>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="text-base sm:text-lg font-bold text-on-surface">{banners.length}</span>
-            <span className="text-[10px] text-on-surface-variant">In database collection</span>
+            <span className="text-[10px] text-on-surface-variant">Total uploaded banners</span>
           </div>
         </div>
 
-        <div className="flex flex-col justify-between bg-surface-container-lowest p-3 sm:p-3.5 rounded-xl shadow-2xs border border-outline-variant/20">
+        <div className="flex flex-col justify-between bg-surface-container-lowest p-3.5 rounded-xl shadow-2xs border border-outline-variant/20">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
-            Merchandising Strategy
+            Poster Design Ratio
           </span>
-          <div className="flex items-center gap-1 mt-0.5 text-xs text-primary font-bold">
-            <span className="material-symbols-outlined text-[16px]">touch_app</span>
-            <span>Direct Category &amp; Deals Deep-linking</span>
+          <div className="flex items-center gap-1.5 mt-0.5 text-xs text-primary font-bold">
+            <span className="material-symbols-outlined text-[18px]">aspect_ratio</span>
+            <span>16:5 (or 15:5) • Pure Image Posters</span>
           </div>
         </div>
       </section>
 
-      {/* 4. Banners Grid / List */}
+      {/* 4. Poster Grid */}
       {loading ? (
         <div className="py-12 flex flex-col items-center justify-center text-on-surface-variant">
           <span className="material-symbols-outlined text-[32px] text-primary animate-spin mb-2">
@@ -292,129 +263,116 @@ export const Banners: React.FC = () => {
           <span className="material-symbols-outlined text-[36px] text-on-surface-variant mb-2">
             view_carousel
           </span>
-          <h3 className="text-sm font-bold text-on-surface">No Banners Configured</h3>
+          <h3 className="text-sm font-bold text-on-surface">No Carousel Posters Yet</h3>
           <p className="text-xs text-on-surface-variant mt-1">
-            Click &ldquo;+ New Hero Banner&rdquo; to create your first promotional banner.
+            Click &ldquo;+ Upload New Poster&rdquo; to add your first 16:5 advertisement banner.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {banners.map((banner) => (
-            <div
-              key={banner._id}
-              className={`flex flex-col rounded-xl bg-surface-container-lowest border transition-all overflow-hidden ${
-                banner.isActive
-                  ? 'border-outline-variant/30 shadow-xs'
-                  : 'border-outline-variant/15 opacity-70'
-              }`}
-            >
-              {/* Banner Visual Preview Box */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {banners.map((banner) => {
+            const destination = banner.link || banner.primaryCtaLink || '/products';
+            return (
               <div
-                className={`p-4 bg-linear-to-r ${banner.bgGradient || 'from-primary-container via-primary to-emerald-950'} text-white relative min-h-[140px] flex items-center justify-between overflow-hidden`}
+                key={banner._id}
+                className={`flex flex-col rounded-2xl bg-surface-container-lowest border transition-all overflow-hidden ${
+                  banner.isActive
+                    ? 'border-outline-variant/30 shadow-xs'
+                    : 'border-outline-variant/15 opacity-70 bg-surface-container-low/50'
+                }`}
               >
-                <div className="relative z-10 max-w-[65%]">
-                  {banner.badgeText && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-[10px] font-bold text-white mb-1.5">
-                      <span className="material-symbols-outlined text-[12px]">
-                        {banner.badgeIcon || 'local_offer'}
-                      </span>
-                      <span>{banner.badgeText}</span>
+                {/* 16:5 Visual Poster Card */}
+                <div className="relative w-full aspect-[16/5] bg-surface-container overflow-hidden group">
+                  <img
+                    src={banner.image}
+                    alt={banner.title}
+                    className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
+                  />
+                  <div className="absolute top-2 left-2 flex items-center gap-1.5 z-10">
+                    <span className="bg-black/75 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">
+                      #{banner.displayOrder}
                     </span>
-                  )}
-                  <h4 className="text-xs sm:text-sm font-bold leading-tight line-clamp-2">
-                    {banner.title}
-                  </h4>
-                  {banner.subtitle && (
-                    <p className="text-[10px] text-white/80 line-clamp-1 mt-1">
-                      {banner.subtitle}
-                    </p>
-                  )}
-                  <div className="flex items-center gap-1.5 mt-2">
-                    <span className="px-2 py-0.5 rounded bg-white text-primary text-[10px] font-bold shadow-xs">
-                      {banner.primaryCtaText || 'Shop Now'}
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-md shadow-xs ${
+                        banner.isActive
+                          ? 'bg-emerald-600/90 text-white'
+                          : 'bg-zinc-700/90 text-zinc-200'
+                      }`}
+                    >
+                      {banner.isActive ? 'Active' : 'Inactive'}
                     </span>
-                    {banner.secondaryCtaText && (
-                      <span className="px-2 py-0.5 rounded bg-white/10 text-white text-[10px] font-medium border border-white/20">
-                        {banner.secondaryCtaText}
-                      </span>
-                    )}
                   </div>
                 </div>
 
-                {/* Banner Thumbnail */}
-                <div className="w-24 h-24 rounded-lg overflow-hidden shrink-0 border border-white/20 shadow-md">
-                  <img
-                    src={banner.image}
-                    alt={banner.imageAlt || banner.title}
-                    className="w-full h-full object-cover"
-                  />
+                {/* Card Meta & Controls */}
+                <div className="p-3.5 flex flex-col gap-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-xs sm:text-sm font-bold text-on-surface truncate">
+                        {banner.title}
+                      </h4>
+                      <div className="flex items-center gap-1.5 mt-1 text-[11px] text-on-surface-variant font-mono truncate">
+                        <span className="material-symbols-outlined text-[14px] text-primary shrink-0">
+                          link
+                        </span>
+                        <span className="truncate">{destination}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {/* Active Status Switch */}
+                      <button
+                        type="button"
+                        onClick={() => handleToggle(banner)}
+                        className={`w-9 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer ${
+                          banner.isActive ? 'bg-secondary' : 'bg-outline-variant'
+                        }`}
+                        title={banner.isActive ? 'Deactivate on storefront' : 'Activate on storefront'}
+                      >
+                        <div
+                          className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                            banner.isActive ? 'translate-x-4' : 'translate-x-0'
+                          }`}
+                        />
+                      </button>
+
+                      {/* Edit Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(banner)}
+                        className="p-1.5 text-on-surface-variant hover:text-primary transition-colors cursor-pointer rounded-lg hover:bg-surface-container"
+                        title="Edit poster"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">edit</span>
+                      </button>
+
+                      {/* Delete Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(banner)}
+                        className="p-1.5 text-on-surface-variant hover:text-error transition-colors cursor-pointer rounded-lg hover:bg-error-container/30"
+                        title="Delete poster"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              {/* Banner Meta and Actions Footer */}
-              <div className="p-3 flex items-center justify-between gap-2 border-t border-outline-variant/10 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-on-surface-variant font-medium">
-                    Order: <strong className="font-bold text-on-surface">#{banner.displayOrder}</strong>
-                  </span>
-                  <span className="text-outline-variant">•</span>
-                  <span className="text-[11px] text-on-surface-variant truncate max-w-[120px]">
-                    Link: <span className="font-mono text-[10px]">{banner.primaryCtaLink}</span>
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  {/* Status Toggle */}
-                  <button
-                    type="button"
-                    onClick={() => handleToggle(banner)}
-                    className={`w-9 h-4.5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer ${
-                      banner.isActive ? 'bg-secondary' : 'bg-outline-variant'
-                    }`}
-                    title={banner.isActive ? 'Deactivate banner' : 'Activate banner'}
-                  >
-                    <div
-                      className={`bg-white w-3.5 h-3.5 rounded-full shadow-md transform transition-transform ${
-                        banner.isActive ? 'translate-x-4.5' : 'translate-x-0'
-                      }`}
-                    />
-                  </button>
-
-                  {/* Edit Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEdit(banner)}
-                    className="p-1 text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
-                    title="Edit banner"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">edit</span>
-                  </button>
-
-                  {/* Delete Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(banner)}
-                    className="p-1 text-on-surface-variant hover:text-error transition-colors cursor-pointer"
-                    title="Delete banner"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">delete</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
-      {/* 5. Create / Edit Modal */}
+      {/* 5. Create / Edit Poster Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-surface-container-lowest rounded-2xl shadow-xl border border-outline-variant/30 w-full max-w-xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
+          <div className="bg-surface-container-lowest rounded-2xl shadow-xl border border-outline-variant/30 w-full max-w-xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between border-b border-outline-variant/20 pb-3">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-[20px] text-primary">view_carousel</span>
                 <h3 className="text-sm sm:text-base font-bold text-on-surface">
-                  {editingBanner ? 'Edit Promotional Banner' : 'Create New Promotional Banner'}
+                  {editingBanner ? 'Edit Carousel Poster' : 'Upload New Carousel Poster'}
                 </h3>
               </div>
               <button
@@ -426,75 +384,53 @@ export const Banners: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="flex flex-col gap-3">
-              {/* Title */}
+            {/* Poster Aspect Ratio Notice */}
+            <div className="p-3 bg-secondary-container/40 rounded-xl border border-secondary/20 flex items-start gap-2 text-xs text-on-surface">
+              <span className="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">
+                info
+              </span>
+              <div>
+                <p className="font-bold text-secondary">
+                  Recommended Banner Size: 16:5 (or 15:5)
+                </p>
+                <p className="text-[11px] text-on-surface-variant mt-0.5">
+                  e.g., <strong>1600 × 500 px</strong> or <strong>1500 × 500 px</strong>. All text, product images, discounts, and brand designs should be baked directly into the poster image. No HTML buttons or text overlays will be added over the image.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSave} className="flex flex-col gap-3.5">
+              {/* Poster Title / Name */}
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface">Banner Title *</label>
+                <label className="text-xs font-semibold text-on-surface">
+                  Poster Name / Title *
+                </label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Fresh groceries. Delivered in 15 minutes."
-                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
+                  placeholder="e.g. Weekend Mega Grocery Sale or Farm Fresh Veggies"
+                  className="w-full bg-surface-container-low px-3 py-2 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
                 />
-              </div>
-
-              {/* Subtitle */}
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface">Subtitle / Description</label>
-                <textarea
-                  rows={2}
-                  value={subtitle}
-                  onChange={(e) => setSubtitle(e.target.value)}
-                  placeholder="Handpicked at sunrise from regional certified organic growers..."
-                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
-                />
-              </div>
-
-              {/* Badge Text & Icon */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Badge Text</label>
-                  <input
-                    type="text"
-                    value={badgeText}
-                    onChange={(e) => setBadgeText(e.target.value)}
-                    placeholder="e.g. 100% Certified Organic"
-                    className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Badge Icon</label>
-                  <select
-                    value={badgeIcon}
-                    onChange={(e) => setBadgeIcon(e.target.value)}
-                    className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
-                  >
-                    <option value="local_offer">local_offer (Tag)</option>
-                    <option value="eco">eco (Organic / Leaf)</option>
-                    <option value="egg_alt">egg_alt (Dairy &amp; Breakfast)</option>
-                    <option value="grain">grain (Atta &amp; Dals)</option>
-                    <option value="cookie">cookie (Snacks)</option>
-                    <option value="local_fire_department">local_fire_department (Hot Deal)</option>
-                  </select>
-                </div>
               </div>
 
               {/* Image URL & Upload */}
               <div className="flex flex-col gap-1">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-on-surface">Banner Image URL *</label>
+                  <label className="text-xs font-semibold text-on-surface">
+                    Poster Image URL *
+                  </label>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploadingImage}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50"
                   >
-                    <span className="material-symbols-outlined text-[13px]">
+                    <span className="material-symbols-outlined text-[14px]">
                       {uploadingImage ? 'progress_activity' : 'cloud_upload'}
                     </span>
-                    <span>{uploadingImage ? 'Uploading...' : 'Upload File'}</span>
+                    <span>{uploadingImage ? 'Uploading image...' : 'Upload Image File'}</span>
                   </button>
                   <input
                     ref={fileInputRef}
@@ -509,75 +445,66 @@ export const Banners: React.FC = () => {
                   required
                   value={image}
                   onChange={(e) => setImage(e.target.value)}
-                  placeholder="https://images.unsplash.com/photo-..."
-                  className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
+                  placeholder="https://... (or click Upload Image File above)"
+                  className="w-full bg-surface-container-low px-3 py-2 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
                 />
               </div>
 
-              {/* CTA 1 (Primary) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Live 16:5 Preview */}
+              {image && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Primary CTA Label</label>
-                  <input
-                    type="text"
-                    value={primaryCtaText}
-                    onChange={(e) => setPrimaryCtaText(e.target.value)}
-                    placeholder="Shop Now"
-                    className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
-                  />
+                  <span className="text-[11px] font-semibold text-on-surface-variant">
+                    Storefront Live Preview (16:5 Aspect Ratio):
+                  </span>
+                  <div className="relative w-full aspect-[16/5] rounded-xl overflow-hidden border border-outline-variant/30 bg-surface-container shadow-xs">
+                    <img
+                      src={image}
+                      alt="Preview"
+                      className="w-full h-full object-cover object-center"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = 'none';
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Primary CTA Link</label>
-                  <input
-                    type="text"
-                    value={primaryCtaLink}
-                    onChange={(e) => setPrimaryCtaLink(e.target.value)}
-                    placeholder="/products?category=fruits-vegetables"
-                    className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface font-mono outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
-                  />
+              )}
+
+              {/* Destination Link */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-on-surface">
+                  Destination Link (When Customer Clicks Banner) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                  placeholder="/products?category=snacks-munchies"
+                  className="w-full bg-surface-container-low px-3 py-2 rounded-lg text-xs text-on-surface font-mono outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
+                />
+
+                {/* Link Preset Chips */}
+                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span className="text-[10px] text-on-surface-variant font-semibold">Presets:</span>
+                  {LINK_PRESETS.map((preset) => (
+                    <button
+                      key={preset.value}
+                      type="button"
+                      onClick={() => setLink(preset.value)}
+                      className={`text-[10px] px-2 py-0.5 rounded-md border transition-all cursor-pointer ${
+                        link === preset.value
+                          ? 'bg-primary text-on-primary border-primary font-bold'
+                          : 'bg-surface-container hover:bg-surface-container-high text-on-surface-variant border-outline-variant/20'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* CTA 2 (Secondary) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Secondary CTA Label</label>
-                  <input
-                    type="text"
-                    value={secondaryCtaText}
-                    onChange={(e) => setSecondaryCtaText(e.target.value)}
-                    placeholder="e.g. Browse Deals"
-                    className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Secondary CTA Link</label>
-                  <input
-                    type="text"
-                    value={secondaryCtaLink}
-                    onChange={(e) => setSecondaryCtaLink(e.target.value)}
-                    placeholder="/products?isPopular=true"
-                    className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface font-mono outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
-                  />
-                </div>
-              </div>
-
-              {/* Gradient & Display Order */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-semibold text-on-surface">Background Theme</label>
-                  <select
-                    value={bgGradient}
-                    onChange={(e) => setBgGradient(e.target.value)}
-                    className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
-                  >
-                    {GRADIENT_OPTIONS.map((g) => (
-                      <option key={g.value} value={g.value}>
-                        {g.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              {/* Display Order & Active Toggle */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-semibold text-on-surface">Display Sort Order</label>
                   <input
@@ -585,49 +512,51 @@ export const Banners: React.FC = () => {
                     min="1"
                     value={displayOrder}
                     onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                    className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
+                    className="w-full bg-surface-container-low px-3 py-2 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
                   />
-                </div>
-              </div>
-
-              {/* Active Toggle */}
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low mt-1">
-                <div className="flex flex-col">
-                  <span className="text-xs text-on-surface font-semibold">Active on Storefront</span>
-                  <span className="text-[11px] text-on-surface-variant">
-                    Customer carousel will cycle through this slide
+                  <span className="text-[10px] text-on-surface-variant">
+                    Lower numbers (e.g. 1) show first in the carousel.
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsActive(!isActive)}
-                  className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer ${
-                    isActive ? 'bg-secondary' : 'bg-outline-variant'
-                  }`}
-                >
-                  <div
-                    className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                      isActive ? 'translate-x-5' : 'translate-x-0'
+
+                <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low border border-outline-variant/20 self-start">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-on-surface font-semibold">Active on Storefront</span>
+                    <span className="text-[10px] text-on-surface-variant">
+                      Show in homepage carousel
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsActive(!isActive)}
+                    className={`w-9 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer ${
+                      isActive ? 'bg-secondary' : 'bg-outline-variant'
                     }`}
-                  />
-                </button>
+                  >
+                    <div
+                      className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                        isActive ? 'translate-x-4' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
               </div>
 
               {/* Submit Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/20 mt-2">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant/20 mt-1">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50"
                 >
-                  {saving ? 'Saving...' : editingBanner ? 'Update Banner' : 'Create Banner'}
+                  {saving ? 'Saving...' : editingBanner ? 'Save Changes' : 'Upload Poster'}
                 </button>
               </div>
             </form>
@@ -637,4 +566,3 @@ export const Banners: React.FC = () => {
     </div>
   );
 };
-

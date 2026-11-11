@@ -4,9 +4,11 @@ import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../../context/CartContext';
+import { useLocation } from '../../context/LocationContext';
 
 export const CartDrawer: React.FC = () => {
   const router = useRouter();
+  const { isLocationSelected, openLocationModal } = useLocation();
   const {
     items,
     itemCount,
@@ -176,9 +178,13 @@ export const CartDrawer: React.FC = () => {
                   type="button"
                   onClick={() => {
                     closeCartDrawer();
-                    router.push('/checkout');
+                    if (!isLocationSelected) {
+                      openLocationModal();
+                    } else {
+                      router.push('/checkout');
+                    }
                   }}
-                  className="flex-1 py-3 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold text-center shadow-md transition"
+                  className="flex-1 py-3 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold text-center shadow-md transition cursor-pointer"
                 >
                   Checkout
                 </button>

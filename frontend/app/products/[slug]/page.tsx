@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { api } from '../../../lib/api';
 import { Product } from '../../../lib/types';
 import { useCart } from '../../../context/CartContext';
+import { useLocation } from '../../../context/LocationContext';
 import { ProductCard } from '../../../components/product/ProductCard';
 
 /**
@@ -127,6 +128,7 @@ export default function ProductDetailPage() {
   const slug = params?.slug as string;
 
   const { addToCart, updateQuantity, getItemQuantity } = useCart();
+  const { location, isLocationSelected, openLocationModal } = useLocation();
   const [product, setProduct] = useState<Product | null>(null);
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
@@ -138,17 +140,34 @@ export default function ProductDetailPage() {
   const [isLoadingRelated, setIsLoadingRelated] = useState(false);
 
   // Live Pincode checker state
-  const [pincodeInput, setPincodeInput] = useState('560038');
+  const [pincodeInput, setPincodeInput] = useState(location?.pincode || '');
   const [pincodeLoading, setPincodeLoading] = useState(false);
   const [pincodeResult, setPincodeResult] = useState<{
     tested: boolean;
     isServiceable: boolean;
     message: string;
   }>({
-    tested: true,
-    isServiceable: true,
-    message: 'Express 45-Min delivery available for your area.',
+    tested: isLocationSelected,
+    isServiceable: location?.isServiceable ?? true,
+    message: isLocationSelected && location
+      ? location.isServiceable
+        ? `Express 30–45 min delivery available for ${location.area || location.pincode}.`
+        : `Delivery currently unavailable in ${location.pincode}.`
+      : 'Enter your 6-digit pincode or select location to check delivery availability.',
   });
+
+  useEffect(() => {
+    if (location?.pincode) {
+      setPincodeInput(location.pincode);
+      setPincodeResult({
+        tested: true,
+        isServiceable: location.isServiceable,
+        message: location.isServiceable
+          ? `Express 30–45 min delivery available for ${location.area || location.pincode}.`
+          : `Delivery currently unavailable in ${location.pincode}.`,
+      });
+    }
+  }, [location]);
 
   // Load Main Product
   useEffect(() => {
@@ -231,14 +250,10 @@ export default function ProductDetailPage() {
         });
       }
     } catch {
-      // Fallback local check
-      const isDefault = cleanPin === '560038' || cleanPin.startsWith('560') || cleanPin.startsWith('302');
       setPincodeResult({
         tested: true,
-        isServiceable: isDefault,
-        message: isDefault
-          ? `Express delivery active for ${cleanPin}.`
-          : `Area ${cleanPin} is currently outside our immediate local express hub.`,
+        isServiceable: false,
+        message: `Area ${cleanPin} is currently outside our store delivery zone.`,
       });
     } finally {
       setPincodeLoading(false);
@@ -618,7 +633,11 @@ export default function ProductDetailPage() {
               type="button"
               onClick={() => {
                 if (quantity === 0) addToCart(product, 1);
-                router.push('/checkout');
+                if (!isLocationSelected) {
+                  openLocationModal();
+                } else {
+                  router.push('/checkout');
+                }
               }}
               disabled={isOutOfStock}
               className="w-full sm:w-auto bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim py-4 px-6 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition-colors shadow-xs active:scale-[0.98] cursor-pointer"

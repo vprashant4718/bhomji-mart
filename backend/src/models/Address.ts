@@ -5,12 +5,21 @@ export interface IAddress extends Document {
   recipientName: string;
   phone: string;
   streetAddress: string;
+  houseNo?: string;
+  building?: string;
+  locality?: string;
   landmark?: string;
+  formattedAddress?: string;
   pincode: string;
   city: string;
   state: string;
-  label?: string; // 'Home' | 'Work' | 'Other'
+  latitude?: number;
+  longitude?: number;
+  accuracy?: number;
+  label?: 'Home' | 'Work' | 'Other';
   isDefault: boolean;
+  isConfirmed: boolean;
+  deliveryInstructions?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -34,16 +43,36 @@ const addressSchema = new Schema<IAddress>(
       required: [true, 'Contact phone is required'],
       trim: true,
     },
+    houseNo: {
+      type: String,
+      trim: true,
+      maxlength: [100, 'House / Flat number cannot exceed 100 characters'],
+    },
+    building: {
+      type: String,
+      trim: true,
+      maxlength: [150, 'Building / Apartment name cannot exceed 150 characters'],
+    },
     streetAddress: {
       type: String,
       required: [true, 'Street address is required'],
       trim: true,
       maxlength: [300, 'Street address cannot exceed 300 characters'],
     },
+    locality: {
+      type: String,
+      trim: true,
+      maxlength: [150, 'Locality cannot exceed 150 characters'],
+    },
     landmark: {
       type: String,
       trim: true,
       maxlength: [100, 'Landmark cannot exceed 100 characters'],
+    },
+    formattedAddress: {
+      type: String,
+      trim: true,
+      maxlength: [500, 'Formatted address cannot exceed 500 characters'],
     },
     pincode: {
       type: String,
@@ -55,13 +84,22 @@ const addressSchema = new Schema<IAddress>(
       type: String,
       required: [true, 'City is required'],
       trim: true,
-      default: 'Local City',
+      default: 'Jaipur',
     },
     state: {
       type: String,
       required: [true, 'State is required'],
       trim: true,
       default: 'Rajasthan',
+    },
+    latitude: {
+      type: Number,
+    },
+    longitude: {
+      type: Number,
+    },
+    accuracy: {
+      type: Number,
     },
     label: {
       type: String,
@@ -71,6 +109,15 @@ const addressSchema = new Schema<IAddress>(
     isDefault: {
       type: Boolean,
       default: false,
+    },
+    isConfirmed: {
+      type: Boolean,
+      default: true,
+    },
+    deliveryInstructions: {
+      type: String,
+      trim: true,
+      maxlength: [300, 'Delivery instructions cannot exceed 300 characters'],
     },
   },
   {

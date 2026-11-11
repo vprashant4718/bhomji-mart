@@ -6,6 +6,8 @@ import { CategoryGrid } from '../components/home/CategoryGrid';
 import { CategoryProductSections } from '../components/home/CategoryProductSections';
 import { ProductShelf } from '../components/home/ProductShelf';
 import { DealsShelf } from '../components/home/DealsShelf';
+import { TrendingSearches } from '../components/home/TrendingSearches';
+import { StoreAppPromo } from '../components/home/StoreAppPromo';
 import { api } from '../lib/api';
 import { HomepageFeedResponse } from '../lib/types';
 
@@ -158,6 +160,12 @@ export default function HomePage() {
           highlightTheme="blue"
         />
       )}
+
+      {/* SECTION 9: Trending Grocery Searches */}
+      <TrendingSearches categories={categories} />
+
+      {/* SECTION 10: Bhomji Mart Quick Commerce Mobile App Promo */}
+      {/* <StoreAppPromo /> */}
 
       {/* Catalog Empty State Fallback */}
       {!hasAnyProducts && (

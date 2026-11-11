@@ -10,24 +10,13 @@ import { api } from '../../lib/api';
 import { SearchBar } from './SearchBar';
 import { SupportModal } from './SupportModal';
 
-const DEFAULT_AISLES = [
-  { name: 'Atta, Rice & Dals', slug: 'atta-rice-dals' },
-  { name: 'Dairy, Bread & Eggs', slug: 'dairy-bread-eggs' },
-  { name: 'Fresh Fruits & Vegetables', slug: 'fruits-vegetables' },
-  { name: 'Oils & Masalas', slug: 'oils-masalas' },
-  { name: 'Snacks & Munchies', slug: 'snacks-munchies' },
-  { name: 'Beverages', slug: 'beverages' },
-  { name: 'Instant Food', slug: 'instant-food' },
-  { name: 'Cleaning & Household', slug: 'household-care' },
-];
-
 export const Navbar: React.FC = () => {
   const router = useRouter();
   const { user, logout } = useAuth();
   const { itemCount, subtotal, openCartDrawer } = useCart();
-  const { location, openLocationModal } = useLocation();
+  const { location, isLocationSelected, openLocationModal } = useLocation();
 
-  const [categories, setCategories] = useState<Array<{ name: string; slug: string }>>(DEFAULT_AISLES);
+  const [categories, setCategories] = useState<Array<{ name: string; slug: string }>>([]);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const [storeName, setStoreName] = useState('Bhomji Mart');
@@ -133,31 +122,48 @@ export const Navbar: React.FC = () => {
                 openLocationModal();
               }}
               className="hidden md:flex items-center gap-space-xs bg-surface-container-low hover:bg-surface-container px-space-md py-space-sm rounded-full cursor-pointer transition-all border border-surface-container shadow-2xs hover:shadow-xs group"
-              title="Click to change delivery pincode or detect current location"
+              title="Click to change delivery location or detect current address"
             >
               <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
                 <span className="material-symbols-outlined text-[16px]">location_on</span>
               </div>
               <div className="flex flex-col text-left">
-                <div className="flex items-center gap-1">
-                  <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">Delivering to</span>
-                  {!location.isServiceable && (
-                    <span className="text-[10px] bg-error-container text-on-error-container font-bold px-1.5 rounded-full">
-                      Unavailable
-                    </span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="font-label-md text-label-md text-on-surface group-hover:text-primary flex items-center gap-1 text-left font-bold"
-                >
-                  <span className="truncate max-w-[170px]">
-                    {location.area || location.city}, {location.pincode}
-                  </span>
-                  <span className="material-symbols-outlined text-[16px] text-outline group-hover:text-primary transition-colors">
-                    expand_more
-                  </span>
-                </button>
+                {isLocationSelected && location ? (
+                  <>
+                    <div className="flex items-center gap-1">
+                      <span className="font-label-sm text-[10px] text-on-surface-variant font-medium leading-none">Delivering to</span>
+                      {!location.isServiceable && (
+                        <span className="text-[9px] bg-error-container text-on-error-container font-bold px-1.5 rounded-full leading-none">
+                          Unavailable
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className="font-label-md text-xs sm:text-label-md text-on-surface group-hover:text-primary flex items-center gap-0.5 text-left font-bold"
+                    >
+                      <span className="truncate max-w-[160px]">
+                        {location.area || location.city}, {location.pincode}
+                      </span>
+                      <span className="material-symbols-outlined text-[15px] text-outline group-hover:text-primary transition-colors">
+                        expand_more
+                      </span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-label-sm text-[10px] text-secondary font-bold leading-none">Set Address</span>
+                    <button
+                      type="button"
+                      className="font-label-md text-xs sm:text-label-md text-on-surface group-hover:text-primary flex items-center gap-0.5 text-left font-bold"
+                    >
+                      <span>Select delivery location</span>
+                      <span className="material-symbols-outlined text-[15px] text-outline group-hover:text-primary transition-colors">
+                        expand_more
+                      </span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -388,11 +394,19 @@ export const Navbar: React.FC = () => {
         >
           <div className="flex items-center gap-1.5 text-on-surface truncate min-w-0">
             <span className="material-symbols-outlined text-[15px] text-primary shrink-0">location_on</span>
-            <span className="text-on-surface-variant font-medium shrink-0">Delivering to:</span>
-            <span className="font-bold truncate text-[11px]">{location.area || location.city}, {location.pincode}</span>
-            {!location.isServiceable && (
-              <span className="text-[9px] bg-error-container text-on-error-container font-bold px-1.5 rounded-full shrink-0">
-                Unavailable
+            {isLocationSelected && location ? (
+              <>
+                <span className="text-on-surface-variant font-medium shrink-0">Delivering to:</span>
+                <span className="font-bold truncate text-[11px]">{location.area || location.city}, {location.pincode}</span>
+                {!location.isServiceable && (
+                  <span className="text-[9px] bg-error-container text-on-error-container font-bold px-1.5 rounded-full shrink-0">
+                    Unavailable
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="font-bold text-[11px] text-secondary">
+                Select delivery location
               </span>
             )}
           </div>

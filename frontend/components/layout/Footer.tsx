@@ -18,7 +18,7 @@ export const Footer: React.FC = () => {
   return (
     <footer className="w-full bg-[#f8faf8] border-t border-outline-variant/25 mt-16 sm:mt-24">
       {/* Top Value Pillars Strip */}
-      <div className="w-full border-b border-outline-variant/15 bg-surface-container-lowest/90">
+      {/* <div className="w-full border-b border-outline-variant/15 bg-surface-container-lowest/90">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             <div className="flex items-center gap-3.5">
@@ -62,7 +62,7 @@ export const Footer: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Main Footer Links & Information */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-12 sm:pt-16 pb-8">
