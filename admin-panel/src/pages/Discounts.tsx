@@ -8,6 +8,7 @@ import {
   apiGetAdminCategories,
   apiGetAdminProducts,
 } from '../lib/api';
+import { Pagination } from '../components/common/Pagination';
 
 interface CategoryOption {
   _id: string;
@@ -70,6 +71,12 @@ export const Discounts: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Pagination states
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(9);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState<PromotionItem | null>(null);
@@ -97,22 +104,38 @@ export const Discounts: React.FC = () => {
   const [formIsActive, setFormIsActive] = useState(true);
 
   // Load initial data
-  const loadData = async () => {
+  const loadData = async (
+    targetPage = page,
+    targetLimit = limit,
+    tab = activeTab,
+    status = statusFilter,
+    query = searchQuery
+  ) => {
     setIsLoading(true);
     setError(null);
     try {
       const [promoRes, catRes, prodRes] = await Promise.allSettled([
         apiGetPromotions({
-          type: activeTab !== 'ALL' ? activeTab : undefined,
-          status: statusFilter !== 'all' ? statusFilter : undefined,
-          search: searchQuery.trim() || undefined,
+          type: tab !== 'ALL' ? tab : undefined,
+          status: status !== 'all' ? status : undefined,
+          search: query.trim() || undefined,
+          page: targetPage,
+          limit: targetLimit,
         }),
-        apiGetAdminCategories(),
-        apiGetAdminProducts(),
+        categories.length > 0 ? Promise.resolve({ success: true, categories }) : apiGetAdminCategories({ limit: 100 }),
+        products.length > 0 ? Promise.resolve({ success: true, products }) : apiGetAdminProducts({ limit: 100 }),
       ]);
 
       if (promoRes.status === 'fulfilled' && promoRes.value.success) {
         setPromotions(promoRes.value.promotions || []);
+        if (promoRes.value.pagination) {
+          setTotalPages(promoRes.value.pagination.pages);
+          setTotalCount(promoRes.value.pagination.total);
+          setPage(promoRes.value.pagination.page);
+        } else {
+          setTotalPages(1);
+          setTotalCount(promoRes.value.promotions?.length || 0);
+        }
       }
       if (catRes.status === 'fulfilled' && catRes.value.success) {
         setCategories(catRes.value.categories || []);
@@ -128,8 +151,20 @@ export const Discounts: React.FC = () => {
   };
 
   useEffect(() => {
-    loadData();
+    setPage(1);
+    loadData(1, limit, activeTab, statusFilter, searchQuery);
   }, [activeTab, statusFilter, searchQuery]);
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    loadData(newPage, limit, activeTab, statusFilter, searchQuery);
+  };
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+    loadData(1, newLimit, activeTab, statusFilter, searchQuery);
+  };
 
   // Open modal for Create
   const handleOpenCreate = (type: 'CAMPAIGN' | 'COUPON' = 'CAMPAIGN') => {
@@ -671,6 +706,16 @@ export const Discounts: React.FC = () => {
           })}
         </div>
       )}
+
+      <Pagination
+        currentPage={page}
+        totalPages={totalPages}
+        totalItems={totalCount}
+        itemsPerPage={limit}
+        onPageChange={handlePageChange}
+        onItemsPerPageChange={handleLimitChange}
+        pageSizeOptions={[6, 9, 18, 36]}
+      />
 
       {/* 6. Blinkit Offer Creator / Editor Modal */}
       {isModalOpen && (

@@ -1,32 +1,43 @@
 import { Request, Response, NextFunction } from 'express';
 import { Notification } from '../models/Notification.js';
 
-// Admin: Get notifications
+// Admin: Get notifications with pagination
 export const getNotifications = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { unreadOnly, limit = '20' } = req.query;
+    const { unreadOnly, page = '1', limit = '10' } = req.query;
 
     const query: Record<string, any> = {};
     if (unreadOnly === 'true') {
       query.isRead = false;
     }
 
-    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 20));
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
+    const skip = (pageNum - 1) * limitNum;
 
-    const [notifications, unreadCount] = await Promise.all([
-      Notification.find(query).sort({ createdAt: -1 }).limit(limitNum),
+    const [notifications, total, unreadCount] = await Promise.all([
+      Notification.find(query).sort({ createdAt: -1 }).skip(skip).limit(limitNum),
+      Notification.countDocuments(query),
       Notification.countDocuments({ isRead: false }),
     ]);
+
+    const pages = Math.ceil(total / limitNum) || 1;
 
     res.status(200).json({
       success: true,
       unreadCount,
       count: notifications.length,
       notifications,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        pages,
+      },
     });
   } catch (error) {
     next(error);

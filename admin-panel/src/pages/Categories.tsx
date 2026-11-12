@@ -6,12 +6,22 @@ import {
   apiDeleteCategory,
   apiUploadImage,
 } from '../lib/api';
+import { Pagination } from '../components/common/Pagination';
 
 export const Categories: React.FC = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<any | null>(null);
+  const [categoryToDelete, setCategoryToDelete] = useState<any | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Pagination & Search States
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [search, setSearch] = useState('');
 
   // Form states
   const [name, setName] = useState('');
@@ -44,12 +54,24 @@ export const Categories: React.FC = () => {
     }
   };
 
-  const fetchCategories = async () => {
+  const fetchCategories = async (targetPage = page, targetLimit = limit, targetSearch = search) => {
     try {
       setLoading(true);
-      const res = await apiGetAdminCategories();
+      const res = await apiGetAdminCategories({
+        page: targetPage,
+        limit: targetLimit,
+        search: targetSearch || undefined,
+      });
       if (res.success && res.categories) {
         setCategories(res.categories);
+        if (res.pagination) {
+          setTotalPages(res.pagination.pages);
+          setTotalCount(res.pagination.total);
+          setPage(res.pagination.page);
+        } else {
+          setTotalPages(1);
+          setTotalCount(res.categories.length);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -59,8 +81,25 @@ export const Categories: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchCategories();
+    fetchCategories(page, limit, search);
   }, []);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPage(1);
+    fetchCategories(1, limit, search);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    fetchCategories(newPage, limit, search);
+  };
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+    fetchCategories(1, newLimit, search);
+  };
 
   const openAddModal = () => {
     setEditingCategory(null);
@@ -128,13 +167,17 @@ export const Categories: React.FC = () => {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this category? Associated products may be affected.')) return;
+  const confirmDeleteCategory = async () => {
+    if (!categoryToDelete) return;
     try {
-      await apiDeleteCategory(id);
-      setCategories((prev) => prev.filter((c) => c._id !== id));
+      setIsDeleting(true);
+      await apiDeleteCategory(categoryToDelete._id);
+      setCategoryToDelete(null);
+      fetchCategories(page, limit, search);
     } catch (err: any) {
       alert(err.message || 'Failed to delete category');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -161,6 +204,19 @@ export const Categories: React.FC = () => {
 
         {/* Action CTAs */}
         <div className="flex flex-wrap items-center gap-2">
+          <form onSubmit={handleSearchSubmit} className="relative min-w-[220px]">
+            <input
+              type="text"
+              placeholder="Search category or slug..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full py-1.5 pl-8 pr-3 text-xs bg-surface-container-low border border-outline-variant/30 rounded-lg text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+            <span className="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2">
+              search
+            </span>
+          </form>
+
           <button
             onClick={openAddModal}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-all shadow-xs text-xs font-semibold cursor-pointer"
@@ -336,7 +392,8 @@ export const Categories: React.FC = () => {
                             <span className="material-symbols-outlined text-[16px]">edit</span>
                           </button>
                           <button
-                            onClick={() => handleDelete(cat._id)}
+                            onClick={() => setCategoryToDelete(cat)}
+                            title="Delete category"
                             className="p-1 rounded-lg text-error hover:bg-error-container/40 transition-colors cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-[16px]">delete</span>
@@ -349,6 +406,16 @@ export const Categories: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          totalItems={totalCount}
+          itemsPerPage={limit}
+          onPageChange={handlePageChange}
+          onItemsPerPageChange={handleLimitChange}
+          pageSizeOptions={[5, 10, 20, 50]}
+        />
       </div>
 
       {/* Add / Edit Category Modal */}
@@ -517,6 +584,47 @@ export const Categories: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Category Confirmation Modal */}
+      {categoryToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div className="w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden border border-outline-variant/30 animate-in zoom-in-95">
+            <div className="p-5 flex flex-col gap-3">
+              <div className="w-12 h-12 rounded-xl bg-error-container text-error flex items-center justify-center">
+                <span className="material-symbols-outlined text-[26px]">delete_forever</span>
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-on-surface">Delete Category</h3>
+                <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                  Are you sure you want to delete <strong className="text-on-surface">"{categoryToDelete.name}"</strong>? Any linked products will be safely decoupled and preserved.
+                </p>
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 bg-surface-container-low border-t border-outline-variant/20 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setCategoryToDelete(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-on-surface hover:bg-surface-container transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={confirmDeleteCategory}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-error text-on-error hover:bg-error/90 transition shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  {isDeleting ? 'progress_activity' : 'delete'}
+                </span>
+                <span>{isDeleting ? 'Deleting...' : 'Delete Category'}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

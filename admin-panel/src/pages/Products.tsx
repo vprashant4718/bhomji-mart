@@ -6,6 +6,7 @@ import {
   apiUpdateStock,
 } from '../lib/api';
 import type { AdminTab } from '../components/AdminLayout';
+import { Pagination } from '../components/common/Pagination';
 
 interface ProductsProps {
   onNavigate: (tab: AdminTab, params?: any) => void;
@@ -18,21 +19,41 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'out'>('all');
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [productToDelete, setProductToDelete] = useState<any | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  const fetchData = async () => {
+  // Pagination State
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(15);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchData = async (targetPage = page, targetLimit = limit) => {
     try {
       setLoading(true);
       const [prodRes, catRes] = await Promise.all([
         apiGetAdminProducts({
           search: search || undefined,
           category: selectedCategory || undefined,
+          lowStock: stockFilter === 'all' ? undefined : stockFilter,
+          page: targetPage,
+          limit: targetLimit,
         }),
-        apiGetAdminCategories(),
+        categories.length > 0 ? Promise.resolve({ success: true, categories }) : apiGetAdminCategories({ limit: 100 }),
       ]);
 
-      if (prodRes.success) setProducts(prodRes.products || []);
-      if (catRes.success) setCategories(catRes.categories || []);
+      if (prodRes.success) {
+        setProducts(prodRes.products || []);
+        if (prodRes.pagination) {
+          setTotalPages(prodRes.pagination.pages);
+          setTotalCount(prodRes.pagination.total);
+          setPage(prodRes.pagination.page);
+        } else {
+          setTotalPages(1);
+          setTotalCount(prodRes.products?.length || 0);
+        }
+      }
+      if (catRes.success && catRes.categories) setCategories(catRes.categories || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -41,24 +62,38 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
   };
 
   useEffect(() => {
-    fetchData();
-  }, [selectedCategory]);
+    setPage(1);
+    fetchData(1, limit);
+  }, [selectedCategory, stockFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchData();
+    setPage(1);
+    fetchData(1, limit);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this product SKU?')) return;
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    fetchData(newPage, limit);
+  };
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+    fetchData(1, newLimit);
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
     try {
-      setDeletingId(id);
-      await apiDeleteProduct(id);
-      setProducts((prev) => prev.filter((p) => p._id !== id));
+      setIsDeleting(true);
+      await apiDeleteProduct(productToDelete._id);
+      setProductToDelete(null);
+      fetchData(page, limit);
     } catch (err: any) {
       alert(err.message || 'Error deleting product');
     } finally {
-      setDeletingId(null);
+      setIsDeleting(false);
     }
   };
 
@@ -74,13 +109,9 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
     }
   };
 
-  const filteredProducts = products.filter((p) => {
-    if (stockFilter === 'low') return p.stockQuantity <= 10 && p.stockQuantity > 0;
-    if (stockFilter === 'out') return p.stockQuantity === 0;
-    return true;
-  });
+  const filteredProducts = products;
 
-  const totalSKUs = products.length;
+  const totalSKUs = totalCount;
   const activeSKUs = products.filter((p) => p.isActive).length;
   const lowStockSKUs = products.filter((p) => p.stockQuantity <= 10 && p.stockQuantity > 0).length;
   const outOfStockSKUs = products.filter((p) => p.stockQuantity === 0).length;
@@ -474,14 +505,11 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
                             <span className="material-symbols-outlined text-[16px]">edit</span>
                           </button>
                           <button
-                            onClick={() => handleDelete(p._id)}
-                            disabled={deletingId === p._id}
+                            onClick={() => setProductToDelete(p)}
                             title="Delete SKU"
-                            className="p-1 rounded-lg text-error hover:bg-error-container/40 transition-colors cursor-pointer disabled:opacity-50"
+                            className="p-1 rounded-lg text-error hover:bg-error-container/40 transition-colors cursor-pointer"
                           >
-                            <span className="material-symbols-outlined text-[16px]">
-                              {deletingId === p._id ? 'hourglass_top' : 'delete'}
-                            </span>
+                            <span className="material-symbols-outlined text-[16px]">delete</span>
                           </button>
                         </div>
                       </td>
@@ -492,7 +520,63 @@ export const Products: React.FC<ProductsProps> = ({ onNavigate }) => {
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          totalItems={totalCount}
+          itemsPerPage={limit}
+          onPageChange={handlePageChange}
+          onItemsPerPageChange={handleLimitChange}
+          pageSizeOptions={[10, 15, 25, 50, 100]}
+        />
       </div>
+
+      {/* Delete Product Confirmation Modal */}
+      {productToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div className="w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden border border-outline-variant/30 animate-in zoom-in-95">
+            <div className="p-5 flex flex-col gap-3">
+              <div className="w-12 h-12 rounded-xl bg-error-container text-error flex items-center justify-center">
+                <span className="material-symbols-outlined text-[26px]">delete_forever</span>
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-on-surface">Delete Product SKU</h3>
+                <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                  Are you sure you want to permanently delete <strong className="text-on-surface">"{productToDelete.name}"</strong>? This will remove the SKU from the storefront catalog and inventory tracking.
+                </p>
+                {productToDelete.sellingPrice && (
+                  <div className="mt-2 text-xs font-mono text-primary font-bold">
+                    Price: ₹{productToDelete.sellingPrice} • Stock: {productToDelete.stockQuantity} {productToDelete.unit}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 bg-surface-container-low border-t border-outline-variant/20 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setProductToDelete(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-on-surface hover:bg-surface-container transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={confirmDeleteProduct}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-error text-on-error hover:bg-error/90 transition shadow-xs cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  {isDeleting ? 'progress_activity' : 'delete'}
+                </span>
+                <span>{isDeleting ? 'Deleting...' : 'Delete SKU'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

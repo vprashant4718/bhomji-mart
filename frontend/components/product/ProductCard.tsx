@@ -59,6 +59,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             alt={product.name}
             className="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform duration-300"
             loading="lazy"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src =
+                'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500';
+            }}
           />
         </Link>
 

@@ -1,5 +1,6 @@
 import { Product } from '../models/Product.js';
 import { Category } from '../models/Category.js';
+import { User } from '../models/User.js';
 import { generateSlug } from '../utils/slugify.js';
 
 export async function initCatalogSearchMetadata(): Promise<void> {
@@ -223,6 +224,20 @@ export async function initCatalogSearchMetadata(): Promise<void> {
           aliases: ['cok', 'coke', 'cold drink'],
         });
       }
+    }
+
+    // 3. Ensure a valid Administrator account exists with real bcrypt hash
+    const adminCount = await User.countDocuments({ role: 'admin' });
+    if (adminCount === 0) {
+      await User.create({
+        name: 'Store Administrator',
+        email: 'admin@grocerymart.com',
+        phone: '9876543210',
+        password: 'Password123!',
+        role: 'admin',
+        status: 'active',
+      });
+      console.log('[Init] Default Store Administrator initialized: admin@grocerymart.com');
     }
   } catch (err) {
     console.error('[SearchInit] Warning during search metadata init:', err);

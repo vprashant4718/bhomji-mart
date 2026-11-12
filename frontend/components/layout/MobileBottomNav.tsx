@@ -3,12 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 
 export const MobileBottomNav: React.FC = () => {
   const pathname = usePathname();
-  const { itemCount, openCartDrawer } = useCart();
   const { user } = useAuth();
 
   return (
@@ -30,35 +28,33 @@ export const MobileBottomNav: React.FC = () => {
         }`}
       >
         <span className="material-symbols-outlined text-[20px]">storefront</span>
-        <span className="font-label-sm text-[10px]">Catalog</span>
+        <span className="font-label-sm text-[10px]">Categories</span>
       </Link>
 
-      <button
-        type="button"
-        onClick={openCartDrawer}
-        className="flex flex-col items-center gap-0.5 text-xs py-1 px-3 rounded-xl text-on-surface-variant font-medium relative active:scale-95 transition-transform"
-      >
-        <div className="relative">
-          <span className="material-symbols-outlined text-[20px] text-primary">shopping_bag</span>
-          {itemCount > 0 && (
-            <span className="absolute -top-1.5 -right-2 bg-secondary-container text-on-secondary-container font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
-              {itemCount}
-            </span>
-          )}
-        </div>
-        <span className="font-label-sm text-[10px]">Cart</span>
-      </button>
-
       {user ? (
-        <Link
-          href="/orders"
-          className={`flex flex-col items-center gap-0.5 text-xs py-1 px-3 rounded-xl transition-colors ${
-            pathname.startsWith('/orders') ? 'text-primary font-extrabold bg-primary/8' : 'text-on-surface-variant font-medium'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[20px]">receipt_long</span>
-          <span className="font-label-sm text-[10px]">Orders</span>
-        </Link>
+        <>
+          <Link
+            href="/orders"
+            className={`flex flex-col items-center gap-0.5 text-xs py-1 px-3 rounded-xl transition-colors ${
+              pathname.startsWith('/orders') ? 'text-primary font-extrabold bg-primary/8' : 'text-on-surface-variant font-medium'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[20px]">receipt_long</span>
+            <span className="font-label-sm text-[10px]">Orders</span>
+          </Link>
+
+          <Link
+            href="/profile"
+            className={`flex flex-col items-center gap-0.5 text-xs py-1 px-3 rounded-xl transition-colors ${
+              pathname.startsWith('/profile') || pathname.startsWith('/addresses') || pathname.startsWith('/account')
+                ? 'text-primary font-extrabold bg-primary/8'
+                : 'text-on-surface-variant font-medium'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[20px]">person</span>
+            <span className="font-label-sm text-[10px]">Account</span>
+          </Link>
+        </>
       ) : (
         <Link
           href="/login"

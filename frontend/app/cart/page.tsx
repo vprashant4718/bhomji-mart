@@ -49,8 +49,8 @@ export default function CartPage() {
   }, []);
 
   const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : deliveryCharge;
-  const packagingFee = items.length > 0 ? 10 : 0;
-  const total = subtotal + deliveryFee + packagingFee;
+  const packagingFee = 0;
+  const total = subtotal + deliveryFee;
   const remainingForFree = Math.max(0, freeDeliveryThreshold - subtotal);
   const progressPercent = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
 
@@ -171,14 +171,18 @@ export default function CartPage() {
 
         {/* Delivery Slot & Address Badge */}
         <div className="flex flex-wrap items-center gap-space-sm">
-          <div className="flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-2 rounded-xl shadow-xs border border-surface-container">
+          <div
+            onClick={openLocationModal}
+            className="flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-2 rounded-xl shadow-xs border border-surface-container cursor-pointer hover:border-primary transition-colors"
+            title="Click to change delivery address"
+          >
             <span className="material-symbols-outlined text-secondary text-[20px]">near_me</span>
             <div className="flex flex-col">
               <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
                 Delivering to
               </span>
               <span className="font-label-md text-label-md text-on-surface truncate max-w-[200px] font-bold">
-                Local Hub ({pincode})
+                {location?.area || location?.locality || (pincode ? `Local Hub (${pincode})` : 'Select Location')}
               </span>
             </div>
           </div>
@@ -272,6 +276,10 @@ export default function CartPage() {
                       }
                       alt={product.name}
                       className="w-full h-full object-contain p-1"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200';
+                      }}
                     />
                     <span className="absolute top-1 left-1 bg-primary text-on-primary text-[9px] font-bold px-1.5 py-0.5 rounded">
                       FARM FRESH
@@ -435,7 +443,9 @@ export default function CartPage() {
                   <span>Packaging &amp; Sanitization</span>
                   <span className="material-symbols-outlined text-[16px] text-outline">eco</span>
                 </span>
-                <span className="text-on-surface font-semibold">₹{packagingFee}</span>
+                <span className="bg-secondary/15 text-on-secondary-container font-label-sm text-label-sm font-bold px-2 py-0.5 rounded">
+                  FREE
+                </span>
               </div>
             </div>
 

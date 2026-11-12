@@ -404,10 +404,21 @@ export const api = {
       razorpay?: { orderId: string; amount: number; currency: string; keyId: string; isMock: boolean };
     }>('/orders', { method: 'POST', data }),
 
-  getMyOrders: () =>
-    request<{ success: boolean; count: number; orders: any[] }>('/orders/my-orders', {
+  getMyOrders: (params?: { page?: number; limit?: number; status?: string }) => {
+    const query = new URLSearchParams();
+    if (params?.page) query.append('page', String(params.page));
+    if (params?.limit) query.append('limit', String(params.limit));
+    if (params?.status) query.append('status', params.status);
+    const qStr = query.toString();
+    return request<{
+      success: boolean;
+      count: number;
+      orders: any[];
+      pagination?: { total: number; page: number; limit: number; pages: number };
+    }>(`/orders/my-orders${qStr ? `?${qStr}` : ''}`, {
       method: 'GET',
-    }),
+    });
+  },
 
   getOrderById: (id: string) =>
     request<{ success: boolean; order: any; payment: any }>(`/orders/${id}`, {
@@ -439,14 +450,24 @@ export const api = {
     }),
 
   // Notifications
-  getNotifications: (params?: { limit?: number }) => {
-    const q = params?.limit ? `?limit=${params.limit}` : '';
+  getNotifications: (params?: { limit?: number; page?: number; unreadOnly?: boolean }) => {
+    const searchParams = new URLSearchParams();
+    if (params?.limit) searchParams.set('limit', String(params.limit));
+    if (params?.page) searchParams.set('page', String(params.page));
+    if (params?.unreadOnly) searchParams.set('unreadOnly', 'true');
+    const q = searchParams.toString();
     return request<{
       success: boolean;
       unreadCount: number;
       count: number;
       notifications: any[];
-    }>(`/notifications${q}`, {
+      pagination?: {
+        total: number;
+        page: number;
+        limit: number;
+        pages: number;
+      };
+    }>(`/notifications${q ? `?${q}` : ''}`, {
       method: 'GET',
     });
   },

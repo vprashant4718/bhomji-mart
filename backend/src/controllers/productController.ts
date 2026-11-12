@@ -183,7 +183,7 @@ export const getAdminProducts = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { search, category, lowStock, page = '1', limit = '50' } = req.query;
+    const { search, category, status, lowStock, page = '1', limit = '50' } = req.query;
 
     const query: Record<string, any> = {};
 
@@ -195,8 +195,16 @@ export const getAdminProducts = async (
       query.category = category;
     }
 
-    if (lowStock === 'true') {
-      query.stockQuantity = { $lte: 5 };
+    if (status === 'active') {
+      query.isActive = true;
+    } else if (status === 'inactive') {
+      query.isActive = false;
+    }
+
+    if (lowStock === 'true' || lowStock === 'low') {
+      query.stockQuantity = { $lte: 10, $gt: 0 };
+    } else if (lowStock === 'out') {
+      query.stockQuantity = { $lte: 0 };
     }
 
     const pageNum = Math.max(1, parseInt(String(page), 10) || 1);

@@ -81,12 +81,28 @@ export default function CheckoutPage() {
     loadActiveCoupons();
   }, []);
 
+  const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState(500);
+  const [deliveryCharge, setDeliveryCharge] = useState(25);
+
+  useEffect(() => {
+    api.getSettings()
+      .then((res) => {
+        if (res.success && res.settings) {
+          if (typeof res.settings.freeDeliveryThreshold === 'number') {
+            setFreeDeliveryThreshold(res.settings.freeDeliveryThreshold);
+          }
+          if (typeof res.settings.deliveryCharge === 'number') {
+            setDeliveryCharge(res.settings.deliveryCharge);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Delivery fee calculation
-  const freeDeliveryThreshold = 500;
-  const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : 40;
-  const packagingFee = 10;
+  const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : deliveryCharge;
   const couponDiscount = appliedCoupon ? appliedCoupon.discountAmount : 0;
-  const total = Math.max(0, subtotal - couponDiscount + deliveryFee + packagingFee);
+  const total = Math.max(0, subtotal - couponDiscount + deliveryFee);
 
   // Ensure user is authenticated
   useEffect(() => {
@@ -954,7 +970,9 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between items-center">
                 <span>Packaging &amp; Sanitization</span>
-                <span className="text-on-surface font-semibold">₹{packagingFee}</span>
+                <span className="bg-secondary/15 text-on-secondary-container font-label-sm text-label-sm font-bold px-2 py-0.5 rounded">
+                  FREE
+                </span>
               </div>
             </div>
 

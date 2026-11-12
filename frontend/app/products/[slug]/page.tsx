@@ -408,6 +408,10 @@ export default function ProductDetailPage() {
                 src={selectedImage}
                 alt={product.name}
                 className="w-full h-full object-contain transition-all duration-300 transform group-hover:scale-105"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src =
+                    'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&auto=format&fit=crop&q=80';
+                }}
               />
             </div>
 
@@ -442,7 +446,15 @@ export default function ProductDetailPage() {
                   }`}
                 >
                   <div className="aspect-square rounded-xl overflow-hidden bg-surface-container-low flex items-center justify-center">
-                    <img src={imgUrl} alt="" className="w-full h-full object-contain" />
+                    <img
+                      src={imgUrl}
+                      alt=""
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80';
+                      }}
+                    />
                   </div>
                 </button>
               ))}

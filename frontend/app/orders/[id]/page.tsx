@@ -2,11 +2,12 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { api } from '../../../lib/api';
 import { Order } from '../../../lib/types';
 import { useToast } from '../../../context/ToastContext';
 import { useCart } from '../../../context/CartContext';
+import { useAuth } from '../../../context/AuthContext';
 
 const ORDER_STEPS = [
   { key: 'Pending', label: 'Order Placed', desc: 'Payment Confirmed', icon: 'check' },
@@ -17,11 +18,13 @@ const ORDER_STEPS = [
 ];
 
 function OrderTrackingContent() {
+  const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const id = params?.id as string;
   const isJustPlaced = searchParams.get('success') === 'true';
 
+  const { user, isLoading: isAuthLoading } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,8 +79,13 @@ function OrderTrackingContent() {
   };
 
   useEffect(() => {
+    if (!isAuthLoading && !user) {
+      router.replace(`/login?redirect=${encodeURIComponent(`/orders/${id}`)}`);
+      return;
+    }
+
     async function loadOrder() {
-      if (!id) return;
+      if (!id || !user) return;
       setIsLoading(true);
       try {
         const res = await api.getOrderById(id);
@@ -92,8 +100,11 @@ function OrderTrackingContent() {
         setIsLoading(false);
       }
     }
-    loadOrder();
-  }, [id]);
+
+    if (user) {
+      loadOrder();
+    }
+  }, [id, user, isAuthLoading, router]);
 
   if (isLoading) {
     return (

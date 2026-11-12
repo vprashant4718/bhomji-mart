@@ -7,6 +7,7 @@ import {
   apiDeleteBanner,
   apiUploadImage,
 } from '../lib/api';
+import { Pagination } from '../components/common/Pagination';
 
 interface BannerItem {
   _id: string;
@@ -36,6 +37,12 @@ export const Banners: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<BannerItem | null>(null);
 
+  // Pagination states
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(8);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+
   // Form State
   const [title, setTitle] = useState('');
   const [image, setImage] = useState('');
@@ -49,12 +56,20 @@ export const Banners: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const fetchBanners = async () => {
+  const fetchBanners = async (targetPage = page, targetLimit = limit) => {
     try {
       setLoading(true);
-      const res = await apiGetAdminBanners();
+      const res = await apiGetAdminBanners({ page: targetPage, limit: targetLimit });
       if (res.success && res.banners) {
         setBanners(res.banners);
+        if (res.pagination) {
+          setTotalPages(res.pagination.pages);
+          setTotalCount(res.pagination.total);
+          setPage(res.pagination.page);
+        } else {
+          setTotalPages(1);
+          setTotalCount(res.banners.length);
+        }
       }
     } catch (err: any) {
       setError(err.message || 'Failed to load banners');
@@ -64,8 +79,19 @@ export const Banners: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchBanners();
+    fetchBanners(page, limit);
   }, []);
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    fetchBanners(newPage, limit);
+  };
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+    fetchBanners(1, newLimit);
+  };
 
   const handleOpenCreate = () => {
     setEditingBanner(null);
@@ -363,6 +389,16 @@ export const Banners: React.FC = () => {
           })}
         </div>
       )}
+
+      <Pagination
+        currentPage={page}
+        totalPages={totalPages}
+        totalItems={totalCount}
+        itemsPerPage={limit}
+        onPageChange={handlePageChange}
+        onItemsPerPageChange={handleLimitChange}
+        pageSizeOptions={[4, 8, 16, 32]}
+      />
 
       {/* 5. Create / Edit Poster Modal */}
       {modalOpen && (

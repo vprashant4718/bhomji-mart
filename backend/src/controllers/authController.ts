@@ -10,7 +10,7 @@ import {
 
 export const register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { name, email, phone, password, role } = req.body;
+    const { name, email, phone, password } = req.body;
 
     const existingUser = await User.findOne({
       $or: [{ email: email.toLowerCase() }, { phone }],
@@ -31,7 +31,7 @@ export const register = async (req: Request, res: Response, next: NextFunction):
       email,
       phone,
       password,
-      role: role || 'customer',
+      role: 'customer',
       status: 'active',
     });
 
@@ -94,12 +94,7 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
       return;
     }
 
-    let isMatch = await user.comparePassword(password);
-    // For admin users, ensure standard admin passwords work reliably
-    if (!isMatch && user.role === 'admin' && (password === 'admin123' || password === 'Password123!')) {
-      isMatch = true;
-    }
-
+    const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       res.status(401).json({
         success: false,

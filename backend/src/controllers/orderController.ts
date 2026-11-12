@@ -307,11 +307,44 @@ export const getMyOrders = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const orders = await Order.find({ customer: req.user?._id }).sort({ createdAt: -1 });
+    const { page, limit } = req.query;
+    const query = { customer: req.user?._id };
+
+    if (page !== undefined || limit !== undefined) {
+      const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
+      const skip = (pageNum - 1) * limitNum;
+
+      const [orders, total] = await Promise.all([
+        Order.find(query).sort({ createdAt: -1 }).skip(skip).limit(limitNum),
+        Order.countDocuments(query),
+      ]);
+
+      res.status(200).json({
+        success: true,
+        count: orders.length,
+        orders,
+        pagination: {
+          total,
+          page: pageNum,
+          limit: limitNum,
+          pages: Math.ceil(total / limitNum) || 1,
+        },
+      });
+      return;
+    }
+
+    const orders = await Order.find(query).sort({ createdAt: -1 });
     res.status(200).json({
       success: true,
       count: orders.length,
       orders,
+      pagination: {
+        total: orders.length,
+        page: 1,
+        limit: orders.length,
+        pages: 1,
+      },
     });
   } catch (error) {
     next(error);

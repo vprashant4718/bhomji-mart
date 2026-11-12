@@ -15,7 +15,7 @@ export const getAdminPromotions = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { type, status, search } = req.query;
+    const { type, status, search, page, limit } = req.query;
     const filter: Record<string, any> = {};
 
     if (type && (type === 'CAMPAIGN' || type === 'COUPON')) {
@@ -45,15 +45,35 @@ export const getAdminPromotions = async (
       ];
     }
 
-    const promotions = await Promotion.find(filter)
+    const total = await Promotion.countDocuments(filter);
+
+    let queryExec = Promotion.find(filter)
       .populate('targetCategories', 'name slug image icon')
       .populate('targetProducts', 'name slug sellingPrice mrp unit images')
       .sort({ createdAt: -1 });
+
+    let pageNum = 1;
+    let limitNum = total;
+
+    if (page !== undefined || limit !== undefined) {
+      pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
+      const skip = (pageNum - 1) * limitNum;
+      queryExec = queryExec.skip(skip).limit(limitNum);
+    }
+
+    const promotions = await queryExec;
 
     res.status(200).json({
       success: true,
       count: promotions.length,
       promotions,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(total / limitNum) || 1,
+      },
     });
   } catch (error) {
     next(error);

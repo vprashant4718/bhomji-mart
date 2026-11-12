@@ -103,18 +103,49 @@ export const getActiveBanners = async (
   }
 };
 
-// Admin: Get all banners (active and inactive)
+// Admin: Get all banners (active and inactive) with optional pagination
 export const getAdminBanners = async (
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
     await seedInitialBannersIfEmpty();
+    const { page, limit } = req.query;
+
+    if (page !== undefined || limit !== undefined) {
+      const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
+      const skip = (pageNum - 1) * limitNum;
+
+      const [banners, total] = await Promise.all([
+        Banner.find().sort({ displayOrder: 1, createdAt: -1 }).skip(skip).limit(limitNum),
+        Banner.countDocuments(),
+      ]);
+
+      res.status(200).json({
+        success: true,
+        banners,
+        pagination: {
+          total,
+          page: pageNum,
+          limit: limitNum,
+          pages: Math.ceil(total / limitNum) || 1,
+        },
+      });
+      return;
+    }
+
     const banners = await Banner.find().sort({ displayOrder: 1, createdAt: -1 });
     res.status(200).json({
       success: true,
       banners,
+      pagination: {
+        total: banners.length,
+        page: 1,
+        limit: banners.length,
+        pages: 1,
+      },
     });
   } catch (error) {
     next(error);

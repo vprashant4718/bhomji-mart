@@ -12,7 +12,7 @@ import { SupportModal } from './SupportModal';
 
 export const Navbar: React.FC = () => {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, isLoading: isAuthLoading } = useAuth();
   const { itemCount, subtotal, openCartDrawer } = useCart();
   const { location, isLocationSelected, openLocationModal } = useLocation();
 
@@ -173,32 +173,39 @@ export const Navbar: React.FC = () => {
 
           {/* Right Action Icons */}
           <div className="flex items-center gap-space-md">
-            <Link
-              href="/orders"
-              className="hidden sm:flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm"
-            >
-              <span className="material-symbols-outlined text-[20px]">receipt_long</span>
-              <span>My Orders</span>
-            </Link>
+            {/* My Orders: Only visible to logged-in customers */}
+            {!isAuthLoading && user && (
+              <Link
+                href="/orders"
+                className="hidden sm:flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm"
+              >
+                <span className="material-symbols-outlined text-[20px]">receipt_long</span>
+                <span>My Orders</span>
+              </Link>
+            )}
 
-            {/* Account / User */}
-            <div className="relative" onClick={(e) => e.stopPropagation()}>
-              {user ? (
+            {/* Account / User (Desktop only; mobile uses bottom navigation) */}
+            <div className="hidden md:block relative" onClick={(e) => e.stopPropagation()}>
+              {isAuthLoading ? (
+                <div className="w-8 h-8 rounded-full bg-surface-container-low animate-pulse" />
+              ) : user ? (
                 <button
                   type="button"
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm"
+                  className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm cursor-pointer"
+                  aria-expanded={isUserMenuOpen}
+                  aria-label="User Account Menu"
                 >
-                  <div className="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs uppercase">
+                  <div className="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold text-xs uppercase shadow-2xs">
                     {user.name.charAt(0)}
                   </div>
-                  <span className="hidden lg:inline truncate max-w-[100px]">{user.name}</span>
+                  <span className="hidden lg:inline truncate max-w-[100px] font-semibold">{user.name}</span>
                   <span className="material-symbols-outlined text-[16px]">expand_more</span>
                 </button>
               ) : (
                 <Link
                   href="/login"
-                  className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm"
+                  className="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors py-2 px-space-sm font-semibold"
                 >
                   <span className="material-symbols-outlined text-[22px]">account_circle</span>
                   <span className="hidden lg:inline">Sign In</span>
@@ -417,25 +424,6 @@ export const Navbar: React.FC = () => {
         <div className="md:hidden px-3 py-1 bg-surface-container-lowest border-t border-surface-container">
           <SearchBar isMobile className="w-full" />
         </div>
-
-        {/* Sub-Aisles Horizontal Bar */}
-        <nav className="w-full px-3 sm:px-6 md:px-8 overflow-x-auto no-scrollbar flex items-center gap-1.5 bg-surface-container-low/90 backdrop-blur-md h-9 sm:h-10 border-t border-surface-container-high/40">
-          <Link
-            href="/products"
-            className="whitespace-nowrap px-2.5 py-0.5 rounded-full font-label-sm text-xs text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors font-medium"
-          >
-            All Products
-          </Link>
-          {categories.map((aisle) => (
-            <Link
-              key={aisle.slug}
-              href={`/products?category=${aisle.slug}`}
-              className="whitespace-nowrap px-2.5 py-0.5 rounded-full font-label-sm text-xs text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors font-medium"
-            >
-              {aisle.name}
-            </Link>
-          ))}
-        </nav>
       </header>
 
       <SupportModal

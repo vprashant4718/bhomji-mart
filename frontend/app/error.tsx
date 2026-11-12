@@ -32,8 +32,8 @@ export default function ErrorPage({ error, reset }: ErrorProps) {
         Don&apos;t worry, your basket is safely preserved
       </h1>
       <p className="font-body-lg text-body-lg text-on-surface-variant mt-2 max-w-lg">
-        We encountered a momentary glitch connecting to our Indiranagar Hub. All items in your cart are
-        intact and saved to your device.
+        We encountered a momentary connection glitch. All items in your cart are
+        intact and safely preserved on your device.
       </p>
 
       {/* Primary Actions */}

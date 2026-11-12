@@ -62,7 +62,14 @@ export const apiLogout = () =>
 export const apiGetAdminStats = () => apiRequest('/admin/stats');
 
 // Categories
-export const apiGetAdminCategories = () => apiRequest('/admin/categories');
+export const apiGetAdminCategories = (params?: { page?: number; limit?: number; search?: string }) => {
+  const query = new URLSearchParams();
+  if (params?.page) query.append('page', String(params.page));
+  if (params?.limit) query.append('limit', String(params.limit));
+  if (params?.search) query.append('search', params.search);
+  const qStr = query.toString();
+  return apiRequest(`/admin/categories${qStr ? `?${qStr}` : ''}`);
+};
 
 export const apiCreateCategory = (categoryData: any) =>
   apiRequest('/admin/categories', {
@@ -82,11 +89,23 @@ export const apiDeleteCategory = (id: string) =>
   });
 
 // Products & Inventory
-export const apiGetAdminProducts = (params?: { category?: string; search?: string; status?: string }) => {
+export const apiGetAdminProducts = (params?: {
+  category?: string;
+  search?: string;
+  status?: string;
+  lowStock?: boolean | string;
+  page?: number;
+  limit?: number;
+}) => {
   const query = new URLSearchParams();
   if (params?.category) query.append('category', params.category);
   if (params?.search) query.append('search', params.search);
   if (params?.status) query.append('status', params.status);
+  if (params?.lowStock !== undefined && params?.lowStock !== false) {
+    query.append('lowStock', String(params.lowStock));
+  }
+  if (params?.page) query.append('page', String(params.page));
+  if (params?.limit) query.append('limit', String(params.limit));
   const qStr = query.toString();
   return apiRequest(`/admin/products${qStr ? `?${qStr}` : ''}`);
 };
@@ -115,11 +134,19 @@ export const apiUpdateStock = (id: string, stockQuantity: number) =>
   });
 
 // Orders
-export const apiGetAdminOrders = (params?: { status?: string; paymentStatus?: string; search?: string }) => {
+export const apiGetAdminOrders = (params?: {
+  status?: string;
+  paymentStatus?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}) => {
   const query = new URLSearchParams();
   if (params?.status && params.status !== 'All') query.append('status', params.status);
   if (params?.paymentStatus) query.append('paymentStatus', params.paymentStatus);
   if (params?.search) query.append('search', params.search);
+  if (params?.page) query.append('page', String(params.page));
+  if (params?.limit) query.append('limit', String(params.limit));
   const qStr = query.toString();
   return apiRequest(`/admin/orders${qStr ? `?${qStr}` : ''}`);
 };
@@ -131,13 +158,29 @@ export const apiUpdateOrderStatus = (id: string, orderStatus: string, cancelReas
   });
 
 // Customers
-export const apiGetAdminCustomers = () => apiRequest('/admin/customers');
+export const apiGetAdminCustomers = (params?: { page?: number; limit?: number; search?: string }) => {
+  const query = new URLSearchParams();
+  if (params?.page) query.append('page', String(params.page));
+  if (params?.limit) query.append('limit', String(params.limit));
+  if (params?.search) query.append('search', params.search);
+  const qStr = query.toString();
+  return apiRequest(`/admin/customers${qStr ? `?${qStr}` : ''}`);
+};
 
 // Payments
-export const apiGetAdminPayments = (params?: { status?: string; gateway?: string }) => {
+export const apiGetAdminPayments = (params?: {
+  status?: string;
+  gateway?: string;
+  page?: number;
+  limit?: number;
+  search?: string;
+}) => {
   const query = new URLSearchParams();
   if (params?.status) query.append('status', params.status);
   if (params?.gateway) query.append('gateway', params.gateway);
+  if (params?.page) query.append('page', String(params.page));
+  if (params?.limit) query.append('limit', String(params.limit));
+  if (params?.search) query.append('search', params.search);
   const qStr = query.toString();
   return apiRequest(`/admin/payments${qStr ? `?${qStr}` : ''}`);
 };
@@ -173,11 +216,19 @@ export const apiUploadImage = async (
 };
 
 // Promotions & Discounts (Campaigns & Coupons)
-export const apiGetPromotions = (params?: { type?: string; status?: string; search?: string }) => {
+export const apiGetPromotions = (params?: {
+  type?: string;
+  status?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}) => {
   const query = new URLSearchParams();
   if (params?.type) query.append('type', params.type);
   if (params?.status) query.append('status', params.status);
   if (params?.search) query.append('search', params.search);
+  if (params?.page) query.append('page', String(params.page));
+  if (params?.limit) query.append('limit', String(params.limit));
   const qStr = query.toString();
   return apiRequest(`/admin/promotions${qStr ? `?${qStr}` : ''}`);
 };
@@ -207,7 +258,13 @@ export const apiDeletePromotion = (id: string) =>
   });
 
 // Banners & Merchandising
-export const apiGetAdminBanners = () => apiRequest('/admin/banners');
+export const apiGetAdminBanners = (params?: { page?: number; limit?: number }) => {
+  const query = new URLSearchParams();
+  if (params?.page) query.append('page', String(params.page));
+  if (params?.limit) query.append('limit', String(params.limit));
+  const qStr = query.toString();
+  return apiRequest(`/admin/banners${qStr ? `?${qStr}` : ''}`);
+};
 
 export const apiGetAdminBannerById = (id: string) => apiRequest(`/admin/banners/${id}`);
 

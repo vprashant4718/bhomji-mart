@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiGetAdminProducts, apiGetAdminCategories, apiUpdateStock } from '../lib/api';
+import { Pagination } from '../components/common/Pagination';
 
 export const Inventory: React.FC = () => {
   const [products, setProducts] = useState<any[]>([]);
@@ -10,24 +11,49 @@ export const Inventory: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'low' | 'out'>('all');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
+  // Pagination states
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(15);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItemsCount, setTotalItemsCount] = useState(0);
+
   // Inward modal
   const [inwardModalOpen, setInwardModalOpen] = useState(false);
   const [inwardProductId, setInwardProductId] = useState('');
   const [inwardQty, setInwardQty] = useState('50');
 
-  const fetchData = async () => {
+  const fetchData = async (
+    targetPage = page,
+    targetLimit = limit,
+    targetSearch = search,
+    category = selectedCategory,
+    filter = statusFilter
+  ) => {
     try {
       setLoading(true);
       const [prodRes, catRes] = await Promise.all([
         apiGetAdminProducts({
-          category: selectedCategory || undefined,
-          search: search || undefined,
+          category: category || undefined,
+          search: targetSearch || undefined,
+          lowStock: filter === 'all' ? undefined : filter,
+          page: targetPage,
+          limit: targetLimit,
         }),
-        apiGetAdminCategories(),
+        categories.length > 0 ? Promise.resolve({ success: true, categories }) : apiGetAdminCategories({ limit: 100 }),
       ]);
 
-      if (prodRes.success) setProducts(prodRes.products || []);
-      if (catRes.success) setCategories(catRes.categories || []);
+      if (prodRes.success) {
+        setProducts(prodRes.products || []);
+        if (prodRes.pagination) {
+          setTotalPages(prodRes.pagination.pages);
+          setTotalItemsCount(prodRes.pagination.total);
+          setPage(prodRes.pagination.page);
+        } else {
+          setTotalPages(1);
+          setTotalItemsCount(prodRes.products?.length || 0);
+        }
+      }
+      if (catRes.success && catRes.categories) setCategories(catRes.categories || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -36,8 +62,25 @@ export const Inventory: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchData();
-  }, [selectedCategory]);
+    setPage(1);
+    fetchData(1, limit, search, selectedCategory, statusFilter);
+  }, [selectedCategory, statusFilter]);
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    fetchData(newPage, limit, search, selectedCategory, statusFilter);
+  };
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+    fetchData(1, newLimit, search, selectedCategory, statusFilter);
+  };
+
+  const handleSearchSubmit = () => {
+    setPage(1);
+    fetchData(1, limit, search, selectedCategory, statusFilter);
+  };
 
   const handleAdjust = async (id: string, newStock: number) => {
     if (newStock < 0) newStock = 0;
@@ -66,13 +109,9 @@ export const Inventory: React.FC = () => {
     setInwardModalOpen(false);
   };
 
-  const filteredProducts = products.filter((p) => {
-    if (statusFilter === 'low') return p.stockQuantity <= 10 && p.stockQuantity > 0;
-    if (statusFilter === 'out') return p.stockQuantity === 0;
-    return true;
-  });
+  const filteredProducts = products;
 
-  const totalCount = products.length;
+  const totalCount = totalItemsCount;
   const inStockCount = products.filter((p) => p.stockQuantity > 10).length;
   const lowStockCount = products.filter((p) => p.stockQuantity <= 10 && p.stockQuantity > 0).length;
   const outOfStockCount = products.filter((p) => p.stockQuantity === 0).length;
@@ -254,7 +293,7 @@ export const Inventory: React.FC = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && fetchData()}
+            onKeyDown={(e) => e.key === 'Enter' && handleSearchSubmit()}
             placeholder="Search SKU name or unit..."
             className="w-full bg-surface-container-low pl-9 pr-4 py-2 rounded-lg text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary"
           />
@@ -471,6 +510,16 @@ export const Inventory: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          totalItems={totalCount}
+          itemsPerPage={limit}
+          onPageChange={handlePageChange}
+          onItemsPerPageChange={handleLimitChange}
+          pageSizeOptions={[10, 15, 25, 50]}
+        />
       </div>
 
       {/* Quick Inward Refill Modal */}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { apiGetAdminOrders, apiUpdateOrderStatus } from '../lib/api';
 import { OrderDetailModal } from './OrderDetailModal';
+import { Pagination } from '../components/common/Pagination';
 
 interface OrdersProps {
   initialOrderId?: string;
@@ -13,15 +14,31 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
   const [search, setSearch] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
 
-  const fetchOrders = async () => {
+  // Pagination states
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(15);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchOrders = async (targetPage = page, targetLimit = limit, status = activeStatus, targetSearch = search) => {
     try {
       setLoading(true);
       const res = await apiGetAdminOrders({
-        status: activeStatus,
-        search: search || undefined,
+        status: status === 'All' ? undefined : status,
+        search: targetSearch || undefined,
+        page: targetPage,
+        limit: targetLimit,
       });
       if (res.success && res.orders) {
         setOrders(res.orders);
+        if (res.pagination) {
+          setTotalPages(res.pagination.pages);
+          setTotalCount(res.pagination.total);
+          setPage(res.pagination.page);
+        } else {
+          setTotalPages(1);
+          setTotalCount(res.orders.length);
+        }
 
         if (initialOrderId) {
           const matched = res.orders.find((o: any) => o._id === initialOrderId);
@@ -36,12 +53,25 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
   };
 
   useEffect(() => {
-    fetchOrders();
+    setPage(1);
+    fetchOrders(1, limit, activeStatus, search);
   }, [activeStatus]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchOrders();
+    setPage(1);
+    fetchOrders(1, limit, activeStatus, search);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    fetchOrders(newPage, limit, activeStatus, search);
+  };
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+    fetchOrders(1, newLimit, activeStatus, search);
   };
 
   const handleQuickAdvance = async (e: React.MouseEvent, order: any) => {
@@ -219,7 +249,7 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
         <div className="flex items-center gap-space-sm text-xs text-on-surface-variant">
           <span>{loading ? 'Refreshing...' : `Showing ${orders.length} orders`}</span>
           <button
-            onClick={fetchOrders}
+            onClick={() => fetchOrders()}
             className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
             title="Refresh order stream"
           >
@@ -403,6 +433,16 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          totalItems={totalCount}
+          itemsPerPage={limit}
+          onPageChange={handlePageChange}
+          onItemsPerPageChange={handleLimitChange}
+          pageSizeOptions={[10, 15, 25, 50, 100]}
+        />
       </div>
 
       {/* Order Detail Modal */}
