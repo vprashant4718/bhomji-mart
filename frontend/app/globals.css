@@ -287,3 +287,45 @@ body {
   scrollbar-width: none;
 }
 
+/* Google Places Autocomplete Dropdown styling and high z-index stacking */
+.pac-container {
+  z-index: 99999 !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.16), 0 8px 16px -4px rgba(0, 0, 0, 0.08) !important;
+  font-family: inherit !important;
+  margin-top: 6px !important;
+  overflow: hidden !important;
+  background-color: #ffffff !important;
+}
+
+.pac-item {
+  padding: 10px 14px !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  color: #191c1b !important;
+  line-height: 1.4 !important;
+  border-top: 1px solid #f2f4f2 !important;
+}
+
+.pac-item:hover,
+.pac-item-selected {
+  background-color: #f2f4f2 !important;
+}
+
+.pac-item-query {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #003b1b !important;
+}
+
+.pac-matched {
+  font-weight: 800 !important;
+  color: #006e2f !important;
+}
+
+.pac-icon {
+  margin-top: 3px !important;
+}
+
+

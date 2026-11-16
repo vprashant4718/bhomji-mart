@@ -48,7 +48,26 @@ async function request<T>(endpoint: string, options: RequestOptions = {}, isRetr
 
   const url = `${API_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
-  const response = await fetch(url, config);
+  let response: Response;
+  try {
+    response = await fetch(url, config);
+  } catch (networkErr: any) {
+    // Resilient single retry if the server was momentarily renegotiating connection
+    if (!isRetry) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      try {
+        response = await fetch(url, config);
+      } catch {
+        throw new Error(
+          'Unable to reach Bhomji Mart store services. Please verify the backend server is running on port 5000.'
+        );
+      }
+    } else {
+      throw new Error(
+        'Unable to reach Bhomji Mart store services. Please verify the backend server is running on port 5000.'
+      );
+    }
+  }
 
   // Auto Refresh Token Handling on 401 Unauthorized
   if (

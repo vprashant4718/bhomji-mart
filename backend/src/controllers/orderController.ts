@@ -487,18 +487,56 @@ export const getAdminOrders = async (
     const limitNum = Math.min(200, Math.max(1, parseInt(String(limit), 10) || 50));
     const skip = (pageNum - 1) * limitNum;
 
-    const [orders, total] = await Promise.all([
+    // Fetch filtered paginated orders, total count, and global status metrics in parallel
+    const [orders, total, statusAggregation] = await Promise.all([
       Order.find(query)
         .populate('customer', 'name email phone')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limitNum),
       Order.countDocuments(query),
+      Order.aggregate([
+        {
+          $group: {
+            _id: '$orderStatus',
+            count: { $sum: 1 },
+            totalAmount: { $sum: '$total' },
+          },
+        },
+      ]),
     ]);
+
+    const statusCounts: Record<string, { count: number; totalAmount: number }> = {
+      All: { count: 0, totalAmount: 0 },
+      Pending: { count: 0, totalAmount: 0 },
+      Confirmed: { count: 0, totalAmount: 0 },
+      Preparing: { count: 0, totalAmount: 0 },
+      'Out for Delivery': { count: 0, totalAmount: 0 },
+      Delivered: { count: 0, totalAmount: 0 },
+      Cancelled: { count: 0, totalAmount: 0 },
+    };
+
+    let totalAllCount = 0;
+    let totalAllAmount = 0;
+
+    for (const item of statusAggregation) {
+      if (item._id && statusCounts[item._id] !== undefined) {
+        statusCounts[item._id].count = item.count;
+        statusCounts[item._id].totalAmount = item.totalAmount;
+      }
+      totalAllCount += item.count;
+      totalAllAmount += item.totalAmount;
+    }
+
+    statusCounts['All'] = {
+      count: totalAllCount,
+      totalAmount: totalAllAmount,
+    };
 
     res.status(200).json({
       success: true,
       orders,
+      statusCounts,
       pagination: {
         total,
         page: pageNum,

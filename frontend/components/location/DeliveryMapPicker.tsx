@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { api } from '../../lib/api';
 import { DeliveryLocation } from '../../lib/types';
+import { GoogleDeliveryMap } from './GoogleDeliveryMap';
 
 interface DeliveryMapPickerProps {
   initialLat: number;
@@ -15,23 +16,14 @@ interface DeliveryMapPickerProps {
   isDetectingGPS: boolean;
 }
 
-// Strict Geographical Bounding Box for Jaipur Delivery Area
-// South: 26.68 (Sitapura / Vatika), North: 27.08 (Amer / Vishwakarma)
-// West: 75.55 (Mahapura / Bagru / SEZ / Ajmer Rd), East: 75.98 (Kanota / Bassi)
-export const JAIPUR_MAP_BOUNDS: [[number, number], [number, number]] = [
-  [26.68, 75.55], // Southwest
-  [27.08, 75.98], // Northeast
-];
+import {
+  JAIPUR_MAP_BOUNDS,
+  DEFAULT_JAIPUR_CENTER,
+  JAIPUR_HUBS,
+  POPULAR_JAIPUR_PLACES,
+} from './mapConstants';
 
-// Default delivery hub center in Mahapura / Ajmer Road, Jaipur (302026)
-export const DEFAULT_JAIPUR_CENTER: [number, number] = [26.8528, 75.6782];
-
-// Popular Jaipur Hub Shortcuts
-const JAIPUR_HUBS = [
-  { name: 'Mahapura (302026)', lat: 26.8528, lng: 75.6782, pin: '302026' },
-  { name: 'Mansarovar (302020)', lat: 26.8550, lng: 75.7600, pin: '302020' },
-  { name: 'Vaishali Nagar (302021)', lat: 26.9020, lng: 75.7430, pin: '302021' },
-];
+export { JAIPUR_MAP_BOUNDS, DEFAULT_JAIPUR_CENTER };
 
 export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
   initialLat,
@@ -47,6 +39,31 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
   const accuracyCircleRef = useRef<any>(null);
+  const tileLayerRef = useRef<any>(null);
+
+  // Google Maps API Key State
+  const envGoogleKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+  const [googleKey, setGoogleKey] = useState<string>(envGoogleKey);
+  const [isUsingStandardMap, setIsUsingStandardMap] = useState<boolean>(false);
+  const [showKeyModal, setShowKeyModal] = useState<boolean>(false);
+  const [keyInputText, setKeyInputText] = useState<string>('');
+  const [saveKeyError, setSaveKeyError] = useState<string | null>(null);
+
+  // Map Tile Layer: 'street' (OSM) vs 'satellite' (Esri World Imagery High-Res)
+  const [mapLayer, setMapLayer] = useState<'street' | 'satellite'>('street');
+
+  // Search input in standard view
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearchResults, setShowSearchResults] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('bhomji_google_maps_api_key');
+      if (stored && !googleKey) {
+        setGoogleKey(stored);
+      }
+    }
+  }, [googleKey]);
 
   // Check if detected coords are coarse (e.g. desktop WiFi > 2500m) or outside Jaipur
   const isOutsideJaipurInitial =
@@ -117,6 +134,11 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
   useEffect(() => {
     let isCancelled = false;
 
+    // Skip Leaflet init if using Google Maps
+    if (googleKey && !isUsingStandardMap) {
+      return;
+    }
+
     async function initMap() {
       if (typeof window === 'undefined' || !mapContainerRef.current) return;
 
@@ -141,11 +163,20 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
       });
       mapInstanceRef.current = map;
 
-      // Add high-clarity OpenStreetMap CartoDB Positron / OSM tiles
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        subdomains: ['a', 'b', 'c'],
-      }).addTo(map);
+      // Add base tile layer (Street or Satellite)
+      const baseLayer =
+        mapLayer === 'satellite'
+          ? L.tileLayer(
+              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+              { maxZoom: 19 }
+            )
+          : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              subdomains: ['a', 'b', 'c'],
+            });
+
+      baseLayer.addTo(map);
+      tileLayerRef.current = baseLayer;
 
       // Custom delivery pin DivIcon
       const pinIcon = L.divIcon({
@@ -235,7 +266,28 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
         mapInstanceRef.current = null;
       }
     };
-  }, [startLat, startLng, startAcc, clampToJaipur, triggerReverseGeocode]);
+  }, [googleKey, isUsingStandardMap, startLat, startLng, startAcc, clampToJaipur, triggerReverseGeocode, mapLayer]);
+
+  // Switch between Street and Satellite layers
+  const toggleMapLayer = async (layer: 'street' | 'satellite') => {
+    setMapLayer(layer);
+    if (!mapInstanceRef.current) return;
+    const L = (await import('leaflet')).default;
+    if (tileLayerRef.current) {
+      mapInstanceRef.current.removeLayer(tileLayerRef.current);
+    }
+    if (layer === 'satellite') {
+      tileLayerRef.current = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 19 }
+      ).addTo(mapInstanceRef.current);
+    } else {
+      tileLayerRef.current = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        subdomains: ['a', 'b', 'c'],
+      }).addTo(mapInstanceRef.current);
+    }
+  };
 
   // Jump marker and pan map to a specific Jaipur hub
   const handleSnapToHub = (lat: number, lng: number) => {
@@ -258,6 +310,31 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
     }
   };
 
+  const handleSelectPlace = (place: { label: string; lat: number; lng: number; pin: string }) => {
+    setSearchQuery(place.label);
+    setShowSearchResults(false);
+    handleSnapToHub(place.lat, place.lng);
+  };
+
+  const handleSaveApiKey = () => {
+    const trimmed = keyInputText.trim();
+    if (!trimmed) {
+      setSaveKeyError('Please paste a valid Google Maps API Key');
+      return;
+    }
+    if (!trimmed.startsWith('AIza')) {
+      setSaveKeyError('A valid Google API Key typically begins with "AIza..."');
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('bhomji_google_maps_api_key', trimmed);
+    }
+    setGoogleKey(trimmed);
+    setIsUsingStandardMap(false);
+    setShowKeyModal(false);
+    setSaveKeyError(null);
+  };
+
   const handleZoomIn = () => {
     if (mapInstanceRef.current) mapInstanceRef.current.zoomIn();
   };
@@ -277,6 +354,24 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
     }
   };
 
+  // IF GOOGLE MAPS API KEY IS CONFIGURED AND NOT MANUALLY TOGGLED OFF:
+  if (googleKey && !isUsingStandardMap) {
+    return (
+      <GoogleDeliveryMap
+        apiKey={googleKey}
+        initialLat={initialLat}
+        initialLng={initialLng}
+        initialAccuracy={initialAccuracy}
+        serviceableZones={serviceableZones}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+        onRetryGPS={onRetryGPS}
+        isDetectingGPS={isDetectingGPS}
+        onSwitchToStandardMap={() => setIsUsingStandardMap(true)}
+      />
+    );
+  }
+
   // Check if position is within Jaipur and serviceable by Bhomji Mart
   const isInsideJaipur =
     currentCoords.lat >= JAIPUR_MAP_BOUNDS[0][0] &&
@@ -286,55 +381,143 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
 
   const isServiceable = (resolvedLocation?.isServiceable ?? false) && isInsideJaipur;
 
+  const filteredPlaces = searchQuery.trim()
+    ? POPULAR_JAIPUR_PLACES.filter((p) =>
+        p.label.toLowerCase().includes(searchQuery.toLowerCase()) || p.pin.includes(searchQuery)
+      )
+    : POPULAR_JAIPUR_PLACES;
+
   return (
     <div className="flex flex-col h-full w-full rounded-2xl overflow-hidden bg-surface border border-surface-container shadow-xl animate-in fade-in duration-200">
       {/* Top Map Action Bar */}
-      <div className="bg-surface-container-lowest px-4 py-3 border-b border-surface-container flex items-center justify-between gap-2 z-10">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition cursor-pointer shrink-0"
-            aria-label="Back to location list"
-          >
-            <span className="material-symbols-outlined text-[20px]">arrow_back</span>
-          </button>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h3 className="text-xs sm:text-sm font-extrabold text-on-surface truncate">
-                Select Exact Delivery Point
-              </h3>
-              <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full shrink-0">
-                Jaipur Zone Only
-              </span>
+      <div className="bg-surface-container-lowest px-3.5 py-3 border-b border-surface-container space-y-2.5 z-20">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition cursor-pointer shrink-0"
+              aria-label="Back to location list"
+            >
+              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h3 className="text-xs sm:text-sm font-extrabold text-on-surface truncate">
+                  Select Exact Delivery Point
+                </h3>
+                <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full shrink-0">
+                  Jaipur Zone
+                </span>
+                {googleKey && (
+                  <button
+                    type="button"
+                    onClick={() => setIsUsingStandardMap(false)}
+                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer flex items-center gap-1"
+                  >
+                    <span>⚡ Switch to Google Maps</span>
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] text-on-surface-variant truncate">
+                Drag pin to your exact building entrance or rooftop.
+              </p>
             </div>
-            <p className="text-[11px] text-on-surface-variant truncate">
-              Drag pin to your exact building gate or delivery entrance.
-            </p>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Layer Switcher: Street vs Satellite Rooftop */}
+            <div className="flex items-center bg-surface-container-low p-0.5 rounded-xl border border-surface-container">
+              <button
+                type="button"
+                onClick={() => toggleMapLayer('street')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  mapLayer === 'street'
+                    ? 'bg-surface-container-lowest text-primary shadow-2xs'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                🗺️ Street
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleMapLayer('satellite')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  mapLayer === 'satellite'
+                    ? 'bg-primary text-white shadow-2xs'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                🛰️ Satellite
+              </button>
+            </div>
+
+            {/* Google Maps Activation Button */}
+            {!googleKey && (
+              <button
+                type="button"
+                onClick={() => setShowKeyModal(true)}
+                className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-800 border border-amber-500/30 text-[11px] font-bold hover:bg-amber-500/20 transition cursor-pointer"
+                title="Connect Google Maps JavaScript API for exact rooftop search"
+              >
+                <span className="material-symbols-outlined text-[14px]">map</span>
+                <span>Google Maps</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* GPS Accuracy Status Badge */}
-        {accuracy !== undefined && (
-          <div
-            className={`hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
-              accuracy <= 50
-                ? 'bg-secondary-container/60 text-secondary'
-                : accuracy <= 150
-                ? 'bg-amber-500/10 text-amber-700 border border-amber-500/20'
-                : 'bg-surface-container-high text-on-surface-variant'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[14px]">
-              {accuracy <= 50 ? 'gps_fixed' : 'location_searching'}
-            </span>
-            <span>
-              {accuracy <= 50
-                ? `High Precision (±${Math.round(accuracy)}m)`
-                : `Area Locked (Jaipur)`}
-            </span>
-          </div>
-        )}
+        {/* Search Society / Apartment Bar */}
+        <div className="relative">
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
+            search
+          </span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setShowSearchResults(true);
+            }}
+            onFocus={() => setShowSearchResults(true)}
+            placeholder="Search Jaipur society, area (e.g. Manglam Grand City, Mahindra SEZ)..."
+            className="w-full bg-surface-container-low pl-9 pr-8 py-1.5 rounded-xl text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-surface-container transition-all"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setShowSearchResults(false);
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          )}
+
+          {/* Autocomplete Dropdown */}
+          {showSearchResults && filteredPlaces.length > 0 && (
+            <div className="absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest rounded-xl shadow-xl border border-surface-container max-h-48 overflow-y-auto z-30 divide-y divide-surface-container">
+              {filteredPlaces.map((place) => (
+                <button
+                  key={place.label}
+                  type="button"
+                  onClick={() => handleSelectPlace(place)}
+                  className="w-full px-3 py-2 text-left hover:bg-surface-container flex items-center justify-between text-xs transition cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="material-symbols-outlined text-[16px] text-primary shrink-0">location_on</span>
+                    <span className="font-semibold text-on-surface truncate">{place.label}</span>
+                  </div>
+                  <span className="text-[10px] bg-surface-container-high px-2 py-0.5 rounded-full text-on-surface-variant shrink-0 font-bold">
+                    {place.pin}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Quick Hub Jump Shortcuts Bar */}
@@ -530,6 +713,81 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Modal: Enable / Configure Google Maps API Key */}
+      {showKeyModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-surface-container-lowest rounded-3xl max-w-md w-full p-6 shadow-2xl border border-surface-container space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[20px]">map</span>
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-on-surface">Enable Google Maps</h4>
+                  <p className="text-[11px] text-on-surface-variant">Rooftop view & Google Places Search</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowKeyModal(false);
+                  setSaveKeyError(null);
+                }}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container transition cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+
+            <div className="bg-surface-container-low p-3.5 rounded-2xl text-xs text-on-surface-variant space-y-1.5 leading-relaxed">
+              <p className="font-semibold text-on-surface">Why Google Maps?</p>
+              <p>
+                Google Maps provides rooftop satellite clarity and Google Places autocomplete for societies like{' '}
+                <em>Manglam Grand City, Mahapura</em> so delivery riders find your exact gate.
+              </p>
+              <p className="text-[11px] text-outline pt-1">
+                You can configure <code className="bg-surface-container px-1 py-0.5 rounded text-primary font-mono text-[10px]">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> in <code className="bg-surface-container px-1 py-0.5 rounded font-mono text-[10px]">frontend/.env.local</code> or paste your key below:
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-on-surface">Google Maps API Key</label>
+              <input
+                type="password"
+                value={keyInputText}
+                onChange={(e) => {
+                  setKeyInputText(e.target.value);
+                  setSaveKeyError(null);
+                }}
+                placeholder="AIzaSy..."
+                className="w-full bg-surface-container-low px-3.5 py-2.5 rounded-xl text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-surface-container font-mono"
+              />
+              {saveKeyError && <p className="text-xs text-error font-medium">{saveKeyError}</p>}
+            </div>
+
+            <div className="flex items-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowKeyModal(false);
+                  setSaveKeyError(null);
+                }}
+                className="w-1/2 py-2.5 rounded-xl text-xs font-bold text-on-surface hover:bg-surface-container transition cursor-pointer border border-surface-container"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveApiKey}
+                className="w-1/2 py-2.5 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary/95 transition shadow-xs cursor-pointer"
+              >
+                Activate Google Maps
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

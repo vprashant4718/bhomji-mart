@@ -158,7 +158,7 @@ export async function reverseGeocodeCoordinates(
   lon: number,
   accuracy?: number
 ): Promise<ResolvedAddressResult> {
-  const googleApiKey = process.env.GOOGLE_MAPS_API_KEY;
+  const googleApiKey = process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   const mapplsApiKey = process.env.MAPPLS_API_KEY;
 
   // 1. TIER 1: Google Maps Geocoding API if key configured

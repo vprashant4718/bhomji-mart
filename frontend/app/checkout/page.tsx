@@ -29,12 +29,41 @@ export default function CheckoutPage() {
   const [newAddress, setNewAddress] = useState({
     recipientName: '',
     phone: '',
-    streetAddress: '',
-    landmark: '',
+    houseNo: (location as any)?.houseNo || '',
+    building: (location as any)?.building || '',
+    streetAddress: (location as any)?.street || location?.locality || location?.formattedAddress || '',
+    locality: location?.locality || location?.area || '',
+    landmark: (location as any)?.landmark || '',
     pincode: location?.pincode || '',
     city: location?.city || 'Jaipur',
     state: location?.state || 'Rajasthan',
+    latitude: location?.latitude,
+    longitude: location?.longitude,
+    accuracy: location?.accuracy,
+    formattedAddress: location?.formattedAddress,
+    deliveryInstructions: (location as any)?.deliveryInstructions || '',
   });
+
+  useEffect(() => {
+    if (location) {
+      setNewAddress((prev) => ({
+        ...prev,
+        houseNo: (location as any).houseNo || prev.houseNo,
+        building: (location as any).building || prev.building,
+        streetAddress: prev.streetAddress || (location as any).street || location.locality || location.formattedAddress || '',
+        locality: location.locality || location.area || prev.locality,
+        landmark: (location as any).landmark || prev.landmark,
+        pincode: location.pincode || prev.pincode,
+        city: location.city || prev.city,
+        state: location.state || prev.state,
+        latitude: location.latitude ?? prev.latitude,
+        longitude: location.longitude ?? prev.longitude,
+        accuracy: location.accuracy ?? prev.accuracy,
+        formattedAddress: location.formattedAddress || prev.formattedAddress,
+        deliveryInstructions: (location as any).deliveryInstructions || prev.deliveryInstructions,
+      }));
+    }
+  }, [location]);
 
   const [deliveryInstructions, setDeliveryInstructions] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'ONLINE' | 'COD'>('ONLINE');
@@ -244,7 +273,16 @@ export default function CheckoutPage() {
       if (selectedAddressId) {
         payload.addressId = selectedAddressId;
       } else {
-        payload.shippingAddress = newAddress;
+        payload.shippingAddress = {
+          ...newAddress,
+          latitude: newAddress.latitude || location?.latitude,
+          longitude: newAddress.longitude || location?.longitude,
+          accuracy: newAddress.accuracy || location?.accuracy,
+          houseNo: newAddress.houseNo || (location as any)?.houseNo,
+          building: newAddress.building || (location as any)?.building,
+          formattedAddress: newAddress.formattedAddress || location?.formattedAddress,
+          deliveryInstructions: deliveryInstructions || newAddress.deliveryInstructions || (location as any)?.deliveryInstructions || '',
+        };
       }
 
       // 1. Create order on backend

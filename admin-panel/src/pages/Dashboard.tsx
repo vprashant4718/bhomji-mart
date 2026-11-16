@@ -1,18 +1,81 @@
 import React, { useEffect, useState } from 'react';
-import { apiGetAdminStats, apiUpdateOrderStatus, apiUpdateStock } from '../lib/api';
+import {
+  apiGetAdminStats,
+  apiUpdateOrderStatus,
+  apiUpdateStock,
+  apiGetOrderById,
+} from '../lib/api';
 import type { AdminTab } from '../components/AdminLayout';
+import { OrderDetailModal } from './OrderDetailModal';
 
 interface DashboardProps {
   onNavigate: (tab: AdminTab, params?: any) => void;
 }
 
+interface ActionConfig {
+  nextStatus: string;
+  label: string;
+  loadingLabel: string;
+  icon: string;
+  buttonClass: string;
+}
+
+const ACTION_CONFIGS: Record<string, ActionConfig> = {
+  Pending: {
+    nextStatus: 'Confirmed',
+    label: 'Confirm',
+    loadingLabel: 'Confirming...',
+    icon: 'task_alt',
+    buttonClass:
+      'bg-blue-600 hover:bg-blue-700 text-white shadow-xs shadow-blue-500/25 focus:ring-blue-400',
+  },
+  Confirmed: {
+    nextStatus: 'Preparing',
+    label: 'Start Prep',
+    loadingLabel: 'Starting...',
+    icon: 'inventory_2',
+    buttonClass:
+      'bg-purple-600 hover:bg-purple-700 text-white shadow-xs shadow-purple-500/25 focus:ring-purple-400',
+  },
+  Preparing: {
+    nextStatus: 'Out for Delivery',
+    label: 'Dispatch',
+    loadingLabel: 'Dispatching...',
+    icon: 'local_shipping',
+    buttonClass:
+      'bg-amber-600 hover:bg-amber-700 text-white shadow-xs shadow-amber-500/25 focus:ring-amber-400',
+  },
+  'Out for Delivery': {
+    nextStatus: 'Delivered',
+    label: 'Mark Delivered',
+    loadingLabel: 'Delivering...',
+    icon: 'verified',
+    buttonClass:
+      'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs shadow-emerald-500/25 focus:ring-emerald-400',
+  },
+};
+
 export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+  const [advancingOrderIds, setAdvancingOrderIds] = useState<Record<string, boolean>>({});
+  const [refillingProductIds, setRefillingProductIds] = useState<Record<string, boolean>>({});
+  const [toastMessage, setToastMessage] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
-  const fetchStats = async () => {
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToastMessage({ message, type });
+    setTimeout(() => {
+      setToastMessage((current) => (current?.message === message ? null : current));
+    }, 3500);
+  };
+
+  const fetchStats = async (isSilent: boolean = false) => {
     try {
-      setLoading(true);
+      if (!isSilent) setLoading(true);
       const res = await apiGetAdminStats();
       if (res.success) {
         setStats(res.stats);
@@ -20,7 +83,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     } catch (err) {
       console.error('Failed to load dashboard stats:', err);
     } finally {
-      setLoading(false);
+      if (!isSilent) setLoading(false);
     }
   };
 
@@ -28,30 +91,84 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
     fetchStats();
   }, []);
 
-  const handleAdvanceStatus = async (orderId: string, currentStatus: string) => {
-    const nextStatusMap: Record<string, string> = {
-      Pending: 'Confirmed',
-      Confirmed: 'Preparing',
-      Preparing: 'Out for Delivery',
-      'Out for Delivery': 'Delivered',
-    };
-    const nextStatus = nextStatusMap[currentStatus];
-    if (!nextStatus) return;
+  const handleAdvanceStatus = async (
+    orderId: string,
+    currentStatus: string,
+    orderNumber?: string
+  ) => {
+    const config = ACTION_CONFIGS[currentStatus];
+    if (!config) return;
+    const nextStatus = config.nextStatus;
+
+    setAdvancingOrderIds((prev) => ({ ...prev, [orderId]: true }));
+
+    // Optimistically advance status in local state so UI is instant and doesn't flicker
+    setStats((prevStats: any) => {
+      if (!prevStats?.recentOrders) return prevStats;
+      return {
+        ...prevStats,
+        recentOrders: prevStats.recentOrders.map((ord: any) =>
+          ord._id === orderId ? { ...ord, orderStatus: nextStatus } : ord
+        ),
+      };
+    });
 
     try {
-      await apiUpdateOrderStatus(orderId, nextStatus);
-      fetchStats();
+      const res = await apiUpdateOrderStatus(orderId, nextStatus);
+      if (res.success) {
+        showToast(
+          `Order #${orderNumber || orderId.slice(-6)} advanced to "${nextStatus}"`,
+          'success'
+        );
+        // Silent background sync without full page loading flicker
+        await fetchStats(true);
+      } else {
+        throw new Error(res.message || 'Failed to update order status');
+      }
+    } catch (err: any) {
+      console.error('Failed to advance order status:', err);
+      showToast(err.message || 'Failed to advance order status', 'error');
+      // Rollback on error via silent fetch
+      await fetchStats(true);
+    } finally {
+      setAdvancingOrderIds((prev) => {
+        const next = { ...prev };
+        delete next[orderId];
+        return next;
+      });
+    }
+  };
+
+  const handleOpenDetails = async (order: any) => {
+    // Instantly open the modal with the available order payload
+    setSelectedOrder(order);
+
+    // Silently fetch full hydrated details from backend to ensure latest telemetry & coordinates
+    try {
+      const res = await apiGetOrderById(order._id);
+      if (res?.success && res.order) {
+        setSelectedOrder(res.order);
+      }
     } catch (err) {
-      console.error(err);
+      // In case single fetch fails, existing order payload remains visible
     }
   };
 
   const handleQuickRefill = async (productId: string, currentStock: number) => {
+    setRefillingProductIds((prev) => ({ ...prev, [productId]: true }));
     try {
       await apiUpdateStock(productId, currentStock + 20);
-      fetchStats();
-    } catch (err) {
+      showToast('Inventory replenished (+20 units)', 'success');
+      await fetchStats(true);
+    } catch (err: any) {
       console.error(err);
+      showToast(err.message || 'Failed to update stock', 'error');
+    } finally {
+      setRefillingProductIds((prev) => {
+        const next = { ...prev };
+        delete next[productId];
+        return next;
+      });
     }
   };
 
@@ -332,60 +449,114 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                 {/* REAL DATA */}
                 {!loading && stats?.recentOrders?.map((ord: any) => {
                   const statusColors: Record<string, string> = {
-                    Pending: 'bg-amber-100 text-amber-800',
-                    Confirmed: 'bg-blue-100 text-blue-800',
-                    Preparing: 'bg-purple-100 text-purple-800',
-                    'Out for Delivery': 'bg-orange-100 text-orange-800',
-                    Delivered: 'bg-secondary-container text-on-secondary-container',
-                    Cancelled: 'bg-error-container text-error',
+                    Pending: 'bg-amber-100 text-amber-800 border-amber-200',
+                    Confirmed: 'bg-blue-100 text-blue-800 border-blue-200',
+                    Preparing: 'bg-purple-100 text-purple-800 border-purple-200',
+                    'Out for Delivery': 'bg-orange-100 text-orange-800 border-orange-200',
+                    Delivered: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    Cancelled: 'bg-rose-100 text-rose-800 border-rose-200',
                   };
+
+                  const isAdvancing = !!advancingOrderIds[ord._id];
+                  const actionConfig = ACTION_CONFIGS[ord.orderStatus];
 
                   return (
                     <tr key={ord._id} className="hover:bg-surface-container-low/50 transition-colors">
-                      <td className="py-3 px-2 font-mono font-bold text-primary text-xs whitespace-nowrap">
-                        #{ord.orderNumber}
+                      <td className="py-3 px-2 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDetails(ord)}
+                          className="font-mono font-bold text-primary hover:text-primary-container text-xs flex items-center gap-1 cursor-pointer group text-left"
+                          title="View order details on this page"
+                        >
+                          <span className="group-hover:underline">#{ord.orderNumber}</span>
+                          <span className="material-symbols-outlined text-[13px] opacity-0 group-hover:opacity-100 transition-opacity">
+                            visibility
+                          </span>
+                        </button>
                       </td>
                       <td className="py-3 px-2">
-                        <div className="font-semibold text-on-surface text-xs truncate max-w-[140px]">
+                        <div
+                          onClick={() => handleOpenDetails(ord)}
+                          className="font-semibold text-on-surface text-xs truncate max-w-[140px] cursor-pointer hover:text-primary transition-colors"
+                          title="View order details"
+                        >
                           {ord.customer?.name || 'Customer'}
                         </div>
-                        <div className="text-[11px] text-on-surface-variant">
-                          {ord.customer?.phone || ord.shippingAddress?.phone}
+                        <div className="text-[11px] text-on-surface-variant flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[11px]">call</span>
+                          <span>{ord.customer?.phone || ord.shippingAddress?.phone || 'No phone'}</span>
                         </div>
                       </td>
-                      <td className="py-3 px-2 text-on-surface-variant text-xs">
-                        {ord.items?.length || 1} SKUs
+                      <td className="py-3 px-2 text-on-surface-variant text-xs whitespace-nowrap">
+                        <span className="font-semibold text-on-surface">{ord.items?.length || 1}</span>{' '}
+                        <span>{(ord.items?.length || 1) === 1 ? 'SKU' : 'SKUs'}</span>
                       </td>
-                      <td className="py-3 px-2 font-bold text-on-surface text-xs">
-                        ₹{ord.total}
+                      <td className="py-3 px-2 whitespace-nowrap">
+                        <div className="font-bold text-on-surface text-xs">₹{ord.total}</div>
+                        <div className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-wider flex items-center gap-1">
+                          <span>{ord.paymentMethod || 'COD'}</span>
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              ord.paymentStatus === 'Paid' ? 'bg-emerald-500' : 'bg-amber-500'
+                            }`}
+                          />
+                        </div>
                       </td>
-                      <td className="py-3 px-2">
+                      <td className="py-3 px-2 whitespace-nowrap">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${
-                            statusColors[ord.orderStatus] || 'bg-surface-container text-on-surface-variant'
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                            statusColors[ord.orderStatus] || 'bg-surface-container text-on-surface-variant border-outline-variant/30'
                           }`}
                         >
-                          {ord.orderStatus}
+                          <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                          <span>{ord.orderStatus}</span>
                         </span>
                       </td>
-                      <td className="py-3 px-2 text-right">
-                        {['Pending', 'Confirmed', 'Preparing', 'Out for Delivery'].includes(
-                          ord.orderStatus
-                        ) ? (
+                      <td className="py-3 px-2 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* Semantic Action Button (Confirm / Start Prep / Dispatch / Mark Delivered) */}
+                          {actionConfig && (
+                            <button
+                              type="button"
+                              disabled={isAdvancing}
+                              onClick={() => handleAdvanceStatus(ord._id, ord.orderStatus, ord.orderNumber)}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-[11px] transition-all cursor-pointer select-none active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed ${
+                                actionConfig.buttonClass
+                              }`}
+                              title={`Advance to ${actionConfig.nextStatus}`}
+                            >
+                              {isAdvancing ? (
+                                <>
+                                  <span className="material-symbols-outlined text-[14px] animate-spin">
+                                    progress_activity
+                                  </span>
+                                  <span>{actionConfig.loadingLabel}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <span className="material-symbols-outlined text-[14px]">
+                                    {actionConfig.icon}
+                                  </span>
+                                  <span>{actionConfig.label}</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+
+                          {/* Details Button - Opens OrderDetailModal directly on this same page! */}
                           <button
-                            onClick={() => handleAdvanceStatus(ord._id, ord.orderStatus)}
-                            className="px-2.5 py-1 rounded-lg bg-primary text-on-primary hover:bg-primary-container text-[11px] font-bold transition-colors cursor-pointer"
+                            type="button"
+                            onClick={() => handleOpenDetails(ord)}
+                            className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-[11px] font-semibold border border-outline-variant/30 hover:border-outline-variant/60 shadow-2xs transition-all cursor-pointer active:scale-95"
+                            title="View order details on this page"
                           >
-                            Advance
+                            <span className="material-symbols-outlined text-[15px] text-on-surface-variant">
+                              visibility
+                            </span>
+                            <span>Details</span>
                           </button>
-                        ) : (
-                          <button
-                            onClick={() => onNavigate('orders', { orderId: ord._id })}
-                            className="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant text-[11px] font-semibold transition-colors cursor-pointer"
-                          >
-                            Details
-                          </button>
-                        )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -471,10 +642,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
                       </div>
                     </div>
                     <button
+                      type="button"
+                      disabled={refillingProductIds[prod._id]}
                       onClick={() => handleQuickRefill(prod._id, prod.stockQuantity)}
-                      className="px-2.5 py-1 bg-surface-container-lowest hover:bg-secondary-container text-primary text-[11px] rounded-lg border border-outline-variant/30 font-bold cursor-pointer shrink-0 transition-colors"
+                      className="px-2.5 py-1 bg-surface-container-lowest hover:bg-secondary-container text-primary text-[11px] rounded-lg border border-outline-variant/30 font-bold cursor-pointer shrink-0 transition-colors disabled:opacity-50 flex items-center gap-1"
                     >
-                      +20
+                      {refillingProductIds[prod._id] ? (
+                        <span className="material-symbols-outlined text-[13px] animate-spin">
+                          progress_activity
+                        </span>
+                      ) : (
+                        <span>+20</span>
+                      )}
                     </button>
                   </div>
                 ))
@@ -490,6 +669,40 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+
+      {/* Order Detail Modal - Opens directly on this same Dashboard page! */}
+      {selectedOrder && (
+        <OrderDetailModal
+          order={selectedOrder}
+          onClose={() => setSelectedOrder(null)}
+          onStatusUpdated={() => {
+            setSelectedOrder(null);
+            fetchStats(true);
+            showToast('Order status updated successfully', 'success');
+          }}
+        />
+      )}
+
+      {/* Floating Action Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-surface-container-lowest text-on-surface shadow-2xl border border-outline-variant/30 animate-in fade-in slide-in-from-bottom-3 duration-200">
+          <span
+            className={`material-symbols-outlined text-[20px] ${
+              toastMessage.type === 'success' ? 'text-secondary' : 'text-error'
+            }`}
+          >
+            {toastMessage.type === 'success' ? 'check_circle' : 'error'}
+          </span>
+          <span className="text-xs font-bold text-on-surface">{toastMessage.message}</span>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            className="ml-2 text-on-surface-variant hover:text-on-surface cursor-pointer p-0.5"
+          >
+            <span className="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

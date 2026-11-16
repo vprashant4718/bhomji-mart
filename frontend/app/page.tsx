@@ -14,31 +14,49 @@ import { HomepageFeedResponse } from '../lib/types';
 export default function HomePage() {
   const [feed, setFeed] = useState<HomepageFeedResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const loadHomepage = async () => {
+    try {
+      setIsLoading(true);
+      setLoadError(null);
+      const res = await api.getHomepageFeed();
+      if (res && res.success) {
+        setFeed(res);
+      }
+    } catch (err: any) {
+      console.error('Error loading homepage feed:', err);
+      setLoadError(err?.message || 'Unable to connect to Bhomji Mart grocery services.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function loadHomepage() {
-      try {
-        const res = await api.getHomepageFeed();
-        if (isMounted && res.success) {
-          setFeed(res);
-        }
-      } catch (err) {
-        console.error('Error loading homepage feed:', err);
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
     loadHomepage();
-
-    return () => {
-      isMounted = false;
-    };
   }, []);
+
+  if (loadError && !feed) {
+    return (
+      <div className="w-full px-4 py-20 flex flex-col items-center justify-center text-center">
+        <div className="w-16 h-16 rounded-full bg-error-container text-error flex items-center justify-center mb-4 shadow-2xs">
+          <span className="material-symbols-outlined text-[32px]">cloud_off</span>
+        </div>
+        <h2 className="text-base sm:text-lg font-bold text-on-surface">Store Services Temporarily Unavailable</h2>
+        <p className="text-xs text-on-surface-variant max-w-md mt-1.5 mb-6 leading-relaxed">
+          {loadError}
+        </p>
+        <button
+          type="button"
+          onClick={() => loadHomepage()}
+          className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-bold text-xs shadow-xs hover:bg-primary-container transition-all cursor-pointer flex items-center gap-2"
+        >
+          <span className="material-symbols-outlined text-[16px]">refresh</span>
+          <span>Retry Connection</span>
+        </button>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

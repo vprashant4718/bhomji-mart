@@ -157,6 +157,8 @@ export const apiUpdateOrderStatus = (id: string, orderStatus: string, cancelReas
     body: JSON.stringify({ orderStatus, cancelReason }),
   });
 
+export const apiGetOrderById = (id: string) => apiRequest(`/orders/${id}`);
+
 // Customers
 export const apiGetAdminCustomers = (params?: { page?: number; limit?: number; search?: string }) => {
   const query = new URLSearchParams();
