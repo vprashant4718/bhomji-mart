@@ -1,0 +1,85 @@
+# ========================================================
+# Bhomji Mart - Render Blueprint Infrastructure as Code
+# Official Render Docs: https://render.com/docs/blueprint-spec
+# ========================================================
+
+services:
+  # ------------------------------------------------------
+  # 1. Bhomji Mart REST Backend API (Node.js Web Service)
+  # ------------------------------------------------------
+  - type: web
+    name: bhomji-mart-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    region: oregon
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: ADMIN_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: SMS_PROVIDER
+        value: console
+
+  # ------------------------------------------------------
+  # 2. Bhomji Mart Customer Frontend (Static Site - out/)
+  # ------------------------------------------------------
+  - type: static
+    name: bhomji-mart-frontend
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: out
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /orders/*
+        destination: /orders/tracking.html
+      - type: rewrite
+        source: /products/*
+        destination: /products/preview.html
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+
+  # ------------------------------------------------------
+  # 3. Bhomji Mart Admin Panel (Static Site - dist/)
+  # ------------------------------------------------------
+  - type: static
+    name: bhomji-mart-admin
+    rootDir: admin-panel
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_API_BASE_URL
+        sync: false

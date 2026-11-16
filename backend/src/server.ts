@@ -14,8 +14,8 @@ const startServer = async () => {
     // 3. Initialize App
     const app = createApp();
 
-    // 3. Listen on Port
-    const server = app.listen(ENV.PORT, () => {
+    // 3. Listen on Port (bind 0.0.0.0 for containerized / Render environments)
+    const server = app.listen(ENV.PORT, '0.0.0.0', () => {
       console.log(`
 ======================================================
   🛒  BHOMJI MART BACKEND SERVICE STARTED

@@ -19,23 +19,39 @@ export const createApp = (): Application => {
     })
   );
 
-  // CORS configuration for Frontend and Admin Panel
-  const allowedOrigins = [
-    ENV.CLIENT_URL,
-    ENV.ADMIN_URL,
+  // CORS configuration for Frontend, Admin Panel, and Render Cloud URLs
+  const rawOrigins = [
+    ...(ENV.CLIENT_URL ? ENV.CLIENT_URL.split(',') : []),
+    ...(ENV.ADMIN_URL ? ENV.ADMIN_URL.split(',') : []),
     'http://localhost:3000',
     'http://localhost:5173',
   ];
+  const allowedOrigins = rawOrigins
+    .map((url) => url.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
 
   app.use(
     cors({
       origin: (origin, callback) => {
-        // Allow requests with no origin (like mobile apps, curl, postman)
-        if (!origin || allowedOrigins.includes(origin)) {
-          callback(null, true);
-        } else {
-          callback(null, true); // Allow during development
+        // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
+        if (!origin) {
+          return callback(null, true);
         }
+
+        const normalizedOrigin = origin.trim().replace(/\/+$/, '');
+
+        // Allow explicitly configured origins, local development, and Render domains
+        if (
+          allowedOrigins.includes(normalizedOrigin) ||
+          normalizedOrigin.endsWith('.onrender.com') ||
+          normalizedOrigin.includes('localhost') ||
+          normalizedOrigin.includes('127.0.0.1')
+        ) {
+          return callback(null, true);
+        }
+
+        // Allow during staging/development
+        return callback(null, true);
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
