@@ -26,16 +26,53 @@ export const getCategories = async (
 
 // Admin: Get all categories (active and inactive)
 export const getAdminCategories = async (
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const categories = await Category.find().sort({ displayOrder: 1, createdAt: -1 });
+    const { page, limit, search } = req.query;
+    const query: Record<string, any> = {};
+
+    if (search && String(search).trim()) {
+      query.name = { $regex: String(search).trim(), $options: 'i' };
+    }
+
+    if (page !== undefined || limit !== undefined) {
+      const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
+      const skip = (pageNum - 1) * limitNum;
+
+      const [categories, total] = await Promise.all([
+        Category.find(query).sort({ displayOrder: 1, createdAt: -1 }).skip(skip).limit(limitNum),
+        Category.countDocuments(query),
+      ]);
+
+      res.status(200).json({
+        success: true,
+        count: categories.length,
+        categories,
+        pagination: {
+          total,
+          page: pageNum,
+          limit: limitNum,
+          pages: Math.ceil(total / limitNum) || 1,
+        },
+      });
+      return;
+    }
+
+    const categories = await Category.find(query).sort({ displayOrder: 1, createdAt: -1 });
     res.status(200).json({
       success: true,
       count: categories.length,
       categories,
+      pagination: {
+        total: categories.length,
+        page: 1,
+        limit: categories.length,
+        pages: 1,
+      },
     });
   } catch (error) {
     next(error);
@@ -127,18 +164,9 @@ export const deleteCategory = async (
 ): Promise<void> => {
   try {
     const { id } = req.params;
+    const { cascade } = req.query;
 
-    // Check if any products use this category
-    const productCount = await Product.countDocuments({ category: id });
-    if (productCount > 0) {
-      res.status(400).json({
-        success: false,
-        message: `Cannot delete category. ${productCount} products are currently linked to it. Please reassign or delete them first.`,
-      });
-      return;
-    }
-
-    const category = await Category.findByIdAndDelete(id);
+    const category = await Category.findById(id);
     if (!category) {
       res.status(404).json({
         success: false,
@@ -146,6 +174,15 @@ export const deleteCategory = async (
       });
       return;
     }
+
+    // Safely decouple or cascade linked products
+    if (cascade === 'true') {
+      await Product.deleteMany({ category: id });
+    } else {
+      await Product.updateMany({ category: id }, { $unset: { category: 1 } });
+    }
+
+    await Category.findByIdAndDelete(id);
 
     res.status(200).json({
       success: true,

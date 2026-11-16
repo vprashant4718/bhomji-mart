@@ -17,13 +17,32 @@ export default function NotificationsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
 
-  const loadNotifications = async () => {
+  // Pagination & Filter States
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(6);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
+
+  const loadNotifications = async (targetPage = page, targetLimit = limit, tab = activeTab) => {
     setIsLoading(true);
     try {
-      const res = await api.getNotifications({ limit: 50 });
+      const res = await api.getNotifications({
+        page: targetPage,
+        limit: targetLimit,
+        unreadOnly: tab === 'unread',
+      });
       if (res.success && res.notifications) {
         setNotifications(res.notifications);
         setUnreadCount(res.unreadCount || 0);
+        if (res.pagination) {
+          setTotalPages(res.pagination.pages);
+          setTotalCount(res.pagination.total);
+          setPage(res.pagination.page);
+        } else {
+          setTotalCount(res.notifications.length);
+          setTotalPages(Math.ceil(res.notifications.length / targetLimit) || 1);
+        }
       }
     } catch (err: any) {
       showToast(err.message || 'Failed to fetch notifications', 'error');
@@ -34,9 +53,19 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     if (user) {
-      loadNotifications();
+      loadNotifications(page, limit, activeTab);
     }
-  }, [user]);
+  }, [user, page, limit, activeTab]);
+
+  const handleTabChange = (newTab: 'all' | 'unread') => {
+    setActiveTab(newTab);
+    setPage(1);
+  };
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+  };
 
   const handleMarkAsRead = async (id: string) => {
     try {
@@ -101,6 +130,59 @@ export default function NotificationsPage() {
         ) : null
       }
     >
+      {/* Sub-Header Filter Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleTabChange('all')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeTab === 'all'
+                ? 'bg-primary text-on-primary shadow-2xs'
+                : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
+            }`}
+          >
+            <span>All Notifications</span>
+            {activeTab === 'all' && totalCount > 0 && (
+              <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-white/20 text-white">
+                {totalCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTabChange('unread')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'unread'
+                ? 'bg-primary text-on-primary shadow-2xs'
+                : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant'
+            }`}
+          >
+            <span>Unread Only</span>
+            {unreadCount > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-secondary-container text-on-secondary-container font-extrabold">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Rows per page */}
+        <div className="flex items-center gap-2 self-end sm:self-auto text-xs text-on-surface-variant">
+          <span className="font-medium">Per page:</span>
+          <select
+            value={limit}
+            onChange={(e) => handleLimitChange(Number(e.target.value))}
+            className="px-2 py-1 rounded-lg bg-surface-container-low border border-surface-container text-on-surface text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+          >
+            <option value={5}>5</option>
+            <option value={6}>6</option>
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+          </select>
+        </div>
+      </div>
+
       {isLoading ? (
         <div className="py-24 flex flex-col items-center justify-center text-on-surface-variant">
           <span className="material-symbols-outlined text-[36px] text-primary animate-spin mb-2">
@@ -114,10 +196,12 @@ export default function NotificationsPage() {
             <span className="material-symbols-outlined text-[32px]">notifications_none</span>
           </div>
           <h3 className="font-headline-sm text-lg font-bold text-on-surface">
-            No notifications yet
+            {activeTab === 'unread' ? 'No unread notifications' : 'No notifications yet'}
           </h3>
           <p className="text-sm text-on-surface-variant mt-1.5 mb-6 max-w-sm mx-auto">
-            You will receive live delivery updates here as soon as you place an order.
+            {activeTab === 'unread'
+              ? 'You have caught up with all your grocery order updates.'
+              : 'You will receive live delivery updates here as soon as you place an order.'}
           </p>
           <Link
             href="/products"
@@ -128,77 +212,144 @@ export default function NotificationsPage() {
           </Link>
         </div>
       ) : (
-        <div className="bg-surface-container-lowest rounded-3xl border border-surface-container shadow-xs divide-y divide-surface-container overflow-hidden">
-          {notifications.map((notif) => {
-            const { icon, bg } = getNotificationIcon(notif.type);
-            return (
-              <div
-                key={notif._id}
-                className={`p-4 sm:p-5 flex items-start gap-4 transition-colors ${
-                  !notif.isRead ? 'bg-primary/[0.02]' : 'hover:bg-surface-container-low/50'
-                }`}
-              >
+        <div className="space-y-4">
+          <div className="bg-surface-container-lowest rounded-3xl border border-surface-container shadow-xs divide-y divide-surface-container overflow-hidden">
+            {notifications.map((notif) => {
+              const { icon, bg } = getNotificationIcon(notif.type);
+              return (
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${bg}`}
+                  key={notif._id}
+                  className={`p-4 sm:p-5 flex items-start gap-4 transition-colors ${
+                    !notif.isRead ? 'bg-primary/[0.02]' : 'hover:bg-surface-container-low/50'
+                  }`}
                 >
-                  <span className="material-symbols-outlined text-[20px]">{icon}</span>
-                </div>
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${bg}`}
+                  >
+                    <span className="material-symbols-outlined text-[20px]">{icon}</span>
+                  </div>
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4
-                      className={`font-label-md text-xs sm:text-sm ${
-                        !notif.isRead ? 'font-bold text-on-surface' : 'font-semibold text-on-surface'
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4
+                        className={`font-label-md text-xs sm:text-sm ${
+                          !notif.isRead ? 'font-bold text-on-surface' : 'font-semibold text-on-surface'
+                        }`}
+                      >
+                        {notif.title}
+                      </h4>
+                      <span className="text-[11px] text-on-surface-variant shrink-0">
+                        {new Date(notif.createdAt).toLocaleDateString('en-IN', {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                      {notif.message}
+                    </p>
+
+                    <div className="mt-2.5 flex items-center gap-3">
+                      {notif.referenceId && (
+                        <Link
+                          href={`/orders/${notif.referenceId}`}
+                          onClick={() => {
+                            if (!notif.isRead) handleMarkAsRead(notif._id);
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                        >
+                          <span>View Order Details</span>
+                          <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                        </Link>
+                      )}
+
+                      {!notif.isRead && (
+                        <button
+                          type="button"
+                          onClick={() => handleMarkAsRead(notif._id)}
+                          className="text-[11px] font-semibold text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+                        >
+                          Mark as read
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {!notif.isRead && (
+                    <span className="w-2 h-2 rounded-full bg-primary shrink-0 mt-2" title="Unread" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Pagination Controls Bar */}
+          {totalPages > 1 && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 px-2 border-t border-surface-container">
+              <span className="text-xs text-on-surface-variant">
+                Showing{' '}
+                <strong className="text-on-surface">{(page - 1) * limit + 1}</strong> to{' '}
+                <strong className="text-on-surface">
+                  {Math.min(page * limit, totalCount)}
+                </strong>{' '}
+                of <strong className="text-on-surface">{totalCount}</strong> notifications
+              </span>
+
+              <div className="flex items-center gap-1.5 self-center sm:self-auto">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer flex items-center gap-1 border border-surface-container"
+                >
+                  <span className="material-symbols-outlined text-[16px]">chevron_left</span>
+                  <span>Previous</span>
+                </button>
+
+                {Array.from({ length: totalPages }).map((_, idx) => {
+                  const pNum = idx + 1;
+                  const isCurrent = pNum === page;
+                  if (totalPages > 6 && Math.abs(pNum - page) > 2 && pNum !== 1 && pNum !== totalPages) {
+                    if (pNum === 2 || pNum === totalPages - 1) {
+                      return (
+                        <span key={pNum} className="px-1 text-xs text-outline">
+                          ...
+                        </span>
+                      );
+                    }
+                    return null;
+                  }
+                  return (
+                    <button
+                      key={pNum}
+                      type="button"
+                      onClick={() => setPage(pNum)}
+                      className={`w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        isCurrent
+                          ? 'bg-primary text-on-primary shadow-xs'
+                          : 'bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container'
                       }`}
                     >
-                      {notif.title}
-                    </h4>
-                    <span className="text-[11px] text-on-surface-variant shrink-0">
-                      {new Date(notif.createdAt).toLocaleDateString('en-IN', {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                  </div>
+                      {pNum}
+                    </button>
+                  );
+                })}
 
-                  <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
-                    {notif.message}
-                  </p>
-
-                  <div className="mt-2.5 flex items-center gap-3">
-                    {notif.referenceId && (
-                      <Link
-                        href={`/orders/${notif.referenceId}`}
-                        onClick={() => {
-                          if (!notif.isRead) handleMarkAsRead(notif._id);
-                        }}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-                      >
-                        <span>View Order Details</span>
-                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                      </Link>
-                    )}
-
-                    {!notif.isRead && (
-                      <button
-                        type="button"
-                        onClick={() => handleMarkAsRead(notif._id)}
-                        className="text-[11px] font-semibold text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
-                      >
-                        Mark as read
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {!notif.isRead && (
-                  <span className="w-2 h-2 rounded-full bg-primary shrink-0 mt-2" title="Unread" />
-                )}
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer flex items-center gap-1 border border-surface-container"
+                >
+                  <span>Next</span>
+                  <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                </button>
               </div>
-            );
-          })}
+            </div>
+          )}
         </div>
       )}
     </AccountPageLayout>

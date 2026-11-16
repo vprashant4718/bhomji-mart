@@ -68,16 +68,35 @@ export const getDashboardStats = async (
   }
 };
 
-// GET /api/admin/customers - Customer directory with order metrics
+// GET /api/admin/customers - Customer directory with order metrics & pagination
 export const getAdminCustomers = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const customers = await User.find({ role: 'customer' })
+    const { page, limit, search } = req.query;
+
+    const query: Record<string, any> = { role: 'customer' };
+    if (search && String(search).trim()) {
+      const term = String(search).trim();
+      query.$or = [
+        { name: { $regex: term, $options: 'i' } },
+        { email: { $regex: term, $options: 'i' } },
+        { phone: { $regex: term, $options: 'i' } },
+      ];
+    }
+
+    const total = await User.countDocuments(query);
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
+    const skip = (pageNum - 1) * limitNum;
+
+    const customers = await User.find(query)
       .select('name email phone status createdAt')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum);
 
     // Aggregate orders for each customer
     const customerIds = customers.map((c) => c._id);
@@ -116,33 +135,53 @@ export const getAdminCustomers = async (
     res.status(200).json({
       success: true,
       customers: enrichedCustomers,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(total / limitNum) || 1,
+      },
     });
   } catch (error) {
     next(error);
   }
 };
 
-// GET /api/admin/payments - Payment transaction audit and reconciliation
+// GET /api/admin/payments - Payment transaction audit and reconciliation & pagination
 export const getAdminPayments = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { status, gateway } = req.query;
+    const { status, gateway, page, limit, search } = req.query;
     const query: any = {};
     if (status) query.status = status;
     if (gateway) query.gateway = gateway;
 
-    const payments = await Payment.find(query)
-      .populate('order', 'orderNumber total orderStatus paymentMethod paymentStatus items')
-      .populate('customer', 'name email phone')
-      .sort({ createdAt: -1 })
-      .limit(100);
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
+    const skip = (pageNum - 1) * limitNum;
+
+    const [payments, total] = await Promise.all([
+      Payment.find(query)
+        .populate('order', 'orderNumber total orderStatus paymentMethod paymentStatus items')
+        .populate('customer', 'name email phone')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limitNum),
+      Payment.countDocuments(query),
+    ]);
 
     res.status(200).json({
       success: true,
       payments,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(total / limitNum) || 1,
+      },
     });
   } catch (error) {
     next(error);

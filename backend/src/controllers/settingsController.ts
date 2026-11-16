@@ -28,10 +28,31 @@ export const updateSettings = async (
   try {
     let settings = await Settings.findOne();
 
+    const updates = { ...req.body };
+
+    // Align aliases between Admin Panel and Backend schema
+    if (updates.deliveryFee !== undefined) {
+      updates.deliveryCharge = Number(updates.deliveryFee);
+    }
+    if (updates.minOrderValue !== undefined) {
+      updates.minimumOrderValue = Number(updates.minOrderValue);
+    }
+
+    // Clean and validate serviceable pincodes
+    if (Array.isArray(updates.serviceablePincodes)) {
+      updates.serviceablePincodes = Array.from(
+        new Set(
+          updates.serviceablePincodes
+            .map((p: any) => String(p || '').trim().replace(/\D/g, ''))
+            .filter((p: string) => /^\d{6}$/.test(p))
+        )
+      );
+    }
+
     if (!settings) {
-      settings = await Settings.create(req.body);
+      settings = await Settings.create(updates);
     } else {
-      Object.assign(settings, req.body);
+      Object.assign(settings, updates);
       await settings.save();
     }
 

@@ -3,6 +3,8 @@ import { Order, IOrder, OrderStatus, IShippingAddressSnapshot } from '../models/
 import { Address } from '../models/Address.js';
 import { Notification } from '../models/Notification.js';
 import { Payment } from '../models/Payment.js';
+import { Promotion } from '../models/Promotion.js';
+import { validateAndApplyCoupon } from '../services/promotionService.js';
 import {
   getStoreSettings,
   generateOrderNumber,
@@ -44,7 +46,7 @@ export const getCheckoutSummary = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { items, pincode } = req.body;
+    const { items, pincode, couponCode } = req.body;
     const settings = await getStoreSettings();
 
     // 1. Verify and calculate cart
@@ -56,13 +58,36 @@ export const getCheckoutSummary = async (
       isPincodeServiceable = settings.serviceablePincodes.includes(pincode);
     }
 
-    // 3. Delivery Fee calculation
+    // 3. Optional coupon calculation
+    let discountAmount = 0;
+    let couponDetails: any = null;
+    let couponError: string | null = null;
+
+    if (couponCode) {
+      try {
+        const cRes = await validateAndApplyCoupon(couponCode, cart.subtotal);
+        discountAmount = cRes.discountAmount;
+        couponDetails = {
+          code: cRes.coupon.code,
+          title: cRes.coupon.title,
+          discountAmount: cRes.discountAmount,
+          discountType: cRes.coupon.discountType,
+          discountValue: cRes.coupon.discountValue,
+          message: cRes.message,
+        };
+      } catch (err: any) {
+        couponError = err.message || 'Invalid coupon';
+      }
+    }
+
+    // 4. Delivery Fee calculation
     let deliveryFee = settings.deliveryCharge;
+    const effectiveSubtotal = Math.max(0, cart.subtotal - discountAmount);
     if (cart.subtotal >= settings.freeDeliveryThreshold) {
       deliveryFee = 0; // Free delivery threshold achieved
     }
 
-    const total = cart.subtotal + deliveryFee;
+    const total = effectiveSubtotal + deliveryFee;
     const isMinOrderMet = cart.subtotal >= settings.minimumOrderValue;
 
     res.status(200).json({
@@ -70,6 +95,9 @@ export const getCheckoutSummary = async (
       summary: {
         itemCount: cart.items.length,
         subtotal: cart.subtotal,
+        discountAmount,
+        coupon: couponDetails,
+        couponError,
         deliveryFee,
         total,
         minimumOrderValue: settings.minimumOrderValue,
@@ -95,7 +123,7 @@ export const createOrder = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { items, addressId, shippingAddress, paymentMethod, notes } = req.body;
+    const { items, addressId, shippingAddress, paymentMethod, notes, couponCode } = req.body;
     const userId = req.user?._id;
 
     const settings = await getStoreSettings();
@@ -113,13 +141,37 @@ export const createOrder = async (
         recipientName: savedAddress.recipientName,
         phone: savedAddress.phone,
         streetAddress: savedAddress.streetAddress,
+        houseNo: savedAddress.houseNo,
+        building: savedAddress.building,
+        locality: savedAddress.locality,
         landmark: savedAddress.landmark,
+        formattedAddress: savedAddress.formattedAddress,
         pincode: savedAddress.pincode,
         city: savedAddress.city,
         state: savedAddress.state,
+        latitude: savedAddress.latitude,
+        longitude: savedAddress.longitude,
+        accuracy: savedAddress.accuracy,
+        deliveryInstructions: savedAddress.deliveryInstructions || notes,
       };
     } else if (shippingAddress) {
-      finalAddress = shippingAddress;
+      finalAddress = {
+        recipientName: shippingAddress.recipientName,
+        phone: shippingAddress.phone,
+        streetAddress: shippingAddress.streetAddress,
+        houseNo: shippingAddress.houseNo,
+        building: shippingAddress.building,
+        locality: shippingAddress.locality,
+        landmark: shippingAddress.landmark,
+        formattedAddress: shippingAddress.formattedAddress,
+        pincode: shippingAddress.pincode,
+        city: shippingAddress.city || 'Jaipur',
+        state: shippingAddress.state || 'Rajasthan',
+        latitude: shippingAddress.latitude,
+        longitude: shippingAddress.longitude,
+        accuracy: shippingAddress.accuracy,
+        deliveryInstructions: shippingAddress.deliveryInstructions || notes,
+      };
     } else {
       res.status(400).json({
         success: false,
@@ -148,23 +200,46 @@ export const createOrder = async (
       return;
     }
 
-    // 4. Calculate Delivery Fee
+    // 4. Validate and apply coupon if provided
+    let discountAmount = 0;
+    let appliedCouponCode: string | undefined = undefined;
+
+    if (couponCode) {
+      try {
+        const cRes = await validateAndApplyCoupon(couponCode, cart.subtotal);
+        discountAmount = cRes.discountAmount;
+        appliedCouponCode = cRes.coupon.code;
+        // Atomically increment coupon usage
+        await Promotion.findByIdAndUpdate(cRes.coupon._id, { $inc: { usedCount: 1 } });
+      } catch (cErr: any) {
+        res.status(400).json({
+          success: false,
+          message: cErr.message || 'Invalid coupon applied',
+        });
+        return;
+      }
+    }
+
+    // 5. Calculate Delivery Fee & final total
     const deliveryFee =
       cart.subtotal >= settings.freeDeliveryThreshold ? 0 : settings.deliveryCharge;
-    const total = cart.subtotal + deliveryFee;
+    const effectiveSubtotal = Math.max(0, cart.subtotal - discountAmount);
+    const total = effectiveSubtotal + deliveryFee;
 
-    // 5. Decrement Stock atomically
+    // 6. Decrement Stock atomically
     await decrementProductStock(cart.items);
 
-    // 6. Generate unique order number
+    // 7. Generate unique order number
     const orderNumber = generateOrderNumber();
 
-    // 7. Save Order
+    // 8. Save Order
     const order = await Order.create({
       orderNumber,
       customer: userId,
       items: cart.items,
       subtotal: cart.subtotal,
+      discountAmount,
+      couponCode: appliedCouponCode,
       deliveryFee,
       total,
       orderStatus: 'Pending',
@@ -232,11 +307,44 @@ export const getMyOrders = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const orders = await Order.find({ customer: req.user?._id }).sort({ createdAt: -1 });
+    const { page, limit } = req.query;
+    const query = { customer: req.user?._id };
+
+    if (page !== undefined || limit !== undefined) {
+      const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
+      const skip = (pageNum - 1) * limitNum;
+
+      const [orders, total] = await Promise.all([
+        Order.find(query).sort({ createdAt: -1 }).skip(skip).limit(limitNum),
+        Order.countDocuments(query),
+      ]);
+
+      res.status(200).json({
+        success: true,
+        count: orders.length,
+        orders,
+        pagination: {
+          total,
+          page: pageNum,
+          limit: limitNum,
+          pages: Math.ceil(total / limitNum) || 1,
+        },
+      });
+      return;
+    }
+
+    const orders = await Order.find(query).sort({ createdAt: -1 });
     res.status(200).json({
       success: true,
       count: orders.length,
       orders,
+      pagination: {
+        total: orders.length,
+        page: 1,
+        limit: orders.length,
+        pages: 1,
+      },
     });
   } catch (error) {
     next(error);
@@ -379,18 +487,56 @@ export const getAdminOrders = async (
     const limitNum = Math.min(200, Math.max(1, parseInt(String(limit), 10) || 50));
     const skip = (pageNum - 1) * limitNum;
 
-    const [orders, total] = await Promise.all([
+    // Fetch filtered paginated orders, total count, and global status metrics in parallel
+    const [orders, total, statusAggregation] = await Promise.all([
       Order.find(query)
         .populate('customer', 'name email phone')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limitNum),
       Order.countDocuments(query),
+      Order.aggregate([
+        {
+          $group: {
+            _id: '$orderStatus',
+            count: { $sum: 1 },
+            totalAmount: { $sum: '$total' },
+          },
+        },
+      ]),
     ]);
+
+    const statusCounts: Record<string, { count: number; totalAmount: number }> = {
+      All: { count: 0, totalAmount: 0 },
+      Pending: { count: 0, totalAmount: 0 },
+      Confirmed: { count: 0, totalAmount: 0 },
+      Preparing: { count: 0, totalAmount: 0 },
+      'Out for Delivery': { count: 0, totalAmount: 0 },
+      Delivered: { count: 0, totalAmount: 0 },
+      Cancelled: { count: 0, totalAmount: 0 },
+    };
+
+    let totalAllCount = 0;
+    let totalAllAmount = 0;
+
+    for (const item of statusAggregation) {
+      if (item._id && statusCounts[item._id] !== undefined) {
+        statusCounts[item._id].count = item.count;
+        statusCounts[item._id].totalAmount = item.totalAmount;
+      }
+      totalAllCount += item.count;
+      totalAllAmount += item.totalAmount;
+    }
+
+    statusCounts['All'] = {
+      count: totalAllCount,
+      totalAmount: totalAllAmount,
+    };
 
     res.status(200).json({
       success: true,
       orders,
+      statusCounts,
       pagination: {
         total,
         page: pageNum,

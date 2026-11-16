@@ -7,12 +7,17 @@ export interface IProduct extends Document {
   category: Types.ObjectId;
   images: string[];
   description?: string;
+  brand?: string;
+  searchKeywords?: string[];
+  aliases?: string[];
   mrp: number;
   sellingPrice: number;
   unit: string; // e.g. '500g', '1kg', '1L', '1 pc'
   stockQuantity: number;
   isActive: boolean;
   isPopular: boolean;
+  isDailyEssential: boolean;
+  isFeatured: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -47,6 +52,21 @@ const productSchema = new Schema<IProduct>(
       type: String,
       trim: true,
       maxlength: [2000, 'Description cannot exceed 2000 characters'],
+    },
+    brand: {
+      type: String,
+      trim: true,
+      default: '',
+      index: true,
+    },
+    searchKeywords: {
+      type: [String],
+      default: [],
+      index: true,
+    },
+    aliases: {
+      type: [String],
+      default: [],
     },
     mrp: {
       type: Number,
@@ -86,6 +106,16 @@ const productSchema = new Schema<IProduct>(
       default: false,
       index: true,
     },
+    isDailyEssential: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    isFeatured: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
   },
   {
     timestamps: true,
@@ -93,9 +123,12 @@ const productSchema = new Schema<IProduct>(
 );
 
 // Compound text index for search queries
-productSchema.index({ name: 'text', description: 'text' });
+productSchema.index({ name: 'text', brand: 'text', searchKeywords: 'text', description: 'text' });
+productSchema.index({ isActive: 1, brand: 1 });
 productSchema.index({ isActive: 1, category: 1 });
 productSchema.index({ isActive: 1, isPopular: -1 });
+productSchema.index({ isActive: 1, isDailyEssential: -1 });
+productSchema.index({ isActive: 1, isFeatured: -1 });
 
 productSchema.pre('validate', function (next) {
   if (this.name && (!this.slug || this.isModified('name'))) {

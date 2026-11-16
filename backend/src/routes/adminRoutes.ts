@@ -25,12 +25,32 @@ import {
   markAsRead,
 } from '../controllers/notificationController.js';
 import {
+  getAdminPromotions,
+  getAdminPromotionById,
+  createAdminPromotion,
+  updateAdminPromotion,
+  toggleAdminPromotionStatus,
+  deleteAdminPromotion,
+} from '../controllers/promotionController.js';
+import {
+  getAdminBanners,
+  getAdminBannerById,
+  createAdminBanner,
+  updateAdminBanner,
+  toggleAdminBannerStatus,
+  deleteAdminBanner,
+} from '../controllers/bannerController.js';
+import {
   createCategorySchema,
   updateCategorySchema,
   createProductSchema,
   updateProductSchema,
   updateStockSchema,
 } from '../validations/catalogValidation.js';
+import {
+  createBannerSchema,
+  updateBannerSchema,
+} from '../validations/bannerValidation.js';
 import { updateOrderStatusSchema } from '../validations/orderValidation.js';
 import { updateSettingsSchema } from '../validations/settingsValidation.js';
 
@@ -73,6 +93,22 @@ router.patch('/orders/:id/status', validateRequest(updateOrderStatusSchema), upd
 
 // Store Settings
 router.put('/settings', validateRequest(updateSettingsSchema), updateSettings);
+
+// Promotions & Discounts (Blinkit-style Campaigns & Coupons)
+router.get('/promotions', getAdminPromotions);
+router.get('/promotions/:id', getAdminPromotionById);
+router.post('/promotions', createAdminPromotion);
+router.put('/promotions/:id', updateAdminPromotion);
+router.patch('/promotions/:id/toggle', toggleAdminPromotionStatus);
+router.delete('/promotions/:id', deleteAdminPromotion);
+
+// Homepage Hero & Promo Banners
+router.get('/banners', getAdminBanners);
+router.get('/banners/:id', getAdminBannerById);
+router.post('/banners', validateRequest(createBannerSchema), createAdminBanner);
+router.put('/banners/:id', validateRequest(updateBannerSchema), updateAdminBanner);
+router.patch('/banners/:id/toggle', toggleAdminBannerStatus);
+router.delete('/banners/:id', deleteAdminBanner);
 
 // Notifications
 router.get('/notifications', getNotifications);

@@ -6,3 +6,6 @@ export * from './Order.js';
 export * from './Payment.js';
 export * from './Settings.js';
 export * from './Notification.js';
+export * from './Otp.js';
+export * from './Promotion.js';
+export * from './Banner.js';

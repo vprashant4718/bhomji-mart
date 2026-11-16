@@ -8,6 +8,7 @@ import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
 import { Order } from '../../lib/types';
+import { AccountPageLayout } from '../../components/account/AccountPageLayout';
 
 export default function OrdersHistoryPage() {
   const router = useRouter();
@@ -18,6 +19,10 @@ export default function OrdersHistoryPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'all' | 'active' | 'delivered' | 'cancelled'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Pagination states
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(5);
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
@@ -65,6 +70,13 @@ export default function OrdersHistoryPage() {
 
     return true;
   });
+
+  useEffect(() => {
+    setPage(1);
+  }, [activeTab, searchQuery]);
+
+  const totalPages = Math.ceil(filteredOrders.length / limit) || 1;
+  const paginatedOrders = filteredOrders.slice((page - 1) * limit, page * limit);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -120,61 +132,32 @@ export default function OrdersHistoryPage() {
     }
   };
 
-  if (isAuthLoading || !user || isLoading) {
-    return (
-      <div className="py-28 flex flex-col items-center justify-center text-on-surface-variant">
-        <span className="material-symbols-outlined text-[36px] text-primary animate-spin mb-2">
-          progress_activity
-        </span>
-        <p className="font-label-md text-label-md">
-          {!user ? 'Verifying authentication...' : 'Fetching your grocery orders...'}
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-space-sm space-y-space-md">
-      {/* Top Breadcrumb & Eco Pill */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-space-sm pt-space-xs">
-        <nav className="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
-          <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-            <span className="material-symbols-outlined text-[16px]">storefront</span>
-            <span>Shop</span>
-          </Link>
-          <span className="text-outline-variant">/</span>
-          <Link href="/profile" className="hover:text-primary transition-colors">
-            My Account
-          </Link>
-          <span className="text-outline-variant">/</span>
-          <span className="text-primary font-bold">Orders</span>
-        </nav>
-
-        <div className="inline-flex items-center gap-space-xs px-3 py-1 bg-surface-container-high rounded-full self-start md:self-auto">
-          <span className="material-symbols-outlined text-secondary text-[16px]">spa</span>
-          <span className="font-label-sm text-label-sm text-on-surface">
-            You&apos;ve saved <strong>4.2 kg CO₂</strong> with pooled farm deliveries
+    <AccountPageLayout
+      title="My Orders & Delivery History"
+      description="View your active orders, track live doorstep deliveries, and reorder farm-fresh favorites."
+      activeTab="orders"
+      rightAction={
+        <Link
+          href="/products"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container text-xs sm:text-sm font-semibold shadow-2xs transition-all cursor-pointer"
+        >
+          <span className="material-symbols-outlined text-[18px]">shopping_basket</span>
+          <span>Order Fresh Groceries</span>
+        </Link>
+      }
+    >
+      {isLoading ? (
+        <div className="py-20 flex flex-col items-center justify-center text-on-surface-variant">
+          <span className="material-symbols-outlined text-[36px] text-primary animate-spin mb-2">
+            progress_activity
           </span>
+          <p className="font-label-md text-label-md">Fetching your grocery orders...</p>
         </div>
-      </div>
-
-      {/* Main Title Area */}
-      <div className="flex flex-col gap-1">
-        <div className="flex items-baseline gap-space-sm flex-wrap">
-          <h1 className="font-headline-lg text-headline-lg text-primary tracking-tight font-bold">
-            My Orders
-          </h1>
-          <span className="font-label-md text-label-md text-on-surface-variant bg-surface-container px-2.5 py-0.5 rounded-full font-medium">
-            {orders.length} {orders.length === 1 ? 'order total' : 'orders total'}
-          </span>
-        </div>
-        <p className="font-body-md text-body-md text-on-surface-variant max-w-2xl">
-          View your active orders, track live doorstep deliveries, and reorder farm-fresh favorites.
-        </p>
-      </div>
-
-      {/* Filters & Controls Bar */}
-      <div className="bg-surface-container-lowest rounded-2xl p-space-sm shadow-xs border border-surface-container flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+      ) : (
+        <div className="space-y-6">
+          {/* Filters & Controls Bar */}
+          <div className="bg-surface-container-lowest rounded-2xl p-space-sm shadow-xs border border-surface-container flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
         {/* Status Segmented Tabs */}
         <div className="flex items-center gap-space-xs overflow-x-auto pb-1 lg:pb-0">
           <button
@@ -271,7 +254,7 @@ export default function OrdersHistoryPage() {
             </Link>
           </div>
         ) : (
-          filteredOrders.map((order) => {
+          paginatedOrders.map((order) => {
             const badge = getStatusBadge(order.orderStatus);
             const isLive = badge.isActive;
             const dateStr = new Date(order.createdAt).toLocaleDateString('en-IN', {
@@ -458,7 +441,73 @@ export default function OrdersHistoryPage() {
             );
           })
         )}
+
+        {/* Orders Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 px-2 border-t border-surface-container">
+            <span className="text-xs text-on-surface-variant">
+              Showing <strong className="text-on-surface">{(page - 1) * limit + 1}</strong> to{' '}
+              <strong className="text-on-surface">
+                {Math.min(page * limit, filteredOrders.length)}
+              </strong>{' '}
+              of <strong className="text-on-surface">{filteredOrders.length}</strong> orders
+            </span>
+
+            <div className="flex items-center gap-1.5 self-center sm:self-auto">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer flex items-center gap-1 border border-surface-container"
+              >
+                <span className="material-symbols-outlined text-[16px]">chevron_left</span>
+                <span>Previous</span>
+              </button>
+
+              {Array.from({ length: totalPages }).map((_, idx) => {
+                const pNum = idx + 1;
+                const isCurrent = pNum === page;
+                if (totalPages > 6 && Math.abs(pNum - page) > 2 && pNum !== 1 && pNum !== totalPages) {
+                  if (pNum === 2 || pNum === totalPages - 1) {
+                    return (
+                      <span key={pNum} className="px-1 text-xs text-outline">
+                        ...
+                      </span>
+                    );
+                  }
+                  return null;
+                }
+                return (
+                  <button
+                    key={pNum}
+                    type="button"
+                    onClick={() => setPage(pNum)}
+                    className={`w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      isCurrent
+                        ? 'bg-primary text-on-primary shadow-xs'
+                        : 'bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container'
+                    }`}
+                  >
+                    {pNum}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer flex items-center gap-1 border border-surface-container"
+              >
+                <span>Next</span>
+                <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+        </div>
+      )}
+    </AccountPageLayout>
   );
 }

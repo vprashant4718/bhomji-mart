@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 
 @theme {
   /* Centralized Stitch UI System Colors */
@@ -191,3 +192,140 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-outline);
 }
+
+/* Grocery Scene Gentle Floating Animations */
+@keyframes float-gentle-1 {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(2deg);
+  }
+}
+
+@keyframes float-gentle-2 {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-22px) rotate(-3deg);
+  }
+}
+
+@keyframes float-gentle-3 {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+
+@keyframes float-curved {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  33% {
+    transform: translate(6px, -12px) rotate(2deg);
+  }
+  66% {
+    transform: translate(-4px, -20px) rotate(-2deg);
+  }
+}
+
+@keyframes drift-leaf {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate(14px, -16px) rotate(12deg);
+  }
+}
+
+.animate-float-1 {
+  animation: float-gentle-1 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-2 {
+  animation: float-gentle-2 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-3 {
+  animation: float-gentle-3 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-curved {
+  animation: float-curved 9.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-drift-leaf {
+  animation: drift-leaf 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-1,
+  .animate-float-2,
+  .animate-float-3,
+  .animate-float-curved,
+  .animate-drift-leaf {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Hide scrollbar utility for clean horizontal scrollable strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Google Places Autocomplete Dropdown styling and high z-index stacking */
+.pac-container {
+  z-index: 99999 !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.16), 0 8px 16px -4px rgba(0, 0, 0, 0.08) !important;
+  font-family: inherit !important;
+  margin-top: 6px !important;
+  overflow: hidden !important;
+  background-color: #ffffff !important;
+}
+
+.pac-item {
+  padding: 10px 14px !important;
+  cursor: pointer !important;
+  font-size: 13px !important;
+  color: #191c1b !important;
+  line-height: 1.4 !important;
+  border-top: 1px solid #f2f4f2 !important;
+}
+
+.pac-item:hover,
+.pac-item-selected {
+  background-color: #f2f4f2 !important;
+}
+
+.pac-item-query {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #003b1b !important;
+}
+
+.pac-matched {
+  font-weight: 800 !important;
+  color: #006e2f !important;
+}
+
+.pac-icon {
+  margin-top: 3px !important;
+}
+
+

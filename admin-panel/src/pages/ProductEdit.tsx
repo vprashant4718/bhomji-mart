@@ -17,6 +17,13 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
 
   const [categories, setCategories] = useState<any[]>([]);
   const [name, setName] = useState(product?.name || '');
+  const [brand, setBrand] = useState(product?.brand || '');
+  const [searchKeywords, setSearchKeywords] = useState(
+    Array.isArray(product?.searchKeywords) ? product.searchKeywords.join(', ') : ''
+  );
+  const [aliases, setAliases] = useState(
+    Array.isArray(product?.aliases) ? product.aliases.join(', ') : ''
+  );
   const [slug, setSlug] = useState(product?.slug || '');
   const [category, setCategory] = useState(
     typeof product?.category === 'object' ? product?.category?._id : product?.category || ''
@@ -32,6 +39,9 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
   const [description, setDescription] = useState(product?.description || '');
   const [imageUrl, setImageUrl] = useState(product?.images?.[0] || '');
   const [isActive, setIsActive] = useState(product?.isActive ?? true);
+  const [isPopular, setIsPopular] = useState(Boolean(product?.isPopular));
+  const [isDailyEssential, setIsDailyEssential] = useState(Boolean(product?.isDailyEssential));
+  const [isFeatured, setIsFeatured] = useState(Boolean(product?.isFeatured));
 
   const [isDirty, setIsDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -104,6 +114,13 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
         name,
         slug: slug.trim() || undefined,
         category,
+        brand: brand.trim() || undefined,
+        searchKeywords: searchKeywords
+          ? searchKeywords.split(',').map((s: string) => s.trim()).filter(Boolean)
+          : [],
+        aliases: aliases
+          ? aliases.split(',').map((s: string) => s.trim()).filter(Boolean)
+          : [],
         unit,
         mrp: Number(mrp),
         sellingPrice: Number(sellingPrice),
@@ -111,6 +128,9 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
         description,
         images: imageUrl.trim() ? [imageUrl.trim()] : [],
         isActive,
+        isPopular,
+        isDailyEssential,
+        isFeatured,
       };
 
       if (isEditing) {
@@ -340,6 +360,76 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
             </div>
           </div>
 
+          {/* Card: Intelligent Search, Brand & Discovery */}
+          <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
+            <div className="flex items-center justify-between border-b border-outline-variant/20 pb-2">
+              <div className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[18px] text-primary">manage_search</span>
+                <h2 className="text-xs sm:text-sm font-bold text-primary">
+                  Search Merchandising &amp; Synonyms
+                </h2>
+              </div>
+              <span className="text-[10px] text-secondary font-bold bg-secondary-container/40 px-2 py-0.5 rounded-full">
+                Blinkit-Grade Search
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-on-surface">Brand Name</label>
+              <input
+                type="text"
+                value={brand}
+                onChange={(e) => {
+                  setBrand(e.target.value);
+                  setIsDirty(true);
+                }}
+                placeholder="e.g. Amul, Britannia, Tata, Aashirvaad, Maggi, Coca-Cola"
+                className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
+              />
+              <span className="text-[10px] text-on-surface-variant">
+                Customers can search by brand name directly (e.g. searching "amul" shows all Amul products).
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-on-surface">
+                Search Keywords &amp; Indian Colloquial Names (Comma-separated)
+              </label>
+              <input
+                type="text"
+                value={searchKeywords}
+                onChange={(e) => {
+                  setSearchKeywords(e.target.value);
+                  setIsDirty(true);
+                }}
+                placeholder="e.g. doodh, toned milk, cow milk, taaza, dairy"
+                className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
+              />
+              <span className="text-[10px] text-on-surface-variant">
+                Include regional terms (Hinglish/Hindi e.g., 'doodh', 'atta', 'chawal', 'tel') to match customer queries.
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label className="text-xs font-semibold text-on-surface">
+                Alternative Names &amp; Common Typos (Comma-separated)
+              </label>
+              <input
+                type="text"
+                value={aliases}
+                onChange={(e) => {
+                  setAliases(e.target.value);
+                  setIsDirty(true);
+                }}
+                placeholder="e.g. amulbuter, amulbutter, makhan"
+                className="w-full bg-surface-container-low px-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-outline-variant/20"
+              />
+              <span className="text-[10px] text-on-surface-variant">
+                Common spelling mistakes or concatenated queries (e.g., 'amulbuter', 'surfexel').
+              </span>
+            </div>
+          </div>
+
           {/* Card 2: Pricing & Inventory */}
           <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
             <h2 className="text-xs sm:text-sm font-bold text-primary border-b border-outline-variant/20 pb-2">
@@ -486,19 +576,20 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
             </div>
           </div>
 
-          {/* Visibility & Store Status Card */}
+          {/* Visibility & Merchandising Card */}
           <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-xl shadow-2xs border border-outline-variant/20 flex flex-col gap-3">
             <h2 className="text-xs sm:text-sm font-bold text-primary border-b border-outline-variant/20 pb-2">
-              Visibility &amp; Channel
+              Visibility &amp; Merchandising Placement
             </h2>
 
+            {/* Storefront Active Toggle */}
             <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
               <div className="flex flex-col">
                 <span className="text-xs text-on-surface font-semibold">
                   Publish to Storefront
                 </span>
                 <span className="text-[11px] text-on-surface-variant">
-                  Visible to retail customers
+                  Visible to retail grocery customers
                 </span>
               </div>
               <button
@@ -514,6 +605,99 @@ export const ProductEdit: React.FC<ProductEditProps> = ({ product, onNavigate })
                 <div
                   className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
                     isActive ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                ></div>
+              </button>
+            </div>
+
+            {/* Bestseller Toggle */}
+            <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+              <div className="flex flex-col pr-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px] text-amber-600">award_star</span>
+                  <span className="text-xs text-on-surface font-semibold">
+                    Bestseller / Customer Favorite
+                  </span>
+                </div>
+                <span className="text-[11px] text-on-surface-variant">
+                  Feature in homepage &ldquo;Bestsellers — Most Loved Products&rdquo; shelf
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPopular(!isPopular);
+                  setIsDirty(true);
+                }}
+                className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                  isPopular ? 'bg-secondary' : 'bg-outline-variant'
+                }`}
+              >
+                <div
+                  className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                    isPopular ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                ></div>
+              </button>
+            </div>
+
+            {/* Everyday Essential Toggle */}
+            <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+              <div className="flex flex-col pr-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px] text-emerald-600">kitchen</span>
+                  <span className="text-xs text-on-surface font-semibold">
+                    Everyday Kitchen Essential
+                  </span>
+                </div>
+                <span className="text-[11px] text-on-surface-variant">
+                  Place in homepage &ldquo;Everyday Essentials&rdquo; staples shelf (Milk, Atta, Ghee, Bread)
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsDailyEssential(!isDailyEssential);
+                  setIsDirty(true);
+                }}
+                className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                  isDailyEssential ? 'bg-secondary' : 'bg-outline-variant'
+                }`}
+              >
+                <div
+                  className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                    isDailyEssential ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                ></div>
+              </button>
+            </div>
+
+            {/* Featured Showcase Toggle */}
+            <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
+              <div className="flex flex-col pr-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px] text-sky-600">star</span>
+                  <span className="text-xs text-on-surface font-semibold">
+                    Featured Discovery
+                  </span>
+                </div>
+                <span className="text-[11px] text-on-surface-variant">
+                  Priority merchandising rank in aisle exploration
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsFeatured(!isFeatured);
+                  setIsDirty(true);
+                }}
+                className={`w-10 h-5 flex items-center rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                  isFeatured ? 'bg-secondary' : 'bg-outline-variant'
+                }`}
+              >
+                <div
+                  className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                    isFeatured ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 ></div>
               </button>

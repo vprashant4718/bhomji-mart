@@ -1,37 +1,92 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
+import { GroceryBackground } from '../../components/auth/GroceryBackground';
+
+/**
+ * Validates and normalizes redirect parameter to prevent open redirect vulnerabilities.
+ * Only relative internal paths are permitted.
+ */
+function getSafeRedirect(redirectParam: string | null): string {
+  if (!redirectParam) return '/';
+  if (
+    redirectParam.startsWith('/') &&
+    !redirectParam.startsWith('//') &&
+    !redirectParam.includes('://')
+  ) {
+    return redirectParam;
+  }
+  return '/';
+}
+
+/**
+ * Formats a 10-digit number into standard readable 5+5 format (e.g. 98765 43210).
+ */
+function formatPhoneNumber(digits: string): string {
+  if (digits.length <= 5) return digits;
+  return `${digits.slice(0, 5)} ${digits.slice(5, 10)}`;
+}
+
+/**
+ * Masks destination phone for display: +91 ••••• •4321
+ */
+function maskPhoneNumber(phoneDigits: string): string {
+  if (phoneDigits.length < 10) return `+91 ${phoneDigits}`;
+  return `+91 ••••• •${phoneDigits.slice(-4)}`;
+}
+
+type AuthStep = 'phone' | 'otp' | 'name_prompt';
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get('redirect') || '/';
+  const safeRedirect = getSafeRedirect(searchParams.get('redirect'));
 
-  const { login, user, isLoading: isAuthLoading } = useAuth();
+  const { user, isLoading: isAuthLoading, requestOtp, verifyOtp } = useAuth();
   const { showToast } = useToast();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Step state
+  const [step, setStep] = useState<AuthStep>('phone');
 
+  // Phone input state
+  const [rawPhone, setRawPhone] = useState('');
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isSendSuccess, setIsSendSuccess] = useState(false);
+
+  // OTP input state
+  const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [isVerifySuccess, setIsVerifySuccess] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(30);
+  const [canResend, setCanResend] = useState(false);
+
+  // New customer name step state
+  const [customerName, setCustomerName] = useState('');
+  const [isSavingName, setIsSavingName] = useState(false);
+
+  // Store metadata
   const [storeName, setStoreName] = useState('Bhomji Mart');
   const [storeLogo, setStoreLogo] = useState('/images/logo.png');
 
-  // Authenticated users must not see login screen
+  // Input refs for 6-digit OTP fields
+  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const phoneInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Authenticated customers must not see login screen
   useEffect(() => {
     if (!isAuthLoading && user) {
-      router.replace(redirect);
+      router.replace(safeRedirect);
     }
-  }, [user, isAuthLoading, redirect, router]);
+  }, [user, isAuthLoading, safeRedirect, router]);
 
+  // Fetch store settings for official logo and name
   useEffect(() => {
     api.getSettings()
       .then((res) => {
@@ -43,38 +98,254 @@ function LoginForm() {
       .catch(() => {});
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Resend OTP countdown timer
+  useEffect(() => {
+    if (step !== 'otp' || resendCooldown <= 0) {
+      if (resendCooldown <= 0) setCanResend(true);
+      return;
+    }
+
+    setCanResend(false);
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          setCanResend(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [step, resendCooldown]);
+
+  // Auto-focus first OTP digit when entering OTP step
+  useEffect(() => {
+    if (step === 'otp') {
+      setTimeout(() => {
+        otpInputRefs.current[0]?.focus();
+      }, 150);
+    }
+  }, [step]);
+
+  // Handle phone input change with clean numeric filtering
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPhoneError(null);
+    const value = e.target.value.replace(/\D/g, ''); // strip non-digits
+    if (value.length <= 10) {
+      setRawPhone(value);
+    }
+  };
+
+  // Validate phone number
+  const isPhoneValid = rawPhone.length === 10 && /^[6-9]/.test(rawPhone);
+
+  // Step 1: Submit Phone Number to Request Real Backend OTP
+  const handlePhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setPhoneError(null);
 
-    if (!email.trim()) {
-      setError('Please enter your email address.');
-      return;
-    }
-    if (!password) {
-      setError('Please enter your password.');
+    if (!rawPhone) {
+      setPhoneError('Please enter your 10-digit mobile number.');
+      phoneInputRef.current?.focus();
       return;
     }
 
-    setIsSubmitting(true);
+    if (!/^[6-9]/.test(rawPhone)) {
+      setPhoneError('Indian mobile numbers must start with 6, 7, 8, or 9.');
+      phoneInputRef.current?.focus();
+      return;
+    }
+
+    if (rawPhone.length !== 10) {
+      setPhoneError('Please enter a complete 10-digit mobile number.');
+      phoneInputRef.current?.focus();
+      return;
+    }
+
+    setIsSendingOtp(true);
 
     try {
-      await login(email.trim(), password);
-      showToast('Logged in successfully! Welcome back.', 'success');
-      router.push(redirect);
+      const res = await requestOtp(rawPhone);
+      setIsSendSuccess(true);
+      setResendCooldown(res.resendCooldown || 30);
+      setCanResend(false);
+
+      // Smooth deliberate transition (250ms)
+      setTimeout(() => {
+        setIsSendingOtp(false);
+        setIsSendSuccess(false);
+        setStep('otp');
+        setOtpDigits(['', '', '', '', '', '']);
+        setOtpError(null);
+      }, 300);
     } catch (err: any) {
-      setError(err.message || 'Invalid email or password. Please verify your credentials and try again.');
+      setIsSendingOtp(false);
+      setIsSendSuccess(false);
+      setPhoneError(
+        err.message || 'Unable to send verification code. Please verify your number and retry.'
+      );
+    }
+  };
+
+  // Step 2: Handle OTP Digit Input & Navigation
+  const handleOtpDigitChange = (index: number, val: string) => {
+    setOtpError(null);
+    const cleaned = val.replace(/\D/g, '');
+
+    // Handle single digit entry
+    if (cleaned.length <= 1) {
+      const nextDigits = [...otpDigits];
+      nextDigits[index] = cleaned;
+      setOtpDigits(nextDigits);
+
+      // Auto-advance focus to next box
+      if (cleaned && index < 5) {
+        otpInputRefs.current[index + 1]?.focus();
+      }
+
+      // Auto-submit if all 6 digits filled
+      if (cleaned && index === 5 && nextDigits.every((d) => d.length === 1)) {
+        submitOtp(nextDigits.join(''));
+      }
+    }
+  };
+
+  // Handle Paste for 6-digit OTP
+  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    setOtpError(null);
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+
+    if (pasted.length > 0) {
+      const nextDigits = [...otpDigits];
+      for (let i = 0; i < 6; i++) {
+        nextDigits[i] = pasted[i] || '';
+      }
+      setOtpDigits(nextDigits);
+
+      // Focus appropriate input
+      const targetIndex = Math.min(pasted.length, 5);
+      otpInputRefs.current[targetIndex]?.focus();
+
+      if (pasted.length === 6) {
+        submitOtp(pasted);
+      }
+    }
+  };
+
+  // Handle Backspace and Arrow Key navigation
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace') {
+      if (!otpDigits[index] && index > 0) {
+        // Move backward and clear previous box
+        const nextDigits = [...otpDigits];
+        nextDigits[index - 1] = '';
+        setOtpDigits(nextDigits);
+        otpInputRefs.current[index - 1]?.focus();
+      } else {
+        const nextDigits = [...otpDigits];
+        nextDigits[index] = '';
+        setOtpDigits(nextDigits);
+      }
+    } else if (e.key === 'ArrowLeft' && index > 0) {
+      otpInputRefs.current[index - 1]?.focus();
+    } else if (e.key === 'ArrowRight' && index < 5) {
+      otpInputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  // Submit OTP Verification to Real Backend
+  const submitOtp = async (codeToVerify?: string) => {
+    const completeCode = codeToVerify || otpDigits.join('');
+    if (completeCode.length !== 6) {
+      setOtpError('Please enter all 6 digits of your verification code.');
+      return;
+    }
+
+    setIsVerifyingOtp(true);
+    setOtpError(null);
+
+    try {
+      const result = await verifyOtp({
+        phone: rawPhone,
+        otp: completeCode,
+      });
+
+      setIsVerifySuccess(true);
+
+      // If new customer, ask for name briefly
+      if (result.isNewUser) {
+        setTimeout(() => {
+          setIsVerifyingOtp(false);
+          setIsVerifySuccess(false);
+          setStep('name_prompt');
+        }, 400);
+      } else {
+        // Existing customer: redirect smoothly
+        showToast('Signed in successfully! Welcome back to Bhomji Mart.', 'success');
+        setTimeout(() => {
+          router.replace(safeRedirect);
+        }, 400);
+      }
+    } catch (err: any) {
+      setIsVerifyingOtp(false);
+      setIsVerifySuccess(false);
+      setOtpError(err.message || 'Invalid or expired verification code. Please check and try again.');
+      // Re-focus first empty or first digit
+      otpInputRefs.current[0]?.focus();
+    }
+  };
+
+  // Resend OTP Handler
+  const handleResendOtp = async () => {
+    if (!canResend || isSendingOtp) return;
+    setIsSendingOtp(true);
+    setOtpError(null);
+
+    try {
+      const res = await requestOtp(rawPhone);
+      setResendCooldown(res.resendCooldown || 30);
+      setCanResend(false);
+      setOtpDigits(['', '', '', '', '', '']);
+      showToast('A new 6-digit code has been sent to your phone.', 'info');
+      otpInputRefs.current[0]?.focus();
+    } catch (err: any) {
+      setOtpError(err.message || 'Failed to resend verification code. Please try again in a moment.');
     } finally {
-      setIsSubmitting(false);
+      setIsSendingOtp(false);
+    }
+  };
+
+  // Step 3: Name Completion for Brand New Customers
+  const handleSaveName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSavingName(true);
+
+    try {
+      if (customerName.trim()) {
+        await api.updateProfile({ name: customerName.trim() });
+      }
+      showToast('Welcome to Bhomji Mart!', 'success');
+      router.replace(safeRedirect);
+    } catch {
+      // Continue to store even if optional name update encounters network delay
+      router.replace(safeRedirect);
+    } finally {
+      setIsSavingName(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-gradient-to-b from-surface-container-lowest via-surface to-surface-container-low">
-      {/* Minimal Auth Top Bar */}
-      <header className="w-full px-6 py-4 flex items-center justify-between border-b border-surface-container/60 bg-surface-container-lowest/80 backdrop-blur-md">
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="h-10 w-10 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden group-hover:scale-105 transition-transform p-0.5">
+    <div className="relative min-h-screen flex flex-col justify-between bg-gradient-to-b from-[#f8faf8] via-[#f2f4f2] to-[#eceeec] text-on-surface antialiased selection:bg-secondary-container selection:text-on-secondary-container overflow-hidden">
+      {/* Dynamic Animated Grocery Background Scene */}
+      <GroceryBackground />
+
+      {/* Official Top Bar */}
+      <header className="relative z-10 w-full px-3.5 sm:px-6 py-3 sm:py-4 flex items-center justify-between border-b border-surface-container/60 bg-surface-container-lowest/80 backdrop-blur-md">
+        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+          <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden group-hover:scale-105 transition-transform p-0.5">
             <img
               src={storeLogo}
               alt={storeName}
@@ -85,10 +356,10 @@ function LoginForm() {
             />
           </div>
           <div className="flex flex-col">
-            <span className="font-headline-sm text-headline-sm text-primary tracking-tight leading-none font-bold">
+            <span className="font-headline text-sm sm:text-base md:text-headline-sm text-primary tracking-tight leading-none font-bold whitespace-nowrap">
               {storeName}
             </span>
-            <span className="font-label-sm text-[10px] text-secondary leading-none uppercase tracking-widest mt-0.5 font-semibold">
+            <span className="font-label-sm text-[9px] sm:text-[10px] text-secondary leading-none uppercase tracking-widest mt-0.5 font-semibold">
               Grocery Express
             </span>
           </div>
@@ -96,159 +367,360 @@ function LoginForm() {
 
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-label-md text-on-surface-variant hover:text-primary transition-colors py-1.5 px-3 rounded-full hover:bg-surface-container"
+          className="inline-flex items-center gap-1 text-xs sm:text-sm font-label-md font-bold text-on-surface-variant hover:text-primary transition-colors py-1 sm:py-1.5 px-2.5 sm:px-3 rounded-full hover:bg-surface-container/70 border border-transparent hover:border-surface-container shrink-0"
         >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          <span className="material-symbols-outlined text-[16px] sm:text-[18px]">arrow_back</span>
           <span>Back to Store</span>
         </Link>
       </header>
 
-      {/* Main Login Card Area */}
-      <div className="flex-1 flex items-center justify-center py-10 px-4 sm:px-6">
-        <div className="max-w-md w-full space-y-6 bg-surface-container-lowest p-8 sm:p-10 rounded-3xl border border-surface-container shadow-xl">
-          {/* Header Title */}
-          <div className="text-center">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/30 text-on-secondary-container text-xs font-bold uppercase tracking-wider mb-3">
-              <span className="material-symbols-outlined text-[16px] text-secondary">lock</span>
-              <span>Secure Customer Portal</span>
-            </div>
+      {/* Main Authentication Card */}
+      <main className="relative z-10 flex-1 flex items-center justify-center py-5 sm:py-8 px-3.5 sm:px-6">
+        <div className="max-w-md w-full bg-surface-container-lowest/95 backdrop-blur-md p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-surface-container shadow-xl sm:shadow-2xl transition-all duration-300">
 
-            <h1 className="font-headline-lg text-2xl sm:text-3xl font-bold text-primary tracking-tight">
-              Sign In to Your Account
-            </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant mt-1.5 text-sm sm:text-base">
-              Enter your credentials to access your orders, cart, and express delivery tracking.
-            </p>
-          </div>
+          {/* STEP 1: MOBILE NUMBER ENTRY */}
+          {step === 'phone' && (
+            <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300">
+              {/* Header Badge & Title */}
+              <div className="text-center">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2.5">
+                  <span className="material-symbols-outlined text-[14px] sm:text-[15px] text-secondary">local_shipping</span>
+                  <span>WELCOME TO BHOMJI MART</span>
+                </div>
 
-          {/* Error Alert */}
-          {error && (
-            <div className="p-4 bg-error-container/80 text-on-error-container rounded-2xl flex items-start gap-3 text-sm animate-in fade-in">
-              <span className="material-symbols-outlined text-[20px] shrink-0 mt-0.5">error</span>
-              <div className="flex-1">
-                <span className="font-bold block">Unable to Sign In</span>
-                <span>{error}</span>
+                <h1 className="font-headline text-xl sm:text-2xl md:text-3xl font-extrabold text-primary tracking-tight">
+                  Groceries made easy.
+                </h1>
+                <p className="font-body-md text-on-surface-variant mt-1 text-xs sm:text-sm sm:text-base leading-normal">
+                  Enter your mobile number to sign in or create your account.
+                </p>
               </div>
+
+              {/* Inline Phone Error Alert */}
+              {phoneError && (
+                <div
+                  role="alert"
+                  className="p-3 bg-error-container/80 text-on-error-container rounded-xl sm:rounded-2xl flex items-start gap-2 text-xs sm:text-sm animate-in fade-in border border-error/20"
+                >
+                  <span className="material-symbols-outlined text-[18px] sm:text-[20px] shrink-0 mt-0.5 text-error">
+                    error
+                  </span>
+                  <div className="flex-1 font-medium">{phoneError}</div>
+                </div>
+              )}
+
+              {/* Mobile Number Entry Form */}
+              <form onSubmit={handlePhoneSubmit} noValidate className="space-y-4 sm:space-y-5">
+                <div>
+                  <label
+                    htmlFor="mobile-number-input"
+                    className="block font-label-md text-xs sm:text-sm font-bold text-on-surface mb-1.5 sm:mb-2"
+                  >
+                    Mobile Number
+                  </label>
+
+                  {/* Clean Country Prefix + Number Input without Cancel Button */}
+                  <div className="relative flex items-center rounded-xl sm:rounded-2xl bg-surface-container-low border border-surface-container focus-within:border-primary focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary/20 transition-all overflow-hidden shadow-xs">
+                    {/* India Prefix Selector Badge */}
+                    <div className="flex items-center gap-1.5 px-3 sm:px-3.5 py-3 border-r border-surface-container bg-surface-container/40 select-none shrink-0">
+                      <span className="text-sm sm:text-base" role="img" aria-label="India Flag">
+                        🇮🇳
+                      </span>
+                      <span className="font-headline text-sm sm:text-base font-bold text-on-surface">
+                        +91
+                      </span>
+                    </div>
+
+                    <input
+                      ref={phoneInputRef}
+                      id="mobile-number-input"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel"
+                      value={formatPhoneNumber(rawPhone)}
+                      onChange={handlePhoneChange}
+                      placeholder="Enter mobile number"
+                      maxLength={11} // allows 10 digits + 1 formatting space
+                      required
+                      autoFocus
+                      disabled={isSendingOtp}
+                      aria-invalid={!!phoneError}
+                      className="w-full px-3.5 sm:px-4 py-3 bg-transparent font-headline text-base sm:text-lg font-bold text-on-surface placeholder:text-outline/60 outline-none tracking-wide"
+                    />
+                  </div>
+
+                  <p className="font-body-sm text-[11px] sm:text-xs text-outline mt-1.5 ml-0.5">
+                    We will send a 6-digit OTP code to verify your mobile number.
+                  </p>
+                </div>
+
+                {/* Continue Button with Multi-State Smooth Transition */}
+                <button
+                  type="submit"
+                  disabled={!isPhoneValid || isSendingOtp}
+                  className={`w-full py-3.5 sm:py-4 px-5 sm:px-6 rounded-xl sm:rounded-2xl font-label-lg text-sm sm:text-base font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] ${
+                    isPhoneValid && !isSendingOtp
+                      ? 'bg-primary hover:bg-primary-container text-on-primary hover:shadow-lg'
+                      : 'bg-surface-container-high text-outline cursor-not-allowed opacity-70'
+                  }`}
+                >
+                  {isSendingOtp ? (
+                    isSendSuccess ? (
+                      <>
+                        <span className="material-symbols-outlined text-[20px] sm:text-[22px] text-secondary-fixed">
+                          check_circle
+                        </span>
+                        <span>OTP Dispatched!</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="material-symbols-outlined text-[20px] sm:text-[22px] animate-spin">
+                          progress_activity
+                        </span>
+                        <span>Sending OTP...</span>
+                      </>
+                    )
+                  ) : (
+                    <>
+                      <span>Continue</span>
+                      <span className="material-symbols-outlined text-[18px] sm:text-[20px] transition-transform group-hover:translate-x-1">
+                        arrow_forward
+                      </span>
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {/* Terms and Privacy statement */}
+              <p className="text-center text-[11px] sm:text-xs text-outline leading-relaxed pt-1 sm:pt-2">
+                By continuing, you agree to our{' '}
+                <Link href="/help" className="text-primary font-semibold hover:underline">
+                  Terms of Service
+                </Link>{' '}
+                &amp;{' '}
+                <Link href="/help" className="text-primary font-semibold hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block font-label-md text-sm font-bold text-on-surface mb-1.5">
-                Email Address
-              </label>
-              <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-3 text-outline text-[20px]">
-                  mail
-                </span>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  autoComplete="email"
-                  className="w-full pl-11 pr-4 py-3 bg-surface-container-low rounded-xl text-on-surface font-body-md text-sm sm:text-base border border-surface-container focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition"
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block font-label-md text-sm font-bold text-on-surface">
-                  Password
-                </label>
-              </div>
-              <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-3 text-outline text-[20px]">
-                  lock
-                </span>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                  className="w-full pl-11 pr-12 py-3 bg-surface-container-low rounded-xl text-on-surface font-body-md text-sm sm:text-base border border-surface-container focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-3 text-outline hover:text-on-surface transition"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {showPassword ? 'visibility_off' : 'visibility'}
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-on-surface-variant">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded text-primary focus:ring-primary border-surface-container-high"
-                />
-                <span>Keep me signed in</span>
-              </label>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-3.5 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-sm sm:text-base font-bold transition shadow-md flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99] mt-2"
-            >
-              {isSubmitting ? (
-                <>
-                  <span className="material-symbols-outlined text-[20px] animate-spin">
-                    progress_activity
-                  </span>
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <>
-                  <span>Sign In</span>
-                  <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Switch to Register */}
-          <div className="text-center pt-3 border-t border-surface-container-low">
-            <p className="font-body-md text-sm text-on-surface-variant">
-              Don&apos;t have an account yet?{' '}
-              <Link
-                href={`/register${redirect !== '/' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
-                className="text-primary font-bold hover:underline"
+          {/* STEP 2: 6-DIGIT OTP VERIFICATION */}
+          {step === 'otp' && (
+            <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-300">
+              {/* Back to Phone Step Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('phone');
+                  setOtpError(null);
+                }}
+                className="inline-flex items-center gap-1 text-xs font-bold text-on-surface-variant hover:text-primary transition py-1 px-2.5 -ml-2 rounded-full hover:bg-surface-container"
               >
-                Create Account
-              </Link>
-            </p>
-          </div>
+                <span className="material-symbols-outlined text-[15px]">arrow_back</span>
+                <span>Change mobile number</span>
+              </button>
+
+              {/* Header Title */}
+              <div className="text-center pt-0.5">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-secondary-container/40 text-secondary flex items-center justify-center mx-auto mb-2 sm:mb-3 shadow-xs">
+                  <span className="material-symbols-outlined text-[20px] sm:text-[24px]">sms</span>
+                </div>
+
+                <h1 className="font-headline text-xl sm:text-2xl md:text-3xl font-extrabold text-primary tracking-tight">
+                  Verify your number
+                </h1>
+                <p className="font-body-md text-on-surface-variant mt-1 text-xs sm:text-sm">
+                  Enter the 6-digit code sent to{' '}
+                  <span className="font-bold text-on-surface">{maskPhoneNumber(rawPhone)}</span>.
+                </p>
+              </div>
+
+              {/* Inline OTP Error Alert */}
+              {otpError && (
+                <div
+                  role="alert"
+                  className="p-3 bg-error-container/80 text-on-error-container rounded-xl sm:rounded-2xl flex items-start gap-2 text-xs sm:text-sm animate-in fade-in border border-error/20"
+                >
+                  <span className="material-symbols-outlined text-[18px] sm:text-[20px] shrink-0 mt-0.5 text-error">
+                    error
+                  </span>
+                  <div className="flex-1 font-medium">{otpError}</div>
+                </div>
+              )}
+
+              {/* 6 Individual Digit Inputs - Mobile-Optimized Grid */}
+              <div className="space-y-2.5 sm:space-y-3">
+                <div
+                  className="grid grid-cols-6 gap-1.5 sm:gap-2.5 justify-center"
+                  onPaste={handleOtpPaste}
+                >
+                  {otpDigits.map((digit, idx) => (
+                    <input
+                      key={idx}
+                      ref={(el) => {
+                        otpInputRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={1}
+                      value={digit}
+                      onChange={(e) => handleOtpDigitChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                      autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                      disabled={isVerifyingOtp}
+                      aria-label={`Digit ${idx + 1} of verification code`}
+                      className={`w-full aspect-square text-center font-headline text-lg sm:text-2xl font-bold rounded-xl sm:rounded-2xl outline-none transition-all border ${
+                        digit
+                          ? 'border-primary bg-surface-container-lowest text-primary shadow-xs ring-2 ring-primary/20'
+                          : otpError
+                          ? 'border-error bg-error-container/20 text-on-error-container'
+                          : 'border-surface-container bg-surface-container-low text-on-surface focus:border-primary focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                {/* Resend Cooldown Action */}
+                <div className="flex items-center justify-between text-xs sm:text-sm pt-1.5">
+                  <span className="text-outline">Didn&apos;t receive code?</span>
+
+                  {canResend ? (
+                    <button
+                      type="button"
+                      onClick={handleResendOtp}
+                      disabled={isSendingOtp}
+                      className="font-bold text-primary hover:text-secondary hover:underline transition cursor-pointer"
+                    >
+                      Resend OTP
+                    </button>
+                  ) : (
+                    <span className="font-semibold text-outline text-[11px] sm:text-xs">
+                      Resend in <span className="text-primary font-bold">{resendCooldown}s</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Verify & Continue Button */}
+              <button
+                type="button"
+                onClick={() => submitOtp()}
+                disabled={otpDigits.some((d) => !d) || isVerifyingOtp}
+                className={`w-full py-3.5 sm:py-4 px-5 sm:px-6 rounded-xl sm:rounded-2xl font-label-lg text-sm sm:text-base font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] ${
+                  otpDigits.every((d) => d) && !isVerifyingOtp
+                    ? 'bg-primary hover:bg-primary-container text-on-primary hover:shadow-lg'
+                    : 'bg-surface-container-high text-outline cursor-not-allowed opacity-70'
+                }`}
+              >
+                {isVerifyingOtp ? (
+                  isVerifySuccess ? (
+                    <>
+                      <span className="material-symbols-outlined text-[20px] sm:text-[22px] text-secondary-fixed">
+                        check_circle
+                      </span>
+                      <span>Verified!</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="material-symbols-outlined text-[20px] sm:text-[22px] animate-spin">
+                        progress_activity
+                      </span>
+                      <span>Verifying code...</span>
+                    </>
+                  )
+                ) : (
+                  <>
+                    <span>Verify &amp; Continue</span>
+                    <span className="material-symbols-outlined text-[18px] sm:text-[20px]">verified</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* STEP 3: NEW CUSTOMER QUICK ONBOARDING (Optional Name) */}
+          {step === 'name_prompt' && (
+            <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-300">
+              <div className="text-center">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-primary-fixed/40 text-primary flex items-center justify-center mx-auto mb-2 sm:mb-3 shadow-xs">
+                  <span className="material-symbols-outlined text-[20px] sm:text-[24px]">celebration</span>
+                </div>
+
+                <h1 className="font-headline text-xl sm:text-2xl md:text-3xl font-extrabold text-primary tracking-tight">
+                  Welcome to Bhomji Mart!
+                </h1>
+                <p className="font-body-md text-on-surface-variant mt-1 text-xs sm:text-sm">
+                  What should we call you?
+                </p>
+              </div>
+
+              <form onSubmit={handleSaveName} className="space-y-4 sm:space-y-5">
+                <div>
+                  <label
+                    htmlFor="customer-name-input"
+                    className="block font-label-md text-xs sm:text-sm font-bold text-on-surface mb-1.5 sm:mb-2"
+                  >
+                    Your Full Name
+                  </label>
+                  <div className="relative">
+                    <span className="material-symbols-outlined absolute left-3.5 top-3 text-outline text-[18px] sm:text-[20px]">
+                      person
+                    </span>
+                    <input
+                      id="customer-name-input"
+                      type="text"
+                      autoFocus
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="e.g. Rahul Sharma"
+                      className="w-full pl-10 sm:pl-11 pr-4 py-3 bg-surface-container-low rounded-xl sm:rounded-2xl text-on-surface font-body-md text-sm sm:text-base border border-surface-container focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:border-primary transition"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSavingName}
+                  className="w-full py-3.5 sm:py-4 px-5 sm:px-6 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-sm sm:text-base font-bold transition shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+                >
+                  {isSavingName ? (
+                    <>
+                      <span className="material-symbols-outlined text-[18px] sm:text-[20px] animate-spin">
+                        progress_activity
+                      </span>
+                      <span>Setting up your cart...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Start Shopping</span>
+                      <span className="material-symbols-outlined text-[18px] sm:text-[20px]">arrow_forward</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+          )}
 
           {/* Trust Guarantees */}
-          <div className="pt-2 flex items-center justify-center gap-4 text-[11px] text-outline border-t border-surface-container-low/60">
+          <div className="pt-5 mt-6 flex items-center justify-center gap-4 text-[11px] text-outline border-t border-surface-container">
             <span className="flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px] text-secondary">verified_user</span>
+              <span className="material-symbols-outlined text-[15px] text-secondary">verified_user</span>
               <span>256-Bit SSL Encrypted</span>
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px] text-secondary">local_shipping</span>
+              <span className="material-symbols-outlined text-[15px] text-secondary">local_shipping</span>
               <span>45-Min Express Hub</span>
             </span>
           </div>
         </div>
-      </div>
+      </main>
 
       {/* Auth Footer */}
-      <footer className="w-full py-4 text-center text-xs text-outline border-t border-surface-container/40">
+      <footer className="relative z-10 w-full py-4 text-center text-xs text-outline border-t border-surface-container/40 bg-surface-container-lowest/50 backdrop-blur-xs">
         <p>© {new Date().getFullYear()} {storeName} Grocery Express. All rights reserved.</p>
       </footer>
     </div>

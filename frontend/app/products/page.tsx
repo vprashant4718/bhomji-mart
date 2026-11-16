@@ -13,7 +13,9 @@ function ProductsCatalogContent() {
 
   const currentSearch = searchParams.get('search') || '';
   const currentCategory = searchParams.get('category') || '';
-  const currentSort = searchParams.get('sort') || 'newest';
+  const currentBrand = searchParams.get('brand') || '';
+  const currentInStock = searchParams.get('inStock') === 'true';
+  const currentSort = searchParams.get('sort') || (currentSearch ? 'relevance' : 'newest');
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -22,6 +24,12 @@ function ProductsCatalogContent() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+
+  // Search enhancement states
+  const [correctedQuery, setCorrectedQuery] = useState<string | undefined>();
+  const [didYouMean, setDidYouMean] = useState<string | undefined>();
+  const [availableBrands, setAvailableBrands] = useState<string[]>([]);
+  const [availableCategories, setAvailableCategories] = useState<{ _id: string; name: string; slug: string; count: number }[]>([]);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const isFetchingMoreRef = useRef(false);
@@ -41,7 +49,7 @@ function ProductsCatalogContent() {
     fetchCats();
   }, []);
 
-  // Fetch initial products whenever search, category or sort changes
+  // Fetch initial products whenever search, category, brand, inStock, or sort changes
   useEffect(() => {
     let isCancelled = false;
     async function fetchProducts() {
@@ -52,15 +60,21 @@ function ProductsCatalogContent() {
         const res = await api.getProducts({
           search: currentSearch,
           category: currentCategory,
+          brand: currentBrand,
+          inStock: currentInStock ? 'true' : undefined,
           sort: currentSort,
           page: 1,
           limit: 20,
         });
         if (!isCancelled && res.success) {
           setProducts(res.products || []);
-          const totalCount = res.pagination?.total || res.products?.length || 0;
+          const totalCount = res.pagination?.total ?? res.products?.length ?? 0;
           setTotal(totalCount);
           setHasMore((res.products?.length || 0) < totalCount && (res.pagination?.page || 1) < (res.pagination?.pages || 1));
+          setCorrectedQuery(res.correctedQuery);
+          setDidYouMean(res.didYouMean);
+          if (res.availableBrands) setAvailableBrands(res.availableBrands);
+          if (res.availableCategories) setAvailableCategories(res.availableCategories);
         }
       } catch (err) {
         console.error('Failed to fetch products:', err);
@@ -72,7 +86,7 @@ function ProductsCatalogContent() {
     return () => {
       isCancelled = true;
     };
-  }, [currentSearch, currentCategory, currentSort]);
+  }, [currentSearch, currentCategory, currentBrand, currentInStock, currentSort]);
 
   // Load next page of products
   const loadMore = useCallback(async () => {
@@ -86,6 +100,8 @@ function ProductsCatalogContent() {
       const res = await api.getProducts({
         search: currentSearch,
         category: currentCategory,
+        brand: currentBrand,
+        inStock: currentInStock ? 'true' : undefined,
         sort: currentSort,
         page: nextPage,
         limit: 20,
@@ -111,7 +127,7 @@ function ProductsCatalogContent() {
       setIsLoadingMore(false);
       isFetchingMoreRef.current = false;
     }
-  }, [currentCategory, currentSearch, currentSort, hasMore, isLoading, isLoadingMore, page, total]);
+  }, [currentBrand, currentCategory, currentInStock, currentSearch, currentSort, hasMore, isLoading, isLoadingMore, page, total]);
 
   // IntersectionObserver for auto-scrolling
   useEffect(() => {
@@ -181,6 +197,14 @@ function ProductsCatalogContent() {
               </span>
             </>
           )}
+          {currentBrand && (
+            <>
+              <span className="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+              <span className="text-secondary font-bold font-label-md text-label-md">
+                {currentBrand}
+              </span>
+            </>
+          )}
         </nav>
 
         <div className="flex items-center gap-space-xs bg-primary/10 text-primary px-3 py-1 rounded-full text-label-sm font-label-sm">
@@ -188,6 +212,45 @@ function ProductsCatalogContent() {
           <span className="font-medium">45-Min Express Local Doorstep Delivery Available</span>
         </div>
       </div>
+
+      {/* Typo Correction Banner if query was adjusted */}
+      {currentSearch && correctedQuery && correctedQuery.toLowerCase() !== currentSearch.toLowerCase() && (
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-on-surface">
+          <div className="flex items-center gap-3">
+            <span className="material-symbols-outlined text-amber-600 text-[24px]">auto_fix_high</span>
+            <div>
+              <p className="font-title-sm text-sm font-semibold">
+                Showing results for <span className="font-extrabold text-primary underline">&ldquo;{correctedQuery}&rdquo;</span>
+              </p>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                Spelling corrected automatically for Indian grocery catalogue.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => updateFilters({ search: currentSearch })}
+            className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-500/40 hover:bg-amber-500/20 text-on-surface transition-colors"
+          >
+            Search literal &ldquo;{currentSearch}&rdquo;
+          </button>
+        </div>
+      )}
+
+      {/* Did You Mean Suggestion */}
+      {didYouMean && didYouMean.toLowerCase() !== currentSearch.toLowerCase() && (
+        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-low text-xs text-on-surface-variant border border-surface-container">
+          <span className="material-symbols-outlined text-primary text-[18px]">lightbulb</span>
+          <span>Did you mean:</span>
+          <button
+            type="button"
+            onClick={() => updateFilters({ search: didYouMean })}
+            className="text-primary font-bold hover:underline"
+          >
+            &ldquo;{didYouMean}&rdquo;
+          </button>
+        </div>
+      )}
 
       {/* Category / Search Header Banner */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md bg-surface-container-lowest p-6 rounded-2xl border border-surface-container shadow-xs">
@@ -205,11 +268,21 @@ function ProductsCatalogContent() {
             </span>
             {currentSearch && (
               <button
-                onClick={() => updateFilters({ search: null })}
+                onClick={() => updateFilters({ search: null, brand: null })}
                 className="inline-flex items-center gap-1 px-3 py-1 bg-secondary-container/30 hover:bg-secondary-container/60 text-secondary text-xs font-bold rounded-full border border-secondary-container transition-colors"
                 title="Clear search query"
               >
                 <span>Clear Search</span>
+                <span className="material-symbols-outlined text-[14px]">close</span>
+              </button>
+            )}
+            {currentBrand && (
+              <button
+                onClick={() => updateFilters({ brand: null })}
+                className="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-full border border-primary/20 transition-colors"
+                title="Clear brand filter"
+              >
+                <span>Brand: {currentBrand}</span>
                 <span className="material-symbols-outlined text-[14px]">close</span>
               </button>
             )}
@@ -219,26 +292,74 @@ function ProductsCatalogContent() {
           </p>
         </div>
 
-        {/* Sort selector dropdown */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
-          <span className="font-label-sm text-label-sm text-on-surface-variant font-semibold">Sort by:</span>
-          <div className="relative">
-            <select
-              value={currentSort}
-              onChange={(e) => updateFilters({ sort: e.target.value })}
-              className="appearance-none bg-surface-container-low py-2 pl-3 pr-8 rounded-xl font-label-md text-label-md text-on-surface border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
-            >
-              <option value="newest">Newest Harvest</option>
-              <option value="popular">Popular (Default)</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-            </select>
-            <span className="material-symbols-outlined text-[18px] absolute right-2.5 top-2.5 pointer-events-none text-outline">
-              expand_more
-            </span>
+        {/* Sort selector dropdown & In Stock Toggle */}
+        <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+          {/* In Stock toggle */}
+          <label className="flex items-center gap-2 cursor-pointer bg-surface-container-low px-3 py-2 rounded-xl border border-surface-container-high text-xs font-semibold text-on-surface select-none hover:bg-surface-container transition-colors">
+            <input
+              type="checkbox"
+              checked={currentInStock}
+              onChange={(e) => updateFilters({ inStock: e.target.checked ? 'true' : null })}
+              className="accent-primary w-4 h-4 rounded cursor-pointer"
+            />
+            <span>In Stock Only</span>
+          </label>
+
+          {/* Sort selector dropdown */}
+          <div className="flex items-center gap-2">
+            <span className="font-label-sm text-label-sm text-on-surface-variant font-semibold">Sort:</span>
+            <div className="relative">
+              <select
+                value={currentSort}
+                onChange={(e) => updateFilters({ sort: e.target.value })}
+                className="appearance-none bg-surface-container-low py-2 pl-3 pr-8 rounded-xl font-label-md text-label-md text-on-surface border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer text-xs sm:text-sm font-medium"
+              >
+                <option value="relevance">Relevance (Best Match)</option>
+                <option value="popular">Most Popular</option>
+                <option value="newest">Newest Arrival</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+              <span className="material-symbols-outlined text-[18px] absolute right-2.5 top-2.5 pointer-events-none text-outline">
+                expand_more
+              </span>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Brand Chips Strip (if brands available from search/category) */}
+      {availableBrands.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-outline shrink-0 pr-1">Brands:</span>
+          <button
+            onClick={() => updateFilters({ brand: null })}
+            className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium transition-all ${
+              !currentBrand
+                ? 'bg-primary text-on-primary font-bold'
+                : 'bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container'
+            }`}
+          >
+            All Brands
+          </button>
+          {availableBrands.map((b) => {
+            const isSelected = currentBrand.toLowerCase() === b.toLowerCase();
+            return (
+              <button
+                key={b}
+                onClick={() => updateFilters({ brand: isSelected ? null : b })}
+                className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium transition-all ${
+                  isSelected
+                    ? 'bg-primary text-on-primary font-bold shadow-2xs'
+                    : 'bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container'
+                }`}
+              >
+                {b}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Quick Category Chips Strip */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -279,7 +400,7 @@ function ProductsCatalogContent() {
               <span className="material-symbols-outlined text-primary text-[20px]">filter_alt</span>
               <span className="font-headline-sm text-headline-sm text-on-surface font-bold">Filters</span>
             </div>
-            {(currentCategory || currentSearch || currentSort !== 'newest') && (
+            {(currentCategory || currentSearch || currentBrand || currentInStock || currentSort !== 'newest') && (
               <button
                 onClick={() => router.push('/products')}
                 className="font-label-sm text-label-sm text-secondary hover:text-primary transition-colors uppercase tracking-wider font-bold"
@@ -292,7 +413,7 @@ function ProductsCatalogContent() {
           {/* Aisles Filter */}
           <div className="space-y-3">
             <span className="font-title-md text-title-md text-on-surface font-bold block">Aisles</span>
-            <div className="space-y-1.5 font-body-md text-body-md text-on-surface-variant">
+            <div className="space-y-1.5 font-body-md text-body-md text-on-surface-variant max-h-60 overflow-y-auto pr-1">
               <label
                 onClick={() => updateFilters({ category: null })}
                 className={`flex items-center justify-between p-2 rounded-xl cursor-pointer transition-colors ${
@@ -321,6 +442,45 @@ function ProductsCatalogContent() {
                 );
               })}
             </div>
+          </div>
+
+          {/* Brand Filter */}
+          {availableBrands.length > 0 && (
+            <div className="space-y-3 pt-3 border-t border-surface-container-low">
+              <span className="font-title-md text-title-md text-on-surface font-bold block">Brands</span>
+              <div className="space-y-1.5 font-body-md text-body-md text-on-surface-variant max-h-52 overflow-y-auto pr-1">
+                {availableBrands.map((b) => {
+                  const isSelected = currentBrand.toLowerCase() === b.toLowerCase();
+                  return (
+                    <label
+                      key={b}
+                      onClick={() => updateFilters({ brand: isSelected ? null : b })}
+                      className={`flex items-center justify-between p-2 rounded-xl cursor-pointer transition-colors text-xs ${
+                        isSelected ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-surface-container-low'
+                      }`}
+                    >
+                      <span className="truncate max-w-[160px]">{b}</span>
+                      <span className="material-symbols-outlined text-[16px] text-primary">
+                        {isSelected ? 'check_box' : 'check_box_outline_blank'}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* In Stock Filter */}
+          <div className="pt-3 border-t border-surface-container-low">
+            <label className="flex items-center justify-between p-2 rounded-xl cursor-pointer hover:bg-surface-container-low transition-colors">
+              <span className="font-body-md text-xs font-semibold text-on-surface">In Stock Only</span>
+              <input
+                type="checkbox"
+                checked={currentInStock}
+                onChange={(e) => updateFilters({ inStock: e.target.checked ? 'true' : null })}
+                className="accent-primary w-4 h-4 rounded cursor-pointer"
+              />
+            </label>
           </div>
 
           {/* Dietary & Assurance Badges */}
@@ -418,21 +578,37 @@ function ProductsCatalogContent() {
               )}
             </>
           ) : (
-            <div className="bg-surface-container-lowest rounded-2xl border border-surface-container p-12 text-center my-6 shadow-xs">
+            <div className="bg-surface-container-lowest rounded-2xl border border-surface-container p-8 sm:p-12 text-center my-6 shadow-xs">
               <div className="w-16 h-16 rounded-full bg-surface-container-low mx-auto flex items-center justify-center text-outline mb-4">
                 <span className="material-symbols-outlined text-[32px]">search_off</span>
               </div>
               <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                {currentSearch ? `No products found for "${currentSearch}"` : 'No fresh items found'}
+                {currentSearch ? `No exact products found for "${currentSearch}"` : 'No fresh items found'}
               </h3>
-              <p className="font-body-md text-body-md text-on-surface-variant max-w-md mx-auto mt-2 mb-6">
+              <p className="font-body-md text-body-md text-on-surface-variant max-w-md mx-auto mt-2 mb-6 text-sm">
                 {currentSearch
-                  ? `We couldn't find any products matching "${currentSearch}". Try checking your spelling or searching for simpler terms like "milk", "atta", or "oil".`
+                  ? `We couldn't find any products matching "${currentSearch}". Try checking your spelling or explore popular Indian grocery essentials below:`
                   : "We couldn't find any products matching your current filters. Try changing keywords or resetting filters."}
               </p>
+
+              {/* Suggested quick searches */}
+              {currentSearch && (
+                <div className="flex flex-wrap items-center justify-center gap-2 max-w-lg mx-auto mb-6">
+                  {['Milk', 'Atta', 'Basmati Rice', 'Sugar', 'Butter', 'Cooking Oil', 'Maggi', 'Tea'].map((term) => (
+                    <button
+                      key={term}
+                      onClick={() => updateFilters({ search: term, brand: null, category: null })}
+                      className="px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-primary hover:text-white text-on-surface border border-surface-container text-xs font-semibold transition-all cursor-pointer"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <button
                 onClick={() => router.push('/products')}
-                className="bg-primary text-on-primary hover:bg-primary-container px-6 py-2.5 rounded-xl font-label-md text-label-md font-bold transition-colors shadow-sm"
+                className="bg-primary text-on-primary hover:bg-primary-container px-6 py-2.5 rounded-xl font-label-md text-label-md font-bold transition-colors shadow-sm cursor-pointer"
               >
                 Clear Search &amp; All Filters
               </button>

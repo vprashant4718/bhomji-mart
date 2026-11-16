@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiGetAdminPayments } from '../lib/api';
+import { Pagination } from '../components/common/Pagination';
 
 export const Payments: React.FC = () => {
   const [payments, setPayments] = useState<any[]>([]);
@@ -7,15 +8,36 @@ export const Payments: React.FC = () => {
   const [gatewayFilter, setGatewayFilter] = useState<'All' | 'Razorpay' | 'COD'>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Successful' | 'Pending' | 'Failed'>('All');
 
-  const fetchPayments = async () => {
+  // Pagination states
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(15);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchPayments = async (
+    targetPage = page,
+    targetLimit = limit,
+    gateway = gatewayFilter,
+    status = statusFilter
+  ) => {
     try {
       setLoading(true);
       const res = await apiGetAdminPayments({
-        gateway: gatewayFilter === 'All' ? undefined : gatewayFilter,
-        status: statusFilter === 'All' ? undefined : statusFilter,
+        gateway: gateway === 'All' ? undefined : gateway,
+        status: status === 'All' ? undefined : status,
+        page: targetPage,
+        limit: targetLimit,
       });
       if (res.success && res.payments) {
         setPayments(res.payments);
+        if (res.pagination) {
+          setTotalPages(res.pagination.pages);
+          setTotalCount(res.pagination.total);
+          setPage(res.pagination.page);
+        } else {
+          setTotalPages(1);
+          setTotalCount(res.payments.length);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -25,8 +47,20 @@ export const Payments: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchPayments();
+    setPage(1);
+    fetchPayments(1, limit, gatewayFilter, statusFilter);
   }, [gatewayFilter, statusFilter]);
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    fetchPayments(newPage, limit, gatewayFilter, statusFilter);
+  };
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+    fetchPayments(1, newLimit, gatewayFilter, statusFilter);
+  };
 
   const totalCollected = payments
     .filter((p) => p.status === 'Successful')
@@ -330,6 +364,16 @@ export const Payments: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          totalItems={totalCount}
+          itemsPerPage={limit}
+          onPageChange={handlePageChange}
+          onItemsPerPageChange={handleLimitChange}
+          pageSizeOptions={[10, 15, 25, 50]}
+        />
       </div>
     </div>
   );

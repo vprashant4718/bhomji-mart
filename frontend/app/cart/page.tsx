@@ -1,28 +1,56 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { useLocation } from '../../context/LocationContext';
 import { api } from '../../lib/api';
 
 export default function CartPage() {
   const router = useRouter();
   const { items, itemCount, subtotal, updateQuantity, removeFromCart, clearCart, addToCart } = useCart();
   const { user } = useAuth();
+  const { isLocationSelected, location, openLocationModal } = useLocation();
 
-  const [pincode, setPincode] = useState('560038');
+  const [pincode, setPincode] = useState(location?.pincode || '');
   const [pincodeMessage, setPincodeMessage] = useState<string | null>(null);
-  const [isServiceable, setIsServiceable] = useState<boolean | null>(true);
+  const [isServiceable, setIsServiceable] = useState<boolean | null>(
+    isLocationSelected && location ? location.isServiceable : null
+  );
   const [isCheckingPincode, setIsCheckingPincode] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
   const [instructionText, setInstructionText] = useState('');
 
-  const freeDeliveryThreshold = 500;
-  const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : 40;
-  const packagingFee = items.length > 0 ? 10 : 0;
-  const total = subtotal + deliveryFee + packagingFee;
+  const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState(500);
+  const [deliveryCharge, setDeliveryCharge] = useState(25);
+
+  useEffect(() => {
+    if (location?.pincode) {
+      setPincode(location.pincode);
+      setIsServiceable(location.isServiceable);
+    }
+  }, [location]);
+
+  useEffect(() => {
+    api.getSettings()
+      .then((res) => {
+        if (res.success && res.settings) {
+          if (typeof res.settings.freeDeliveryThreshold === 'number') {
+            setFreeDeliveryThreshold(res.settings.freeDeliveryThreshold);
+          }
+          if (typeof res.settings.deliveryCharge === 'number') {
+            setDeliveryCharge(res.settings.deliveryCharge);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : deliveryCharge;
+  const packagingFee = 0;
+  const total = subtotal + deliveryFee;
   const remainingForFree = Math.max(0, freeDeliveryThreshold - subtotal);
   const progressPercent = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
 
@@ -49,6 +77,10 @@ export default function CartPage() {
   const handleProceedToCheckout = () => {
     if (!user) {
       router.push('/login?redirect=/checkout');
+      return;
+    }
+    if (!isLocationSelected) {
+      openLocationModal();
       return;
     }
     router.push('/checkout');
@@ -139,14 +171,18 @@ export default function CartPage() {
 
         {/* Delivery Slot & Address Badge */}
         <div className="flex flex-wrap items-center gap-space-sm">
-          <div className="flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-2 rounded-xl shadow-xs border border-surface-container">
+          <div
+            onClick={openLocationModal}
+            className="flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-2 rounded-xl shadow-xs border border-surface-container cursor-pointer hover:border-primary transition-colors"
+            title="Click to change delivery address"
+          >
             <span className="material-symbols-outlined text-secondary text-[20px]">near_me</span>
             <div className="flex flex-col">
               <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
                 Delivering to
               </span>
               <span className="font-label-md text-label-md text-on-surface truncate max-w-[200px] font-bold">
-                Local Hub ({pincode})
+                {location?.area || location?.locality || (pincode ? `Local Hub (${pincode})` : 'Select Location')}
               </span>
             </div>
           </div>
@@ -240,6 +276,10 @@ export default function CartPage() {
                       }
                       alt={product.name}
                       className="w-full h-full object-contain p-1"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200';
+                      }}
                     />
                     <span className="absolute top-1 left-1 bg-primary text-on-primary text-[9px] font-bold px-1.5 py-0.5 rounded">
                       FARM FRESH
@@ -403,7 +443,9 @@ export default function CartPage() {
                   <span>Packaging &amp; Sanitization</span>
                   <span className="material-symbols-outlined text-[16px] text-outline">eco</span>
                 </span>
-                <span className="text-on-surface font-semibold">₹{packagingFee}</span>
+                <span className="bg-secondary/15 text-on-secondary-container font-label-sm text-label-sm font-bold px-2 py-0.5 rounded">
+                  FREE
+                </span>
               </div>
             </div>
 

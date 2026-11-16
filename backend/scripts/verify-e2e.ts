@@ -157,13 +157,13 @@ async function runE2E() {
     const validPinRes = await fetch(`${baseUrl}/orders/validate-pincode`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pincode: '560038' }),
+      body: JSON.stringify({ pincode: '302026' }),
     });
     const validPinData = await validPinRes.json();
     if (validPinData.isServiceable) {
-      logPass('Valid Pincode Allowed', '560038 is serviceable');
+      logPass('Valid Pincode Allowed', '302026 (Jaipur Hub) is serviceable');
     } else {
-      logFail('Valid Pincode Allowed', '560038 should be serviceable');
+      logFail('Valid Pincode Allowed', '302026 should be serviceable');
     }
 
     const invalidPinRes = await fetch(`${baseUrl}/orders/validate-pincode`, {
@@ -220,11 +220,11 @@ async function runE2E() {
         shippingAddress: {
           recipientName: 'Aarav Sharma',
           phone: '9876543210',
-          streetAddress: 'Flat 402, Green Glen Layout, Indiranagar',
-          landmark: 'Opposite BDA Complex',
-          pincode: '560038',
-          city: 'Bengaluru',
-          state: 'Karnataka',
+          streetAddress: 'Plot 42, Mahapura Road',
+          landmark: 'Near Ajmer Highway',
+          pincode: '302026',
+          city: 'Jaipur',
+          state: 'Rajasthan',
         },
         paymentMethod: 'COD',
         notes: 'Please ring bell twice',
@@ -308,10 +308,10 @@ async function runE2E() {
         shippingAddress: {
           recipientName: 'Aarav Sharma',
           phone: '9876543210',
-          streetAddress: '12th Main, Indiranagar',
-          pincode: '560038',
-          city: 'Bengaluru',
-          state: 'Karnataka',
+          streetAddress: '12th Cross, Mahapura',
+          pincode: '302026',
+          city: 'Jaipur',
+          state: 'Rajasthan',
         },
         paymentMethod: 'COD',
       }),

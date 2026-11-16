@@ -3,25 +3,35 @@ import {
   register,
   login,
   logout,
+  refreshSession,
   getMe,
   updateProfile,
   changePassword,
   deleteAccount,
 } from '../controllers/authController.js';
+import { requestOtp, verifyOtp } from '../controllers/otpController.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validate.js';
 import {
   registerSchema,
   loginSchema,
   updateProfileSchema,
+  requestOtpSchema,
+  verifyOtpSchema,
 } from '../validations/authValidation.js';
 
 import { authLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
 
+// Mobile-First Customer OTP Authentication
+router.post('/otp/request', authLimiter, validateRequest(requestOtpSchema), requestOtp);
+router.post('/otp/verify', authLimiter, validateRequest(verifyOtpSchema), verifyOtp);
+
+// Standard Email/Password Authentication (For Admin Console & API clients)
 router.post('/register', authLimiter, validateRequest(registerSchema), register);
 router.post('/login', authLimiter, validateRequest(loginSchema), login);
+router.post('/refresh-token', refreshSession);
 router.post('/logout', logout);
 router.get('/me', requireAuth, getMe);
 router.put('/profile', requireAuth, validateRequest(updateProfileSchema), updateProfile);

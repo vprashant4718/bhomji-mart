@@ -5,12 +5,25 @@ import { ENV } from '../config/env.js';
 export interface TokenPayload {
   userId: string;
   role: 'customer' | 'admin';
-  email: string;
+  email?: string;
+  phone?: string;
 }
 
+/**
+ * Access Token: short-lived (1 hour) for secure API authorization
+ */
 export const generateToken = (payload: TokenPayload): string => {
   return jwt.sign(payload, ENV.JWT_SECRET, {
-    expiresIn: '7d',
+    expiresIn: '1h',
+  });
+};
+
+/**
+ * Refresh Token: long-lived (30 days) stored in secure HTTP-only cookie
+ */
+export const generateRefreshToken = (payload: TokenPayload): string => {
+  return jwt.sign(payload, ENV.JWT_REFRESH_SECRET, {
+    expiresIn: '30d',
   });
 };
 
@@ -18,28 +31,65 @@ export const verifyToken = (token: string): TokenPayload => {
   return jwt.verify(token, ENV.JWT_SECRET) as TokenPayload;
 };
 
-export const sendTokenCookie = (res: Response, token: string): void => {
-  const isProd = ENV.NODE_ENV === 'production';
-
-  res.cookie('token', token, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'none' : 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-    path: '/',
-  });
+export const verifyRefreshToken = (token: string): TokenPayload => {
+  return jwt.verify(token, ENV.JWT_REFRESH_SECRET) as TokenPayload;
 };
 
-export const clearTokenCookie = (res: Response): void => {
+/**
+ * Sends both access token and refresh token via secure HTTP-only cookies
+ */
+export const sendAuthCookies = (
+  res: Response,
+  accessToken: string,
+  refreshToken?: string
+): void => {
   const isProd = ENV.NODE_ENV === 'production';
 
-  res.cookie('token', '', {
+  // Access Token Cookie (1 hour)
+  res.cookie('token', accessToken, {
     httpOnly: true,
     secure: isProd,
     sameSite: isProd ? 'none' : 'lax',
+    maxAge: 60 * 60 * 1000, // 1 hour
+    path: '/',
+  });
+
+  // Refresh Token Cookie (30 days)
+  if (refreshToken) {
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: isProd ? 'none' : 'lax',
+      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+      path: '/',
+    });
+  }
+};
+
+/**
+ * Clears both access token and refresh token cookies
+ */
+export const clearAuthCookies = (res: Response): void => {
+  const isProd = ENV.NODE_ENV === 'production';
+
+  const cookieOptions = {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: (isProd ? 'none' : 'lax') as 'none' | 'lax',
     expires: new Date(0),
     maxAge: 0,
     path: '/',
-  });
+  };
+
+  res.cookie('token', '', cookieOptions);
+  res.cookie('refreshToken', '', cookieOptions);
 };
 
+// Backward-compatible aliases
+export const sendTokenCookie = (res: Response, token: string): void => {
+  sendAuthCookies(res, token);
+};
+
+export const clearTokenCookie = (res: Response): void => {
+  clearAuthCookies(res);
+};

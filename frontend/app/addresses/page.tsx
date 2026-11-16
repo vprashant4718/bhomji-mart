@@ -19,13 +19,15 @@ export default function AddressesPage() {
   // Address form fields
   const [recipientName, setRecipientName] = useState('');
   const [phone, setPhone] = useState('');
+  const [houseNo, setHouseNo] = useState('');
   const [streetAddress, setStreetAddress] = useState('');
   const [landmark, setLandmark] = useState('');
-  const [pincode, setPincode] = useState('560038');
-  const [city, setCity] = useState('Bengaluru');
-  const [state, setState] = useState('Karnataka');
+  const [pincode, setPincode] = useState('');
+  const [city, setCity] = useState('Jaipur');
+  const [state, setState] = useState('Rajasthan');
   const [label, setLabel] = useState<'Home' | 'Work' | 'Other'>('Home');
   const [isDefault, setIsDefault] = useState(false);
+  const [deliveryInstructions, setDeliveryInstructions] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -60,13 +62,15 @@ export default function AddressesPage() {
     setEditingAddressId(null);
     setRecipientName(user?.name || '');
     setPhone(user?.phone || '');
+    setHouseNo('');
     setStreetAddress('');
     setLandmark('');
-    setPincode('560038');
-    setCity('Bengaluru');
-    setState('Karnataka');
+    setPincode('');
+    setCity('Jaipur');
+    setState('Rajasthan');
     setLabel('Home');
     setIsDefault(addresses.length === 0);
+    setDeliveryInstructions('');
     setFormError(null);
     setPincodeStatus(null);
     setIsModalOpen(true);
@@ -76,6 +80,7 @@ export default function AddressesPage() {
     setEditingAddressId(addr._id);
     setRecipientName(addr.recipientName);
     setPhone(addr.phone);
+    setHouseNo(addr.houseNo || '');
     setStreetAddress(addr.streetAddress);
     setLandmark(addr.landmark || '');
     setPincode(addr.pincode);
@@ -83,6 +88,7 @@ export default function AddressesPage() {
     setState(addr.state);
     setLabel((addr.label as any) || 'Home');
     setIsDefault(addr.isDefault);
+    setDeliveryInstructions(addr.deliveryInstructions || '');
     setFormError(null);
     setPincodeStatus(null);
     setIsModalOpen(true);
@@ -134,13 +140,15 @@ export default function AddressesPage() {
       const payload = {
         recipientName: recipientName.trim(),
         phone: cleanPhone,
+        houseNo: houseNo.trim() || undefined,
         streetAddress: streetAddress.trim(),
-        landmark: landmark.trim(),
+        landmark: landmark.trim() || undefined,
         pincode,
         city: city.trim(),
         state: state.trim(),
         label,
         isDefault,
+        deliveryInstructions: deliveryInstructions.trim() || undefined,
       };
 
       if (editingAddressId) {
@@ -490,7 +498,7 @@ export default function AddressesPage() {
                       setPincode(val);
                       if (val.length === 6) handleVerifyPincode(val);
                     }}
-                    placeholder="560038"
+                    placeholder="302026"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-surface text-on-surface text-xs sm:text-sm border border-surface-container focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest outline-none"
                   />
                   {pincodeStatus && (

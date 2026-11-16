@@ -62,3 +62,27 @@ export const requireAuth = async (
     });
   }
 };
+
+export const optionalAuth = async (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    let token = req.cookies?.token;
+    if (!token && req.headers.authorization?.startsWith('Bearer ')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+    if (token) {
+      const decoded = verifyToken(token);
+      const user = await User.findById(decoded.userId);
+      if (user && user.status !== 'blocked') {
+        req.user = user;
+        req.tokenPayload = decoded;
+      }
+    }
+  } catch {
+    // Ignore error for optional authentication
+  }
+  next();
+};

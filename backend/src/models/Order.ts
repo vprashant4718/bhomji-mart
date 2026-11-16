@@ -25,10 +25,18 @@ export interface IShippingAddressSnapshot {
   recipientName: string;
   phone: string;
   streetAddress: string;
+  houseNo?: string;
+  building?: string;
+  locality?: string;
   landmark?: string;
+  formattedAddress?: string;
   pincode: string;
   city: string;
   state: string;
+  latitude?: number;
+  longitude?: number;
+  accuracy?: number;
+  deliveryInstructions?: string;
 }
 
 export interface IOrder extends Document {
@@ -37,6 +45,8 @@ export interface IOrder extends Document {
   items: IOrderItem[];
   subtotal: number;
   deliveryFee: number;
+  discountAmount?: number;
+  couponCode?: string;
   total: number;
   orderStatus: OrderStatus;
   paymentMethod: PaymentMethod;
@@ -88,10 +98,18 @@ const shippingAddressSnapshotSchema = new Schema<IShippingAddressSnapshot>(
     recipientName: { type: String, required: true },
     phone: { type: String, required: true },
     streetAddress: { type: String, required: true },
+    houseNo: { type: String },
+    building: { type: String },
+    locality: { type: String },
     landmark: { type: String },
+    formattedAddress: { type: String },
     pincode: { type: String, required: true },
     city: { type: String, required: true },
     state: { type: String, required: true },
+    latitude: { type: Number },
+    longitude: { type: Number },
+    accuracy: { type: Number },
+    deliveryInstructions: { type: String },
   },
   { _id: false }
 );
@@ -128,6 +146,16 @@ const orderSchema = new Schema<IOrder>(
       required: true,
       default: 0,
       min: 0,
+    },
+    discountAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    couponCode: {
+      type: String,
+      trim: true,
+      uppercase: true,
     },
     total: {
       type: Number,

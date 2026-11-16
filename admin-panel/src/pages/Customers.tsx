@@ -1,17 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { apiGetAdminCustomers } from '../lib/api';
+import { Pagination } from '../components/common/Pagination';
 
 export const Customers: React.FC = () => {
   const [customers, setCustomers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
-  const fetchCustomers = async () => {
+  // Pagination states
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(15);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const fetchCustomers = async (targetPage = page, targetLimit = limit, targetSearch = search) => {
     try {
       setLoading(true);
-      const res = await apiGetAdminCustomers();
+      const res = await apiGetAdminCustomers({
+        page: targetPage,
+        limit: targetLimit,
+        search: targetSearch || undefined,
+      });
       if (res.success && res.customers) {
         setCustomers(res.customers);
+        if (res.pagination) {
+          setTotalPages(res.pagination.pages);
+          setTotalCount(res.pagination.total);
+          setPage(res.pagination.page);
+        } else {
+          setTotalPages(1);
+          setTotalCount(res.customers.length);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -21,17 +40,28 @@ export const Customers: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchCustomers();
+    fetchCustomers(page, limit, search);
   }, []);
 
-  const filtered = customers.filter((c) => {
-    const q = search.toLowerCase();
-    return (
-      c.name?.toLowerCase().includes(q) ||
-      c.email?.toLowerCase().includes(q) ||
-      c.phone?.includes(q)
-    );
-  });
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setSearch(val);
+    setPage(1);
+    fetchCustomers(1, limit, val);
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
+    fetchCustomers(newPage, limit, search);
+  };
+
+  const handleLimitChange = (newLimit: number) => {
+    setLimit(newLimit);
+    setPage(1);
+    fetchCustomers(1, newLimit, search);
+  };
+
+  const filtered = customers;
 
   const totalSpentAll = customers.reduce((sum, c) => sum + (c.totalSpent || 0), 0);
   const totalOrdersAll = customers.reduce((sum, c) => sum + (c.totalOrders || 0), 0);
@@ -171,12 +201,12 @@ export const Customers: React.FC = () => {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={handleSearchChange}
             placeholder="Search by name, email or phone..."
             className="w-full bg-surface-container-low pl-8 pr-3 py-1.5 rounded-lg text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
-        <span className="text-xs text-on-surface-variant">Showing {filtered.length} customers</span>
+        <span className="text-xs text-on-surface-variant">Showing {totalCount || filtered.length} customers</span>
       </div>
 
       {/* Customers Table */}
@@ -267,6 +297,16 @@ export const Customers: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          totalItems={totalCount}
+          itemsPerPage={limit}
+          onPageChange={handlePageChange}
+          onItemsPerPageChange={handleLimitChange}
+          pageSizeOptions={[10, 15, 25, 50]}
+        />
       </div>
     </div>
   );

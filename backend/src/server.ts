@@ -1,13 +1,17 @@
 import { createApp } from './app.js';
 import { connectDB } from './config/db.js';
 import { ENV } from './config/env.js';
+import { initCatalogSearchMetadata } from './services/catalogSearchInit.js';
 
 const startServer = async () => {
   try {
     // 1. Connect Database
     await connectDB();
 
-    // 2. Initialize App
+    // 2. Initialize Catalog Search Metadata and Synonyms (Idempotent)
+    await initCatalogSearchMetadata();
+
+    // 3. Initialize App
     const app = createApp();
 
     // 3. Listen on Port

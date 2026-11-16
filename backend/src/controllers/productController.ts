@@ -3,6 +3,16 @@ import mongoose from 'mongoose';
 import { Product } from '../models/Product.js';
 import { Category } from '../models/Category.js';
 import { generateSlug } from '../utils/slugify.js';
+import {
+  enrichProductsList,
+  enrichProductWithPromotion,
+  getActiveCampaigns,
+} from '../services/promotionService.js';
+import {
+  executeIntelligentSearch,
+  getFastSearchSuggestions,
+  getTrendingSearches,
+} from '../services/searchService.js';
 
 // Public: Get active products with search, category filtering & pagination
 export const getProducts = async (
@@ -14,6 +24,9 @@ export const getProducts = async (
     const {
       search,
       category,
+      brand,
+      minPrice,
+      maxPrice,
       isPopular,
       inStock,
       sort = 'newest',
@@ -21,36 +34,48 @@ export const getProducts = async (
       limit = '20',
     } = req.query;
 
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const limitNum = Math.min(300, Math.max(1, parseInt(String(limit), 10) || 20));
+
+    // If search term is present, delegate directly to the Intelligent Search Engine
+    if (search && String(search).trim()) {
+      const searchRes = await executeIntelligentSearch({
+        query: String(search),
+        category: category ? String(category) : undefined,
+        brand: brand ? String(brand) : undefined,
+        minPrice: minPrice ? Number(minPrice) : undefined,
+        maxPrice: maxPrice ? Number(maxPrice) : undefined,
+        inStock: inStock === 'true',
+        sort: String(sort || 'relevance'),
+        page: pageNum,
+        limit: limitNum,
+      });
+
+      res.status(200).json({
+        success: true,
+        products: searchRes.products,
+        pagination: searchRes.pagination,
+        correctedQuery: searchRes.correctedQuery,
+        didYouMean: searchRes.didYouMean,
+        availableBrands: searchRes.availableBrands,
+        availableCategories: searchRes.availableCategories,
+        priceRange: searchRes.priceRange,
+      });
+      return;
+    }
+
     const query: Record<string, any> = { isActive: true };
 
-    // Search by text, name, description, unit, and matching categories
-    if (search) {
-      const searchStr = String(search).trim();
-      if (searchStr) {
-        // Escape regex special chars to prevent crashes on punctuation
-        const escaped = searchStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Filter by Brand
+    if (brand) {
+      query.brand = { $regex: new RegExp(`^${String(brand).trim()}$`, 'i') };
+    }
 
-        // Look for matching categories as well
-        const matchingCats = await Category.find({
-          $or: [
-            { name: { $regex: escaped, $options: 'i' } },
-            { slug: { $regex: escaped, $options: 'i' } },
-          ],
-        }).select('_id');
-        const catIds = matchingCats.map((c) => c._id);
-
-        // Multi-word matching: if searching "amul milk" or "milk (1L)", match products containing the terms
-        const words = searchStr.replace(/[^\w\s]/g, ' ').split(/\s+/).filter(Boolean);
-        const wordRegexes = words.map((w) => new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
-
-        query.$or = [
-          { name: { $regex: escaped, $options: 'i' } },
-          { description: { $regex: escaped, $options: 'i' } },
-          { unit: { $regex: escaped, $options: 'i' } },
-          ...(words.length > 1 ? [{ $and: wordRegexes.map((r) => ({ name: r })) }] : []),
-          ...(catIds.length > 0 ? [{ category: { $in: catIds } }] : []),
-        ];
-      }
+    // Filter by Price range
+    if (minPrice || maxPrice) {
+      query.sellingPrice = {};
+      if (minPrice) query.sellingPrice.$gte = Number(minPrice);
+      if (maxPrice) query.sellingPrice.$lte = Number(maxPrice);
     }
 
     // Filter by Category (ID or Slug)
@@ -88,8 +113,6 @@ export const getProducts = async (
     if (sort === 'price-desc') sortCriteria = { sellingPrice: -1 };
     if (sort === 'popular') sortCriteria = { isPopular: -1, createdAt: -1 };
 
-    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 20));
     const skip = (pageNum - 1) * limitNum;
 
     const [products, total] = await Promise.all([
@@ -101,9 +124,11 @@ export const getProducts = async (
       Product.countDocuments(query),
     ]);
 
+    const enrichedProducts = await enrichProductsList(products);
+
     res.status(200).json({
       success: true,
-      products,
+      products: enrichedProducts,
       pagination: {
         total,
         page: pageNum,
@@ -139,9 +164,12 @@ export const getProductByIdOrSlug = async (
       return;
     }
 
+    const campaigns = await getActiveCampaigns();
+    const enrichedProduct = enrichProductWithPromotion(product, campaigns);
+
     res.status(200).json({
       success: true,
-      product,
+      product: enrichedProduct,
     });
   } catch (error) {
     next(error);
@@ -155,7 +183,7 @@ export const getAdminProducts = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { search, category, lowStock, page = '1', limit = '50' } = req.query;
+    const { search, category, status, lowStock, page = '1', limit = '50' } = req.query;
 
     const query: Record<string, any> = {};
 
@@ -167,8 +195,16 @@ export const getAdminProducts = async (
       query.category = category;
     }
 
-    if (lowStock === 'true') {
-      query.stockQuantity = { $lte: 5 };
+    if (status === 'active') {
+      query.isActive = true;
+    } else if (status === 'inactive') {
+      query.isActive = false;
+    }
+
+    if (lowStock === 'true' || lowStock === 'low') {
+      query.stockQuantity = { $lte: 10, $gt: 0 };
+    } else if (lowStock === 'out') {
+      query.stockQuantity = { $lte: 0 };
     }
 
     const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
@@ -345,6 +381,99 @@ export const updateStock = async (
       success: true,
       message: 'Stock updated successfully',
       product,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/products/search
+ * Intelligent product search with typo tolerance, Hindi/Hinglish synonyms & ranking
+ */
+export const searchProducts = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const {
+      q = '',
+      search = '',
+      category,
+      brand,
+      minPrice,
+      maxPrice,
+      inStock,
+      sort = 'relevance',
+      page = '1',
+      limit = '20',
+    } = req.query;
+
+    const queryStr = String(q || search || '').trim();
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 20));
+
+    const result = await executeIntelligentSearch({
+      query: queryStr,
+      category: category ? String(category) : undefined,
+      brand: brand ? String(brand) : undefined,
+      minPrice: minPrice ? Number(minPrice) : undefined,
+      maxPrice: maxPrice ? Number(maxPrice) : undefined,
+      inStock: inStock === 'true',
+      sort: String(sort),
+      page: pageNum,
+      limit: limitNum,
+    });
+
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/products/search/suggestions
+ * Fast dropdown autocomplete and search suggestions
+ */
+export const getSearchSuggestions = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { q = '', query = '', limit = '6' } = req.query;
+    const queryStr = String(q || query || '').trim();
+    const limitNum = Math.min(12, Math.max(1, parseInt(String(limit), 10) || 6));
+
+    const result = await getFastSearchSuggestions(queryStr, limitNum);
+
+    res.status(200).json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * GET /api/products/search/trending
+ * Curated trending grocery searches and category shortcuts
+ */
+export const getTrendingSearchesHandler = async (
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const data = await getTrendingSearches();
+    res.status(200).json({
+      success: true,
+      ...data,
     });
   } catch (error) {
     next(error);
