@@ -1,5 +1,13 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 import { ENV } from './env.js';
+
+// Resolve MongoDB SRV records via public DNS to fix Windows/ISP querySrv ECONNREFUSED
+try {
+  dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
+} catch {
+  // Fallback to system default if restricted
+}
 
 export const connectDB = async (): Promise<void> => {
   try {

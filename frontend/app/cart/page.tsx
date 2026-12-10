@@ -234,9 +234,11 @@ export default function CartPage() {
         {/* Progress Bar Visualization */}
         <div className="w-full md:w-80 flex flex-col gap-1.5">
           <div className="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
-            <span>₹0</span>
+            <span className="font-semibold text-primary">
+              ₹{subtotal.toFixed(0)}
+            </span>
             <span className="text-primary font-bold">
-              {remainingForFree === 0 ? '₹500 Target reached!' : `Target: ₹${freeDeliveryThreshold}`}
+              {remainingForFree === 0 ? `Target: ₹${freeDeliveryThreshold} (Reached!)` : `Target: ₹${freeDeliveryThreshold}`}
             </span>
           </div>
           <div className="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden flex">

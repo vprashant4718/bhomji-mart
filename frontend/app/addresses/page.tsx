@@ -60,7 +60,7 @@ export default function AddressesPage() {
 
   const openAddModal = () => {
     setEditingAddressId(null);
-    setRecipientName(user?.name || '');
+    setRecipientName('');
     setPhone(user?.phone || '');
     setHouseNo('');
     setStreetAddress('');

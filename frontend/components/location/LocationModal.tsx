@@ -52,7 +52,7 @@ export const LocationModal: React.FC = () => {
   const [state, setState] = useState('Rajasthan');
   const [pincode, setPincode] = useState('');
   const [addressLabel, setAddressLabel] = useState<'Home' | 'Work' | 'Other'>('Home');
-  const [recipientName, setRecipientName] = useState(user?.name || '');
+  const [recipientName, setRecipientName] = useState('');
   const [phone, setPhone] = useState(user?.phone || '');
   const [deliveryInstructions, setDeliveryInstructions] = useState('');
 
@@ -99,13 +99,12 @@ export const LocationModal: React.FC = () => {
     }
   }, [isLocationModalOpen, user]);
 
-  // Pre-fill recipient name and phone from authenticated user
+  // Pre-fill phone from authenticated user
   useEffect(() => {
     if (user) {
-      if (!recipientName) setRecipientName(user.name || '');
       if (!phone) setPhone(user.phone || '');
     }
-  }, [user, recipientName, phone]);
+  }, [user, phone]);
 
   // Debounced search for areas / streets / pincodes
   useEffect(() => {

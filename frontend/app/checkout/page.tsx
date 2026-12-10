@@ -26,6 +26,7 @@ export default function CheckoutPage() {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
+  const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
   const [newAddress, setNewAddress] = useState({
     recipientName: '',
     phone: '',
@@ -164,26 +165,63 @@ export default function CheckoutPage() {
     loadAddresses();
   }, [user]);
 
-  // Prefill new address recipient with logged in user
+  // Prefill new address recipient with logged in user (only phone, customer will write their name)
   useEffect(() => {
-    if (user) {
+    if (user && !editingAddressId) {
       setNewAddress((prev) => ({
         ...prev,
-        recipientName: user.name || '',
+        recipientName: '',
         phone: user.phone || '',
       }));
     }
-  }, [user]);
+  }, [user, editingAddressId]);
 
-  const handleCreateAddress = async (e: React.FormEvent) => {
+  const openEditAddress = (addr: Address, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingAddressId(addr._id);
+    setNewAddress({
+      recipientName: addr.recipientName || '',
+      phone: addr.phone || '',
+      houseNo: (addr as any)?.houseNo || '',
+      building: (addr as any)?.building || '',
+      streetAddress: addr.streetAddress || '',
+      locality: (addr as any)?.locality || '',
+      landmark: addr.landmark || '',
+      pincode: addr.pincode || '',
+      city: addr.city || 'Jaipur',
+      state: addr.state || 'Rajasthan',
+      latitude: addr.latitude,
+      longitude: addr.longitude,
+      accuracy: addr.accuracy,
+      formattedAddress: addr.formattedAddress,
+      deliveryInstructions: (addr as any)?.deliveryInstructions || '',
+    });
+    setIsAddingNewAddress(true);
+  };
+
+  const handleSaveAddress = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await api.createAddress(newAddress);
-      if (res.success && res.address) {
-        setAddresses((prev) => [...prev, res.address]);
-        setSelectedAddressId(res.address._id);
-        setIsAddingNewAddress(false);
-        showToast('Delivery address saved successfully!', 'success');
+      if (editingAddressId) {
+        const res = await api.updateAddress(editingAddressId, newAddress);
+        if (res.success && res.address) {
+          setAddresses((prev) =>
+            prev.map((a) => (a._id === editingAddressId ? res.address : a))
+          );
+          setSelectedAddressId(res.address._id);
+          setIsAddingNewAddress(false);
+          setEditingAddressId(null);
+          showToast('Delivery address updated successfully!', 'success');
+        }
+      } else {
+        const res = await api.createAddress(newAddress);
+        if (res.success && res.address) {
+          setAddresses((prev) => [...prev, res.address]);
+          setSelectedAddressId(res.address._id);
+          setIsAddingNewAddress(false);
+          setEditingAddressId(null);
+          showToast('Delivery address saved successfully!', 'success');
+        }
       }
     } catch (err: any) {
       showToast(err.message || 'Failed to save address', 'error');
@@ -477,10 +515,37 @@ export default function CheckoutPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setIsAddingNewAddress(!isAddingNewAddress)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md transition-colors font-bold"
+                onClick={() => {
+                  if (isAddingNewAddress) {
+                    setIsAddingNewAddress(false);
+                    setEditingAddressId(null);
+                  } else {
+                    setEditingAddressId(null);
+                    setNewAddress({
+                      recipientName: '',
+                      phone: user?.phone || '',
+                      houseNo: (location as any)?.houseNo || '',
+                      building: (location as any)?.building || '',
+                      streetAddress: (location as any)?.street || location?.locality || location?.formattedAddress || '',
+                      locality: location?.locality || location?.area || '',
+                      landmark: (location as any)?.landmark || '',
+                      pincode: location?.pincode || '',
+                      city: location?.city || 'Jaipur',
+                      state: location?.state || 'Rajasthan',
+                      latitude: location?.latitude,
+                      longitude: location?.longitude,
+                      accuracy: location?.accuracy,
+                      formattedAddress: location?.formattedAddress,
+                      deliveryInstructions: (location as any)?.deliveryInstructions || '',
+                    });
+                    setIsAddingNewAddress(true);
+                  }
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md transition-colors font-bold cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[18px]">add_circle</span>
+                <span className="material-symbols-outlined text-[18px]">
+                  {isAddingNewAddress ? 'close' : 'add_circle'}
+                </span>
                 <span>{isAddingNewAddress ? 'Select Existing' : '+ Add New Address'}</span>
               </button>
             </div>
@@ -505,13 +570,24 @@ export default function CheckoutPage() {
                           <span className="material-symbols-outlined text-[14px]">home</span>
                           Home
                         </span>
-                        <span
-                          className={`w-5 h-5 rounded-full flex items-center justify-center text-[12px] ${
-                            isSelected ? 'bg-primary text-on-primary' : 'bg-surface-container text-outline'
-                          }`}
-                        >
-                          <span className="material-symbols-outlined text-[14px]">check</span>
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={(e) => openEditAddress(addr, e)}
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                            title="Edit Address"
+                          >
+                            <span className="material-symbols-outlined text-[15px]">edit</span>
+                            <span>Edit</span>
+                          </button>
+                          <span
+                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[12px] ${
+                              isSelected ? 'bg-primary text-on-primary' : 'bg-surface-container text-outline'
+                            }`}
+                          >
+                            <span className="material-symbols-outlined text-[14px]">check</span>
+                          </span>
+                        </div>
                       </div>
                       <p className="font-title-md text-title-md text-on-surface font-bold mt-1">
                         {addr.recipientName}
@@ -538,9 +614,25 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            {/* Expandable Add New Address Form */}
+            {/* Expandable Add / Edit Address Form */}
             {isAddingNewAddress && (
-              <form onSubmit={handleCreateAddress} className="space-y-4 pt-2">
+              <form onSubmit={handleSaveAddress} className="space-y-4 pt-2">
+                <div className="flex items-center justify-between pb-2 border-b border-surface-container-low">
+                  <h3 className="font-title-md text-title-md text-on-surface font-bold">
+                    {editingAddressId ? 'Edit Delivery Address' : 'Add New Delivery Address'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAddingNewAddress(false);
+                      setEditingAddressId(null);
+                    }}
+                    className="p-1 rounded-lg hover:bg-surface-container text-on-surface-variant cursor-pointer"
+                    title="Close form"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">close</span>
+                  </button>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
                   <div>
                     <label className="block font-label-sm text-label-sm text-on-surface font-semibold mb-1">
@@ -642,15 +734,18 @@ export default function CheckoutPage() {
                 <div className="flex items-center gap-space-md pt-2">
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition shadow-sm"
+                    className="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition shadow-sm cursor-pointer"
                   >
-                    Save &amp; Deliver Here
+                    {editingAddressId ? 'Update & Deliver Here' : 'Save & Deliver Here'}
                   </button>
                   {addresses.length > 0 && (
                     <button
                       type="button"
-                      onClick={() => setIsAddingNewAddress(false)}
-                      className="px-4 py-2.5 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md font-medium hover:bg-surface-container-high transition"
+                      onClick={() => {
+                        setIsAddingNewAddress(false);
+                        setEditingAddressId(null);
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md font-medium hover:bg-surface-container-high transition cursor-pointer"
                     >
                       Cancel
                     </button>
