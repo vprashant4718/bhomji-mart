@@ -24,6 +24,8 @@ async function apiRequest<T = any>(
     headers.set('Content-Type', 'application/json');
   }
 
+  headers.set('X-Client-App', 'admin-panel');
+
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }

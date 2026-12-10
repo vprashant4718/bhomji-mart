@@ -258,8 +258,13 @@ export function analyzeSearchQuery(rawQuery: string): QueryAnalysis {
       for (const syn of HINDI_HINGLISH_SYNONYMS[token]) {
         expandedSet.add(syn);
       }
-      if (!suggestedCorrection && HINDI_HINGLISH_SYNONYMS[token][0]) {
-        // e.g. "dhoodh" -> suggest "Milk"
+      const englishDirectWords = new Set([
+        'milk', 'butter', 'bread', 'eggs', 'egg', 'oil', 'sugar', 'salt', 'rice',
+        'tea', 'coffee', 'chips', 'chocolate', 'soap', 'apple', 'banana', 'potato',
+        'onion', 'tomato', 'water', 'juice', 'biscuit', 'noodles', 'flour', 'pulses',
+      ]);
+      if (!suggestedCorrection && !englishDirectWords.has(token) && HINDI_HINGLISH_SYNONYMS[token][0]) {
+        // e.g. "dhoodh" -> suggest "Milk" (never auto-correct valid English words like "milk" -> "Doodh")
         const primary = HINDI_HINGLISH_SYNONYMS[token][0];
         suggestedCorrection = primary.charAt(0).toUpperCase() + primary.slice(1);
       }

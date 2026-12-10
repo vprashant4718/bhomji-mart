@@ -321,8 +321,10 @@ export default function OrdersHistoryPage() {
                             <span className="material-symbols-outlined text-[15px] text-secondary">
                               location_on
                             </span>
-                            Delivering to: {order.shippingAddress?.streetAddress || 'Saved Address'},{' '}
-                            {order.shippingAddress?.pincode}
+                            Delivering to: {order.shippingAddress?.streetAddress || 'Saved Address'}
+                            {order.shippingAddress?.pincode &&
+                              !order.shippingAddress?.streetAddress?.includes(order.shippingAddress.pincode) &&
+                              `, ${order.shippingAddress.pincode}`}
                           </span>
                         </div>
                       </div>

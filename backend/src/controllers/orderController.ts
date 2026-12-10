@@ -480,7 +480,12 @@ export const getAdminOrders = async (
     }
 
     if (search) {
-      query.orderNumber = { $regex: String(search), $options: 'i' };
+      const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      query.$or = [
+        { orderNumber: { $regex: escaped, $options: 'i' } },
+        { 'shippingAddress.fullName': { $regex: escaped, $options: 'i' } },
+        { 'shippingAddress.phone': { $regex: escaped, $options: 'i' } },
+      ];
     }
 
     const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
