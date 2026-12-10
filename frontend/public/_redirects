@@ -1,0 +1,4 @@
+# Render Static Site Rewrites for Dynamic Client-Side Routes
+/orders/*    /orders/tracking.html   200
+/products/*  /products/preview.html  200
+
