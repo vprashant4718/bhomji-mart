@@ -39,7 +39,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const refreshUser = useCallback(async () => {
     try {
-      const res = await api.getMe();
+      const res = await api.getSession();
       if (res.success && res.user) {
         setUser(res.user);
       } else {

@@ -41,12 +41,15 @@ export const verifyRefreshToken = (token: string): TokenPayload => {
 export const sendAuthCookies = (
   res: Response,
   accessToken: string,
-  refreshToken?: string
+  refreshToken?: string,
+  isAdminClient = false
 ): void => {
   const isProd = ENV.NODE_ENV === 'production';
+  const accessCookieName = isAdminClient ? 'admin_token' : 'token';
+  const refreshCookieName = isAdminClient ? 'admin_refreshToken' : 'refreshToken';
 
   // Access Token Cookie (1 hour)
-  res.cookie('token', accessToken, {
+  res.cookie(accessCookieName, accessToken, {
     httpOnly: true,
     secure: isProd,
     sameSite: isProd ? 'none' : 'lax',
@@ -56,7 +59,7 @@ export const sendAuthCookies = (
 
   // Refresh Token Cookie (30 days)
   if (refreshToken) {
-    res.cookie('refreshToken', refreshToken, {
+    res.cookie(refreshCookieName, refreshToken, {
       httpOnly: true,
       secure: isProd,
       sameSite: isProd ? 'none' : 'lax',
@@ -69,8 +72,10 @@ export const sendAuthCookies = (
 /**
  * Clears both access token and refresh token cookies
  */
-export const clearAuthCookies = (res: Response): void => {
+export const clearAuthCookies = (res: Response, isAdminClient = false): void => {
   const isProd = ENV.NODE_ENV === 'production';
+  const accessCookieName = isAdminClient ? 'admin_token' : 'token';
+  const refreshCookieName = isAdminClient ? 'admin_refreshToken' : 'refreshToken';
 
   const cookieOptions = {
     httpOnly: true,
@@ -81,8 +86,8 @@ export const clearAuthCookies = (res: Response): void => {
     path: '/',
   };
 
-  res.cookie('token', '', cookieOptions);
-  res.cookie('refreshToken', '', cookieOptions);
+  res.cookie(accessCookieName, '', cookieOptions);
+  res.cookie(refreshCookieName, '', cookieOptions);
 };
 
 // Backward-compatible aliases

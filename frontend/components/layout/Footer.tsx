@@ -112,7 +112,7 @@ export const Footer: React.FC = () => {
             </div>
             <ul className="space-y-2 pt-1 text-xs text-on-surface-variant">
               <li>
-                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/products?category=fruits-vegetables">
+                <Link className="hover:text-primary transition-all duration-150 hover:translate-x-1 inline-block" href="/products?category=fresh-vegetables">
                   Fresh Vegetables &amp; Fruits
                 </Link>
               </li>

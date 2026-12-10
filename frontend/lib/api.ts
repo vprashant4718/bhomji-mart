@@ -188,6 +188,11 @@ export const api = {
       method: 'POST',
     }),
 
+  getSession: () =>
+    request<{ success: boolean; user: any }>('/auth/session', {
+      method: 'GET',
+    }),
+
   getMe: () =>
     request<{ success: boolean; user: any }>('/auth/me', {
       method: 'GET',

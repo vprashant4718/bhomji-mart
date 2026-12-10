@@ -67,7 +67,7 @@ const SearchBarInner: React.FC<SearchBarProps> = ({
   ]);
   const [popularCategories, setPopularCategories] = useState<{ name: string; slug: string; icon?: string }[]>([
     { name: 'Dairy & Eggs', slug: 'dairy-bread-eggs', icon: 'egg_alt' },
-    { name: 'Fresh Veggies', slug: 'fruits-vegetables', icon: 'nutrition' },
+    { name: 'Fresh Veggies', slug: 'fresh-vegetables', icon: 'nutrition' },
     { name: 'Atta & Dals', slug: 'atta-rice-dals', icon: 'grain' },
     { name: 'Snacks & Munchies', slug: 'snacks-munchies', icon: 'cookie' },
   ]);
@@ -173,9 +173,7 @@ const SearchBarInner: React.FC<SearchBarProps> = ({
 
   // Sync with URL parameter
   useEffect(() => {
-    if (currentSearchParam) {
-      setQuery(currentSearchParam);
-    }
+    setQuery(currentSearchParam || '');
   }, [currentSearchParam]);
 
   // Click outside to close
@@ -296,7 +294,7 @@ const SearchBarInner: React.FC<SearchBarProps> = ({
           {/* Text Input */}
           <input
             ref={inputRef}
-            type="search"
+            type="text"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

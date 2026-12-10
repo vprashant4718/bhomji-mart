@@ -957,7 +957,10 @@ export default function CheckoutPage() {
             <div className="flex items-center justify-between pb-space-sm border-b border-surface-container-low">
               <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold">Order Summary</h2>
               <span className="px-2.5 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface font-bold">
-                {items.length} items
+                {(() => {
+                  const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
+                  return `${totalUnits} ${totalUnits === 1 ? 'item' : 'items'}`;
+                })()}
               </span>
             </div>
 

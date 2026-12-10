@@ -25,6 +25,10 @@ export default function CartPage() {
 
   const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState(500);
   const [deliveryCharge, setDeliveryCharge] = useState(25);
+  const [couponCode, setCouponCode] = useState('');
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number } | null>(null);
 
   useEffect(() => {
     if (location?.pincode) {
@@ -50,9 +54,47 @@ export default function CartPage() {
 
   const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : deliveryCharge;
   const packagingFee = 0;
-  const total = subtotal + deliveryFee;
+  const couponDiscount = appliedCoupon ? appliedCoupon.discountAmount : 0;
+  const total = Math.max(0, subtotal - couponDiscount + deliveryFee);
   const remainingForFree = Math.max(0, freeDeliveryThreshold - subtotal);
   const progressPercent = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
+
+  const handleApplyCoupon = async () => {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) {
+      setCouponError('Please enter a coupon code');
+      return;
+    }
+    setIsApplyingCoupon(true);
+    setCouponError(null);
+    try {
+      const res = await api.validateCoupon(code, subtotal);
+      if (res.success && res.coupon) {
+        setAppliedCoupon({
+          code: res.coupon.code,
+          discountAmount: res.discountAmount || 0,
+        });
+        try {
+          sessionStorage.setItem('bm_applied_coupon', res.coupon.code);
+        } catch {}
+      } else {
+        setCouponError(res.message || 'Invalid coupon code');
+      }
+    } catch (err: any) {
+      setCouponError(err.message || 'Failed to apply coupon');
+    } finally {
+      setIsApplyingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode('');
+    setCouponError(null);
+    try {
+      sessionStorage.removeItem('bm_applied_coupon');
+    } catch {}
+  };
 
   const handleCheckPincode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -415,7 +457,7 @@ export default function CartPage() {
             <div className="flex items-center justify-between pb-space-sm border-b border-surface-container-low">
               <h2 className="font-headline-sm text-headline-sm text-primary font-bold">Order Summary</h2>
               <span className="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low px-2 py-0.5 rounded-full font-semibold">
-                {itemCount} items
+                {itemCount} {itemCount === 1 ? 'item' : 'items'}
               </span>
             </div>
 
@@ -449,6 +491,51 @@ export default function CartPage() {
                   FREE
                 </span>
               </div>
+            </div>
+
+            {/* Promo Code Input */}
+            <div className="bg-surface-container-low/70 p-3 rounded-xl border border-surface-container flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="font-label-md text-xs font-bold text-on-surface flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-primary text-[16px]">local_offer</span>
+                  Apply Promo Code
+                </span>
+                {appliedCoupon && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className="text-[11px] font-bold text-error hover:underline cursor-pointer"
+                  >
+                    Remove ({appliedCoupon.code})
+                  </button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                  placeholder="e.g. FRESH20 or WELCOME50"
+                  disabled={!!appliedCoupon}
+                  className="flex-1 bg-surface-container-lowest border border-outline-variant/40 rounded-lg px-3 py-1.5 text-xs font-semibold text-on-surface outline-none focus:ring-2 focus:ring-primary/30 uppercase"
+                />
+                <button
+                  type="button"
+                  disabled={isApplyingCoupon || !couponCode.trim() || !!appliedCoupon}
+                  onClick={handleApplyCoupon}
+                  className="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-xs font-bold disabled:opacity-40 cursor-pointer transition-colors"
+                >
+                  {isApplyingCoupon ? '...' : appliedCoupon ? 'APPLIED' : 'APPLY'}
+                </button>
+              </div>
+              {couponError && (
+                <p className="text-[11px] text-error font-medium">{couponError}</p>
+              )}
+              {appliedCoupon && (
+                <p className="text-[11px] text-secondary font-bold">
+                  Coupon {appliedCoupon.code} applied! You save ₹{appliedCoupon.discountAmount.toFixed(0)}.
+                </p>
+              )}
             </div>
 
             {/* Total Bill Callout */}

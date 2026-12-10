@@ -159,6 +159,14 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
     fetchOrders(1, limit, activeStatus, search);
   }, [activeStatus]);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPage(1);
+      fetchOrders(1, limit, activeStatus, search);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setPage(1);
