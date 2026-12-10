@@ -595,7 +595,11 @@ export const Discounts: React.FC = () => {
                       />
                       <div className="w-8 h-4 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-secondary"></div>
                       <span className="ml-1.5 text-[10px] font-semibold text-on-surface-variant">
-                        {promo.isActive ? 'Active' : 'Paused'}
+                        {promo.endDate && new Date(promo.endDate) < new Date()
+                          ? 'Expired'
+                          : promo.isActive
+                          ? 'Active'
+                          : 'Paused'}
                       </span>
                     </label>
                   </div>

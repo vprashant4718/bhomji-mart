@@ -10,7 +10,7 @@ import {
   deleteAccount,
 } from '../controllers/authController.js';
 import { requestOtp, verifyOtp } from '../controllers/otpController.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, optionalAuth } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validate.js';
 import {
   registerSchema,
@@ -33,6 +33,20 @@ router.post('/register', authLimiter, validateRequest(registerSchema), register)
 router.post('/login', authLimiter, validateRequest(loginSchema), login);
 router.post('/refresh-token', refreshSession);
 router.post('/logout', logout);
+router.get('/session', optionalAuth, (req, res) => {
+  res.status(200).json({
+    success: true,
+    user: req.user
+      ? {
+          id: req.user._id,
+          name: req.user.name,
+          email: req.user.email,
+          phone: req.user.phone,
+          role: req.user.role,
+        }
+      : null,
+  });
+});
 router.get('/me', requireAuth, getMe);
 router.put('/profile', requireAuth, validateRequest(updateProfileSchema), updateProfile);
 router.put('/change-password', requireAuth, changePassword);

@@ -52,7 +52,8 @@ export const register = async (req: Request, res: Response, next: NextFunction):
     user.refreshToken = refreshToken;
     await user.save();
 
-    sendAuthCookies(res, token, refreshToken);
+    const isAdminClient = req.headers['x-client-app'] === 'admin-panel' || user.role === 'admin';
+    sendAuthCookies(res, token, refreshToken, isAdminClient);
 
     res.status(201).json({
       success: true,
@@ -120,7 +121,8 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
     user.refreshToken = refreshToken;
     await user.save();
 
-    sendAuthCookies(res, token, refreshToken);
+    const isAdminClient = req.headers['x-client-app'] === 'admin-panel' || user.role === 'admin';
+    sendAuthCookies(res, token, refreshToken, isAdminClient);
 
     res.status(200).json({
       success: true,
@@ -226,8 +228,11 @@ export const refreshSession = async (req: Request, res: Response): Promise<void>
 };
 
 export const logout = async (req: Request, res: Response): Promise<void> => {
+  const isAdminClient = req.headers['x-client-app'] === 'admin-panel';
   try {
-    const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
+    const refreshToken =
+      (isAdminClient ? req.cookies?.admin_refreshToken : req.cookies?.refreshToken) ||
+      req.body?.refreshToken;
     if (refreshToken) {
       try {
         const decoded = verifyRefreshToken(refreshToken);
@@ -240,7 +245,7 @@ export const logout = async (req: Request, res: Response): Promise<void> => {
     // ignore
   }
 
-  clearAuthCookies(res);
+  clearAuthCookies(res, isAdminClient);
   res.status(200).json({
     success: true,
     message: 'Logged out successfully',

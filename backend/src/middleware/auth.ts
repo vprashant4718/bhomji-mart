@@ -18,11 +18,15 @@ export const requireAuth = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    let token = req.cookies?.token;
-
-    // Support Authorization Bearer header as fallback
-    if (!token && req.headers.authorization?.startsWith('Bearer ')) {
+    // Prioritize explicit Authorization Bearer header so isolated client apps (e.g. Admin Panel)
+    // do not get overridden by shared localhost customer cookies
+    let token: string | undefined;
+    if (req.headers.authorization?.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1];
+    } else if (req.headers['x-client-app'] === 'admin-panel') {
+      token = req.cookies?.admin_token;
+    } else {
+      token = req.cookies?.token;
     }
 
     if (!token) {
@@ -69,9 +73,13 @@ export const optionalAuth = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    let token = req.cookies?.token;
-    if (!token && req.headers.authorization?.startsWith('Bearer ')) {
+    let token: string | undefined;
+    if (req.headers.authorization?.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1];
+    } else if (req.headers['x-client-app'] === 'admin-panel') {
+      token = req.cookies?.admin_token;
+    } else {
+      token = req.cookies?.token;
     }
     if (token) {
       const decoded = verifyToken(token);

@@ -262,7 +262,7 @@ export const Payments: React.FC = () => {
             </div>
           </div>
           <span className="text-[10px] text-on-surface-variant mt-1.5">
-            {payments.length} total entries
+            {totalCount} total entries
           </span>
         </div>
       </div>
