@@ -7,6 +7,7 @@ import {
 } from '../lib/api';
 import type { AdminTab } from '../components/AdminLayout';
 import { OrderDetailModal } from './OrderDetailModal';
+import { connectAdminSocket } from '../lib/socket';
 
 interface DashboardProps {
   onNavigate: (tab: AdminTab, params?: any) => void;
@@ -89,6 +90,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
 
   useEffect(() => {
     fetchStats();
+
+    const socket = connectAdminSocket();
+    const handleLiveRefresh = () => {
+      fetchStats(true);
+    };
+    socket.on('order:new', handleLiveRefresh);
+    socket.on('order:updated', handleLiveRefresh);
+    socket.on('payment:captured', handleLiveRefresh);
+
+    return () => {
+      socket.off('order:new', handleLiveRefresh);
+      socket.off('order:updated', handleLiveRefresh);
+      socket.off('payment:captured', handleLiveRefresh);
+    };
   }, []);
 
   const handleAdvanceStatus = async (

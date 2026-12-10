@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
+import { connectCustomerSocket } from '../../lib/socket';
 import { NotificationItem } from '../../lib/types';
 import { AccountPageLayout } from '../../components/account/AccountPageLayout';
 
@@ -56,6 +57,26 @@ export default function NotificationsPage() {
       loadNotifications(page, limit, activeTab);
     }
   }, [user, page, limit, activeTab]);
+
+  // Real-time incoming notifications
+  useEffect(() => {
+    if (!user) return;
+    const socket = connectCustomerSocket();
+
+    const handleNewNotification = (payload: any) => {
+      const notif = payload?.notification;
+      if (!notif) return;
+      setUnreadCount((c) => c + 1);
+      if (page === 1) {
+        setNotifications((prev) => [notif, ...prev.filter((n) => n._id !== notif._id)]);
+      }
+    };
+
+    socket.on('notification:new', handleNewNotification);
+    return () => {
+      socket.off('notification:new', handleNewNotification);
+    };
+  }, [user, page]);
 
   const handleTabChange = (newTab: 'all' | 'unread') => {
     setActiveTab(newTab);

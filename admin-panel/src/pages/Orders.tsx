@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiGetAdminOrders, apiUpdateOrderStatus } from '../lib/api';
 import { OrderDetailModal } from './OrderDetailModal';
 import { Pagination } from '../components/common/Pagination';
+import { connectAdminSocket } from '../lib/socket';
 
 interface OrdersProps {
   initialOrderId?: string;
@@ -166,6 +167,24 @@ export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
     }, 300);
     return () => clearTimeout(timer);
   }, [search]);
+
+  // Real-time silent sync on new orders / status / payment updates
+  useEffect(() => {
+    const socket = connectAdminSocket();
+    const handleLiveOrderSync = () => {
+      fetchOrders(page, limit, activeStatus, search, true);
+    };
+
+    socket.on('order:new', handleLiveOrderSync);
+    socket.on('order:updated', handleLiveOrderSync);
+    socket.on('payment:captured', handleLiveOrderSync);
+
+    return () => {
+      socket.off('order:new', handleLiveOrderSync);
+      socket.off('order:updated', handleLiveOrderSync);
+      socket.off('payment:captured', handleLiveOrderSync);
+    };
+  }, [page, limit, activeStatus, search]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

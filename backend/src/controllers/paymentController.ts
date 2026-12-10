@@ -20,6 +20,7 @@ import {
   validateRazorpayConfig,
 } from '../services/razorpayService.js';
 import { ENV } from '../config/env.js';
+import { emitToAdmins, emitToUser } from '../services/socketService.js';
 
 /**
  * Strips any sensitive fields before storing Razorpay payment metadata.
@@ -89,17 +90,18 @@ export const finalizeCapturedPayment = async (
       type: 'NEW_ORDER',
     });
     if (!existingAdminNotif) {
-      await Notification.create({
+      const adminNotif = await Notification.create({
         type: 'NEW_ORDER',
         title: 'New Paid Order Received',
         message: `Order #${order.orderNumber} paid ₹${order.total} via Razorpay (${payment.method || 'Online'})`,
         referenceId: order._id.toString(),
         isRead: false,
       });
+      emitToAdmins('notification:new', { notification: adminNotif });
     }
 
     if (order.customer) {
-      await Notification.create({
+      const custNotif = await Notification.create({
         recipient: order.customer,
         type: 'ORDER_STATUS',
         title: `Payment Confirmed for #${order.orderNumber}`,
@@ -107,7 +109,43 @@ export const finalizeCapturedPayment = async (
         referenceId: order._id.toString(),
         isRead: false,
       });
+      emitToUser(order.customer.toString(), 'payment:confirmed', {
+        orderId: order._id.toString(),
+        orderNumber: order.orderNumber,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+        payment: {
+          status: payment.status,
+          method: payment.method,
+          razorpayOrderId: payment.razorpayOrderId,
+          razorpayPaymentId: payment.razorpayPaymentId,
+          paidAt: payment.paidAt,
+        },
+      });
+      emitToUser(order.customer.toString(), 'order:status_updated', {
+        orderId: order._id.toString(),
+        orderNumber: order.orderNumber,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+      });
+      emitToUser(order.customer.toString(), 'notification:new', { notification: custNotif });
     }
+
+    emitToAdmins('order:new', {
+      orderId: order._id.toString(),
+      orderNumber: order.orderNumber,
+      total: order.total,
+      paymentMethod: order.paymentMethod,
+      orderStatus: order.orderStatus,
+      paymentStatus: order.paymentStatus,
+    });
+    emitToAdmins('payment:captured', {
+      orderId: order._id.toString(),
+      orderNumber: order.orderNumber,
+      amount: payment.amount,
+      method: payment.method,
+      razorpayPaymentId: payment.razorpayPaymentId,
+    });
   }
 
   return { order, payment, newlyCaptured: !alreadyCaptured };

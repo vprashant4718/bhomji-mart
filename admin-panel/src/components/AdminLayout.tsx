@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { NotificationDrawer } from './NotificationDrawer';
 import { apiGetNotifications } from '../lib/api';
+import { connectAdminSocket, disconnectAdminSocket } from '../lib/socket';
 
 export type AdminTab =
   | 'dashboard'
@@ -35,6 +36,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
+  const [liveAlert, setLiveAlert] = useState<{ title: string; subtitle: string } | null>(null);
 
   useEffect(() => {
     apiGetNotifications()
@@ -46,6 +48,38 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       })
       .catch(() => {});
   }, [isDrawerOpen]);
+
+  // Connect Socket.IO when admin is authenticated
+  useEffect(() => {
+    if (!user) {
+      disconnectAdminSocket();
+      return;
+    }
+
+    const socket = connectAdminSocket();
+
+    const handleNewNotification = () => {
+      setUnreadCount((c) => c + 1);
+    };
+
+    const handleNewOrder = (payload: any) => {
+      setLiveAlert({
+        title: `New Order #${payload?.orderNumber || ''}`,
+        subtitle: `₹${payload?.total || ''} • ${payload?.paymentMethod || 'Order'}`,
+      });
+      setTimeout(() => {
+        setLiveAlert(null);
+      }, 5000);
+    };
+
+    socket.on('notification:new', handleNewNotification);
+    socket.on('order:new', handleNewOrder);
+
+    return () => {
+      socket.off('notification:new', handleNewNotification);
+      socket.off('order:new', handleNewOrder);
+    };
+  }, [user]);
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: 'grid_view' },
@@ -310,6 +344,36 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Real-time New Order Alert */}
+      {liveAlert && (
+        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-primary text-on-primary shadow-2xl border border-primary-container animate-in fade-in slide-in-from-bottom-3">
+          <div className="w-8 h-8 rounded-xl bg-secondary text-on-secondary flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[18px]">notifications_active</span>
+          </div>
+          <div>
+            <div className="text-xs font-extrabold">{liveAlert.title}</div>
+            <div className="text-[11px] text-on-primary-container">{liveAlert.subtitle}</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setLiveAlert(null);
+              onNavigate('orders');
+            }}
+            className="ml-2 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold cursor-pointer"
+          >
+            View
+          </button>
+          <button
+            type="button"
+            onClick={() => setLiveAlert(null)}
+            className="text-on-primary/80 hover:text-on-primary cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[16px]">close</span>
+          </button>
         </div>
       )}
     </div>

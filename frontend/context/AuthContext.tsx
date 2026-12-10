@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User } from '../lib/types';
 import { api } from '../lib/api';
+import { connectCustomerSocket, disconnectCustomerSocket } from '../lib/socket';
 import { useToast } from './ToastContext';
 import { LogoutConfirmModal } from '../components/auth/LogoutConfirmModal';
 
@@ -55,6 +56,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     refreshUser();
   }, [refreshUser]);
+
+  useEffect(() => {
+    if (user) {
+      connectCustomerSocket();
+    } else {
+      disconnectCustomerSocket();
+    }
+  }, [user]);
 
   const openAuthModal = (tab: 'login' | 'register' = 'login') => {
     setAuthModalTab(tab);
@@ -155,6 +164,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       setUser(null);
+      disconnectCustomerSocket();
       setIsLogoutModalOpen(false);
       setIsLoggingOut(false);
 

@@ -13,6 +13,7 @@ import {
   restoreProductStock,
 } from '../services/orderService.js';
 import { createRazorpayOrder, validateRazorpayConfig } from '../services/razorpayService.js';
+import { emitToAdmins, emitToUser } from '../services/socketService.js';
 
 // Public: Validate delivery pincode
 export const validatePincode = async (
@@ -301,13 +302,23 @@ export const createOrder = async (
       });
 
       // Notify Admin immediately for COD orders
-      await Notification.create({
+      const adminNotif = await Notification.create({
         type: 'NEW_ORDER',
         title: 'New Order Received',
         message: `Order #${orderNumber} placed for ₹${total} (COD)`,
         referenceId: order._id.toString(),
         isRead: false,
       });
+
+      emitToAdmins('order:new', {
+        orderId: order._id.toString(),
+        orderNumber,
+        total,
+        paymentMethod,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+      });
+      emitToAdmins('notification:new', { notification: adminNotif });
     }
 
     res.status(201).json({
@@ -467,13 +478,28 @@ export const cancelCustomerOrder = async (
     order.cancelReason = reason || 'Cancelled by customer';
     await order.save();
 
-    await Notification.create({
+    const cancelNotif = await Notification.create({
       recipient: req.user?._id,
       type: 'ORDER_CANCELLED',
       title: `Order #${order.orderNumber} Cancelled`,
       message: `Your grocery order #${order.orderNumber} has been successfully cancelled.`,
       referenceId: order._id.toString(),
       isRead: false,
+    });
+
+    emitToUser(req.user?._id?.toString(), 'order:status_updated', {
+      orderId: order._id.toString(),
+      orderNumber: order.orderNumber,
+      orderStatus: order.orderStatus,
+      paymentStatus: order.paymentStatus,
+      cancelReason: order.cancelReason,
+    });
+    emitToUser(req.user?._id?.toString(), 'notification:new', { notification: cancelNotif });
+    emitToAdmins('order:updated', {
+      orderId: order._id.toString(),
+      orderNumber: order.orderNumber,
+      orderStatus: order.orderStatus,
+      paymentStatus: order.paymentStatus,
     });
 
     res.status(200).json({
@@ -635,15 +661,31 @@ export const updateOrderStatus = async (
     await order.save();
 
     if (order.customer) {
-      await Notification.create({
+      const custNotif = await Notification.create({
         recipient: order.customer,
         type: orderStatus === 'Cancelled' ? 'ORDER_CANCELLED' : 'ORDER_STATUS',
         title: `Order #${order.orderNumber} ${orderStatus}`,
-        message: `Your grocery order #${order.orderNumber} is now "${orderStatus}".`,
+        message: `Your Bhomji Mart order #${order.orderNumber} is now "${orderStatus}".`,
         referenceId: order._id.toString(),
         isRead: false,
       });
+
+      emitToUser(order.customer.toString(), 'order:status_updated', {
+        orderId: order._id.toString(),
+        orderNumber: order.orderNumber,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+        cancelReason: order.cancelReason,
+      });
+      emitToUser(order.customer.toString(), 'notification:new', { notification: custNotif });
     }
+
+    emitToAdmins('order:updated', {
+      orderId: order._id.toString(),
+      orderNumber: order.orderNumber,
+      orderStatus: order.orderStatus,
+      paymentStatus: order.paymentStatus,
+    });
 
     res.status(200).json({
       success: true,

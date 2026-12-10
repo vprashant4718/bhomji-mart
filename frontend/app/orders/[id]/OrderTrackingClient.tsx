@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { api } from '../../../lib/api';
 import { loadRazorpayScript } from '../../../lib/razorpay';
+import { connectCustomerSocket } from '../../../lib/socket';
 import { Order } from '../../../lib/types';
 import { useToast } from '../../../context/ToastContext';
 import { useCart } from '../../../context/CartContext';
@@ -117,6 +118,54 @@ function OrderTrackingContent() {
       loadOrder();
     }
   }, [id, user, isAuthLoading, router]);
+
+  // Real-time live order & payment status updates via Socket.IO
+  useEffect(() => {
+    if (!user || !id) return;
+    const socket = connectCustomerSocket();
+
+    const handleStatusUpdate = (payload: any) => {
+      if (payload?.orderId !== id) return;
+      setOrder((prev) =>
+        prev
+          ? {
+              ...prev,
+              orderStatus: payload.orderStatus || prev.orderStatus,
+              paymentStatus: payload.paymentStatus || prev.paymentStatus,
+              cancelReason: payload.cancelReason ?? prev.cancelReason,
+            }
+          : prev
+      );
+      if (payload.orderStatus) {
+        showToast(`Order #${payload.orderNumber || ''} is now ${payload.orderStatus}`, 'info');
+      }
+    };
+
+    const handlePaymentConfirmed = (payload: any) => {
+      if (payload?.orderId !== id) return;
+      setOrder((prev) =>
+        prev
+          ? {
+              ...prev,
+              orderStatus: payload.orderStatus || prev.orderStatus,
+              paymentStatus: payload.paymentStatus || 'Paid',
+            }
+          : prev
+      );
+      if (payload.payment) {
+        setPayment(payload.payment);
+      }
+      showToast(`Payment confirmed for Order #${payload.orderNumber || ''}!`, 'success');
+    };
+
+    socket.on('order:status_updated', handleStatusUpdate);
+    socket.on('payment:confirmed', handlePaymentConfirmed);
+
+    return () => {
+      socket.off('order:status_updated', handleStatusUpdate);
+      socket.off('payment:confirmed', handlePaymentConfirmed);
+    };
+  }, [id, user, showToast]);
 
   const handleRetryPayment = async () => {
     if (!order) return;
