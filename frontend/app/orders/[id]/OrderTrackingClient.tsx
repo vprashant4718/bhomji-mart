@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { api } from '../../../lib/api';
+import { loadRazorpayScript } from '../../../lib/razorpay';
 import { Order } from '../../../lib/types';
 import { useToast } from '../../../context/ToastContext';
 import { useCart } from '../../../context/CartContext';
@@ -22,15 +23,21 @@ function OrderTrackingContent() {
   const params = useParams();
   const searchParams = useSearchParams();
 
-  // Extract ID from params, fallback rewrite pathname, or query string
+  // Extract ID from query string (?id=...) first (for static export /orders/tracking?id=...), or fallback to route param
   const rawParamId = params?.id as string;
   const pathId = typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '';
-  const id = (rawParamId && rawParamId !== 'tracking' && rawParamId !== 'latest' ? rawParamId : pathId) || searchParams.get('id') || '';
+  const id =
+    searchParams.get('id') ||
+    (rawParamId && rawParamId !== 'tracking' && rawParamId !== 'latest' ? rawParamId : '') ||
+    (pathId && pathId !== 'tracking' && pathId !== 'latest' ? pathId : '');
   const isJustPlaced = searchParams.get('success') === 'true';
 
   const { user, isLoading: isAuthLoading } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
+  const [payment, setPayment] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRetryingPayment, setIsRetryingPayment] = useState(false);
+  const [isCheckingPayment, setIsCheckingPayment] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
 
@@ -84,7 +91,7 @@ function OrderTrackingContent() {
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      router.replace(`/login?redirect=${encodeURIComponent(`/orders/${id}`)}`);
+      router.replace(`/login?redirect=${encodeURIComponent(`/orders/tracking?id=${id}`)}`);
       return;
     }
 
@@ -95,6 +102,7 @@ function OrderTrackingContent() {
         const res = await api.getOrderById(id);
         if (res.success && res.order) {
           setOrder(res.order);
+          setPayment(res.payment || null);
         } else {
           setError('Order not found');
         }
@@ -109,6 +117,106 @@ function OrderTrackingContent() {
       loadOrder();
     }
   }, [id, user, isAuthLoading, router]);
+
+  const handleRetryPayment = async () => {
+    if (!order) return;
+    setIsRetryingPayment(true);
+    try {
+      const sdkLoaded = await loadRazorpayScript();
+      if (!sdkLoaded || typeof window === 'undefined' || !(window as any).Razorpay) {
+        throw new Error('Unable to load Razorpay Checkout SDK.');
+      }
+
+      const res = await api.createRazorpayOrder(order._id);
+      if (res.alreadyPaid) {
+        setOrder(res.order);
+        showToast('Payment was already completed and confirmed!', 'success');
+        return;
+      }
+      if (!res.success || !res.razorpay) {
+        throw new Error(res.message || 'Unable to initialize Razorpay payment.');
+      }
+
+      const rzp = new (window as any).Razorpay({
+        key: res.razorpay.keyId,
+        amount: res.razorpay.amount,
+        currency: res.razorpay.currency || 'INR',
+        name: 'Bhomji Mart',
+        description: `Order #${order.orderNumber}`,
+        order_id: res.razorpay.orderId,
+        prefill: {
+          name: user?.name,
+          email: user?.email,
+          contact: user?.phone,
+        },
+        theme: { color: '#003b1b' },
+        handler: async (response: any) => {
+          try {
+            const verifyRes = await api.verifyRazorpayPayment({
+              orderId: order._id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            if (verifyRes.success && verifyRes.order) {
+              setOrder(verifyRes.order);
+              if (verifyRes.payment) setPayment(verifyRes.payment);
+              showToast('Payment verified and order confirmed!', 'success');
+            }
+          } catch (err: any) {
+            showToast(err.message || 'Payment verification failed', 'error');
+          } finally {
+            setIsRetryingPayment(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsRetryingPayment(false);
+            showToast('Payment window closed.', 'info');
+          },
+        },
+      });
+
+      rzp.on('payment.failed', async (failResp: any) => {
+        setIsRetryingPayment(false);
+        const reason = failResp?.error?.description || 'Payment failed at gateway';
+        showToast(`Payment failed: ${reason}`, 'error');
+        await api
+          .markPaymentFailed({
+            orderId: order._id,
+            razorpayPaymentId: failResp?.error?.metadata?.payment_id,
+            reason,
+          })
+          .catch(() => {});
+      });
+
+      rzp.open();
+    } catch (err: any) {
+      setIsRetryingPayment(false);
+      showToast(err.message || 'Failed to launch Razorpay Checkout', 'error');
+    }
+  };
+
+  const handleCheckPaymentStatus = async () => {
+    if (!order) return;
+    setIsCheckingPayment(true);
+    try {
+      const res = await api.reconcilePaymentStatus(order._id);
+      if (res.success) {
+        if (res.order) setOrder((prev) => (prev ? { ...prev, ...res.order } : prev));
+        if (res.payment) setPayment(res.payment);
+        if (res.order?.paymentStatus === 'Paid') {
+          showToast('Payment verified and order confirmed!', 'success');
+        } else {
+          showToast(`Payment status: ${res.payment?.status || 'pending'}`, 'info');
+        }
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Could not check payment status', 'error');
+    } finally {
+      setIsCheckingPayment(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -445,8 +553,59 @@ function OrderTrackingContent() {
 
             <div className="bg-surface-container-low p-2.5 rounded-xl text-body-sm font-body-sm flex items-center justify-between border border-surface-container">
               <span>Payment Mode:</span>
-              <strong className="text-primary uppercase">{order.paymentMethod}</strong>
+              <strong className="text-primary uppercase">
+                {order.paymentMethod}
+                {payment?.method ? ` (${payment.method})` : ''}
+              </strong>
             </div>
+
+            <div className="bg-surface-container-low p-2.5 rounded-xl text-body-sm font-body-sm flex items-center justify-between border border-surface-container">
+              <span>Payment Status:</span>
+              <strong
+                className={`uppercase ${
+                  order.paymentStatus === 'Paid'
+                    ? 'text-secondary'
+                    : order.paymentStatus === 'Failed'
+                    ? 'text-error'
+                    : 'text-amber-700'
+                }`}
+              >
+                {order.paymentStatus}
+              </strong>
+            </div>
+
+            {payment?.razorpayPaymentId && (
+              <div className="text-[11px] text-on-surface-variant font-mono truncate">
+                Txn ID: {payment.razorpayPaymentId}
+              </div>
+            )}
+
+            {order.paymentMethod === 'ONLINE' &&
+              order.paymentStatus !== 'Paid' &&
+              order.orderStatus !== 'Cancelled' && (
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={isRetryingPayment}
+                    onClick={handleRetryPayment}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-on-primary hover:bg-primary-container text-xs font-bold shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[17px]">credit_card</span>
+                    <span>
+                      {isRetryingPayment ? 'Opening Razorpay...' : 'Complete / Retry Payment'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isCheckingPayment}
+                    onClick={handleCheckPaymentStatus}
+                    className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl border border-primary/30 text-primary hover:bg-surface-container text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">sync</span>
+                    <span>{isCheckingPayment ? 'Checking...' : 'Check Payment Status'}</span>
+                  </button>
+                </div>
+              )}
           </div>
 
           {/* Quick Actions Card */}

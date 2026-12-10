@@ -452,20 +452,37 @@ export const api = {
 
   // Payments
   createRazorpayOrder: (orderId: string) =>
-    request<{ success: boolean; razorpay: any; order: any }>('/payments/razorpay/create-order', {
+    request<{
+      success: boolean;
+      alreadyPaid?: boolean;
+      message?: string;
+      razorpay?: { orderId: string; amount: number; currency: string; keyId: string };
+      order: any;
+    }>('/payments/create-order', {
       method: 'POST',
       data: { orderId },
     }),
 
   verifyRazorpayPayment: (data: {
     orderId: string;
-    razorpayOrderId: string;
-    razorpayPaymentId: string;
-    razorpaySignature: string;
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
   }) =>
-    request<{ success: boolean; message: string; order: any }>('/payments/razorpay/verify', {
+    request<{ success: boolean; message: string; order: any; payment?: any }>('/payments/verify', {
       method: 'POST',
       data,
+    }),
+
+  markPaymentFailed: (data: { orderId: string; razorpayPaymentId?: string; reason?: string }) =>
+    request<{ success: boolean; message: string; order: any }>('/payments/mark-failed', {
+      method: 'POST',
+      data,
+    }),
+
+  reconcilePaymentStatus: (orderId: string) =>
+    request<{ success: boolean; order: any; payment: any }>(`/payments/reconcile/${orderId}`, {
+      method: 'POST',
     }),
 
   // Notifications

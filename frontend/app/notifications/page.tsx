@@ -255,7 +255,7 @@ export default function NotificationsPage() {
                     <div className="mt-2.5 flex items-center gap-3">
                       {notif.referenceId && (
                         <Link
-                          href={`/orders/${notif.referenceId}`}
+                          href={`/orders/tracking?id=${notif.referenceId}`}
                           onClick={() => {
                             if (!notif.isRead) handleMarkAsRead(notif._id);
                           }}

@@ -328,7 +328,7 @@ export default function OrdersHistoryPage() {
                       </div>
 
                       <Link
-                        href={`/orders/${order._id}`}
+                        href={`/orders/tracking?id=${order._id}`}
                         className="px-4 py-2 bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition shadow-xs flex items-center gap-1 self-stretch sm:self-auto justify-center"
                       >
                         <span>Track Live</span>
@@ -422,7 +422,7 @@ export default function OrdersHistoryPage() {
                       </button>
 
                       <Link
-                        href={`/orders/${order._id}`}
+                        href={`/orders/tracking?id=${order._id}`}
                         className={`px-4 py-1.5 rounded-xl font-label-md text-xs sm:text-sm font-bold transition flex items-center gap-1 ${
                           isLive
                             ? 'bg-primary text-on-primary hover:bg-primary-container shadow-2xs'

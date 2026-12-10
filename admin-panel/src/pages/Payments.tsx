@@ -1,12 +1,41 @@
 import React, { useState, useEffect } from 'react';
-import { apiGetAdminPayments } from '../lib/api';
+import { apiGetAdminPayments, apiReconcileAdminPayment } from '../lib/api';
 import { Pagination } from '../components/common/Pagination';
+
+const isCapturedPayment = (status?: string) =>
+  status === 'captured' || status === 'Successful';
+
+const isFailedPayment = (status?: string) =>
+  status === 'failed' || status === 'Failed';
+
+const getStatusLabel = (status?: string) => {
+  switch (status) {
+    case 'captured':
+    case 'Successful':
+      return 'Captured';
+    case 'authorized':
+      return 'Authorized';
+    case 'created':
+      return 'Created';
+    case 'pending':
+    case 'Pending':
+      return 'Pending';
+    case 'failed':
+    case 'Failed':
+      return 'Failed';
+    case 'refunded':
+      return 'Refunded';
+    default:
+      return status || 'Pending';
+  }
+};
 
 export const Payments: React.FC = () => {
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reconcilingIds, setReconcilingIds] = useState<Record<string, boolean>>({});
   const [gatewayFilter, setGatewayFilter] = useState<'All' | 'Razorpay' | 'COD'>('All');
-  const [statusFilter, setStatusFilter] = useState<'All' | 'Successful' | 'Pending' | 'Failed'>('All');
+  const [statusFilter, setStatusFilter] = useState<'All' | 'captured' | 'Pending' | 'failed' | 'refunded'>('All');
 
   // Pagination states
   const [page, setPage] = useState(1);
@@ -62,16 +91,32 @@ export const Payments: React.FC = () => {
     fetchPayments(1, newLimit, gatewayFilter, statusFilter);
   };
 
+  const handleReconcile = async (paymentId: string) => {
+    setReconcilingIds((prev) => ({ ...prev, [paymentId]: true }));
+    try {
+      await apiReconcileAdminPayment(paymentId);
+      await fetchPayments(page, limit, gatewayFilter, statusFilter);
+    } catch (err) {
+      console.error('Failed to reconcile payment:', err);
+    } finally {
+      setReconcilingIds((prev) => {
+        const next = { ...prev };
+        delete next[paymentId];
+        return next;
+      });
+    }
+  };
+
   const totalCollected = payments
-    .filter((p) => p.status === 'Successful')
+    .filter((p) => isCapturedPayment(p.status))
     .reduce((sum, p) => sum + (p.amount || 0), 0);
   const codTotal = payments
-    .filter((p) => p.gateway === 'COD' && p.status === 'Successful')
+    .filter((p) => p.gateway === 'COD' && isCapturedPayment(p.status))
     .reduce((sum, p) => sum + (p.amount || 0), 0);
   const onlineTotal = payments
-    .filter((p) => p.gateway === 'Razorpay' && p.status === 'Successful')
+    .filter((p) => p.gateway === 'Razorpay' && isCapturedPayment(p.status))
     .reduce((sum, p) => sum + (p.amount || 0), 0);
-  const successCount = payments.filter((p) => p.status === 'Successful').length;
+  const successCount = payments.filter((p) => isCapturedPayment(p.status)).length;
 
   return (
     <div className="flex flex-col w-full gap-space-lg">
@@ -241,17 +286,23 @@ export const Payments: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg">
-          {(['All', 'Successful', 'Pending', 'Failed'] as const).map((st) => (
+          {([
+            { id: 'All', label: 'All' },
+            { id: 'captured', label: 'Captured' },
+            { id: 'Pending', label: 'Pending' },
+            { id: 'failed', label: 'Failed' },
+            { id: 'refunded', label: 'Refunded' },
+          ] as const).map((st) => (
             <button
-              key={st}
-              onClick={() => setStatusFilter(st)}
+              key={st.id}
+              onClick={() => setStatusFilter(st.id)}
               className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
-                statusFilter === st
+                statusFilter === st.id
                   ? 'bg-primary text-on-primary font-bold shadow-xs'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
-              {st}
+              {st.label}
             </button>
           ))}
         </div>
@@ -263,13 +314,13 @@ export const Payments: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="bg-surface-container-low border-b border-outline-variant/20 text-on-surface-variant text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">
-                <th className="py-2 px-3">Transaction ID</th>
+                <th className="py-2 px-3">Razorpay IDs</th>
                 <th className="py-2 px-3">Order #</th>
                 <th className="py-2 px-3">Customer</th>
-                <th className="py-2 px-3">Gateway Mode</th>
+                <th className="py-2 px-3">Gateway / Method</th>
                 <th className="py-2 px-3">Amount</th>
                 <th className="py-2 px-3">Status</th>
-                <th className="py-2 px-3 text-right">Timestamp</th>
+                <th className="py-2 px-3 text-right">Timestamp / Sync</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/10">
@@ -310,7 +361,10 @@ export const Payments: React.FC = () => {
                 payments.map((pmt) => (
                   <tr key={pmt._id} className="hover:bg-surface-container-low/40 transition-colors">
                     <td className="py-2 px-3 font-mono text-[11px] text-primary">
-                      {pmt.razorpayPaymentId || pmt._id.slice(-8).toUpperCase()}
+                      <div>{pmt.razorpayPaymentId || pmt._id.slice(-8).toUpperCase()}</div>
+                      {pmt.razorpayOrderId && (
+                        <div className="text-[10px] text-on-surface-variant">{pmt.razorpayOrderId}</div>
+                      )}
                     </td>
 
                     <td className="py-2 px-3 font-semibold text-on-surface text-xs">
@@ -325,38 +379,63 @@ export const Payments: React.FC = () => {
                     </td>
 
                     <td className="py-2 px-3">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-on-surface">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-on-surface uppercase">
                         <span className="material-symbols-outlined text-[14px] text-secondary">
                           {pmt.gateway === 'COD' ? 'local_shipping' : 'credit_card'}
                         </span>
                         {pmt.gateway}
+                        {pmt.method ? ` (${pmt.method})` : ''}
                       </span>
                     </td>
 
                     <td className="py-2 px-3 font-bold text-on-surface text-xs">
-                      ₹{pmt.amount}
+                      <div>
+                        {pmt.currency || 'INR'} ₹{pmt.amount}
+                      </div>
+                      {pmt.refundStatus && pmt.refundStatus !== 'none' && (
+                        <div className="text-[10px] text-purple-700 font-semibold">
+                          Refund: {pmt.refundStatus}
+                        </div>
+                      )}
                     </td>
 
                     <td className="py-2 px-3">
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                          pmt.status === 'Successful'
+                          isCapturedPayment(pmt.status)
                             ? 'bg-secondary-container text-on-secondary-container'
-                            : pmt.status === 'Pending'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-error-container text-error'
+                            : isFailedPayment(pmt.status)
+                            ? 'bg-error-container text-error'
+                            : pmt.status === 'refunded'
+                            ? 'bg-purple-100 text-purple-800'
+                            : 'bg-amber-100 text-amber-800'
                         }`}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-                        {pmt.status}
+                        {getStatusLabel(pmt.status)}
                       </span>
                     </td>
 
                     <td className="py-2 px-3 text-right text-[10px] text-on-surface-variant">
-                      {new Date(pmt.createdAt).toLocaleString([], {
-                        dateStyle: 'short',
-                        timeStyle: 'short',
-                      })}
+                      <div>
+                        {new Date(pmt.paidAt || pmt.createdAt).toLocaleString([], {
+                          dateStyle: 'short',
+                          timeStyle: 'short',
+                        })}
+                      </div>
+                      {pmt.gateway === 'Razorpay' &&
+                        pmt.razorpayOrderId &&
+                        !isCapturedPayment(pmt.status) && (
+                          <button
+                            type="button"
+                            disabled={!!reconcilingIds[pmt._id]}
+                            onClick={() => handleReconcile(pmt._id)}
+                            className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container hover:bg-surface-container-high text-primary font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            <span className="material-symbols-outlined text-[12px]">sync</span>
+                            <span>{reconcilingIds[pmt._id] ? 'Syncing...' : 'Reconcile'}</span>
+                          </button>
+                        )}
                     </td>
                   </tr>
                 ))

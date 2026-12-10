@@ -9,7 +9,7 @@ export type OrderStatus =
   | 'Cancelled';
 
 export type PaymentMethod = 'COD' | 'ONLINE';
-export type PaymentStatus = 'Pending' | 'Paid' | 'Failed';
+export type PaymentStatus = 'Pending' | 'Paid' | 'Failed' | 'Refunded';
 
 export interface IOrderItem {
   product: Types.ObjectId;
@@ -176,7 +176,7 @@ const orderSchema = new Schema<IOrder>(
     },
     paymentStatus: {
       type: String,
-      enum: ['Pending', 'Paid', 'Failed'],
+      enum: ['Pending', 'Paid', 'Failed', 'Refunded'],
       default: 'Pending',
       index: true,
     },

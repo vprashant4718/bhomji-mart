@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { apiUpdateOrderStatus } from '../lib/api';
+import React, { useEffect, useState } from 'react';
+import { apiGetOrderById, apiUpdateOrderStatus } from '../lib/api';
 
 interface OrderDetailModalProps {
   order: any;
@@ -100,6 +100,22 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [copiedCoords, setCopiedCoords] = useState(false);
+  const [paymentInfo, setPaymentInfo] = useState<any | null>(order?.paymentDetails || null);
+
+  useEffect(() => {
+    if (!order?._id) return;
+    let active = true;
+    apiGetOrderById(order._id)
+      .then((res) => {
+        if (active && res?.success && res.payment) {
+          setPaymentInfo(res.payment);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [order?._id]);
 
   if (!order) return null;
 
@@ -438,16 +454,48 @@ export const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                   </div>
                 </div>
 
-                <div className="p-2.5 bg-surface-container-low rounded-xl text-[11px] text-on-surface-variant space-y-0.5">
-                  <div>
-                    Payment Mode:{' '}
-                    <strong className="text-on-surface">
+                <div className="p-3 bg-surface-container-low rounded-xl text-[11px] text-on-surface-variant space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span>Payment Mode:</span>
+                    <strong className="text-on-surface uppercase">
                       {order.paymentMethod === 'COD' ? 'Cash on Delivery (COD)' : 'Razorpay Online'}
+                      {paymentInfo?.method ? ` (${paymentInfo.method})` : ''}
                     </strong>
                   </div>
-                  {order.paymentDetails?.razorpayPaymentId && (
+                  <div className="flex items-center justify-between">
+                    <span>Gateway Status:</span>
+                    <strong className="text-on-surface uppercase">
+                      {paymentInfo?.status || order.paymentStatus}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Currency &amp; Amount:</span>
+                    <strong className="text-on-surface">
+                      {paymentInfo?.currency || 'INR'} ₹{paymentInfo?.amount ?? order.total}
+                    </strong>
+                  </div>
+                  {paymentInfo?.razorpayOrderId && (
                     <div className="font-mono text-[10px] truncate">
-                      Txn Ref: {order.paymentDetails.razorpayPaymentId}
+                      RZP Order: {paymentInfo.razorpayOrderId}
+                    </div>
+                  )}
+                  {paymentInfo?.razorpayPaymentId && (
+                    <div className="font-mono text-[10px] truncate">
+                      RZP Payment: {paymentInfo.razorpayPaymentId}
+                    </div>
+                  )}
+                  {paymentInfo?.paidAt && (
+                    <div className="text-[10px]">
+                      Paid At:{' '}
+                      {new Date(paymentInfo.paidAt).toLocaleString([], {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      })}
+                    </div>
+                  )}
+                  {paymentInfo?.refundStatus && paymentInfo.refundStatus !== 'none' && (
+                    <div className="text-[10px] font-bold text-purple-700 uppercase">
+                      Refund Status: {paymentInfo.refundStatus}
                     </div>
                   )}
                 </div>

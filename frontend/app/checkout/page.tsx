@@ -8,6 +8,7 @@ import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { useLocation } from '../../context/LocationContext';
 import { api } from '../../lib/api';
+import { loadRazorpayScript } from '../../lib/razorpay';
 import { Address } from '../../lib/types';
 
 declare global {
@@ -68,6 +69,8 @@ export default function CheckoutPage() {
   const [deliveryInstructions, setDeliveryInstructions] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'ONLINE' | 'COD'>('ONLINE');
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
+  const [pendingOrder, setPendingOrder] = useState<{ _id: string; orderNumber: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Coupon & Promotions State
@@ -231,6 +234,110 @@ export default function CheckoutPage() {
     showToast('Coupon removed', 'info');
   };
 
+  const openRazorpayCheckoutModal = async (
+    orderObj: { _id: string; orderNumber: string },
+    rzpData: { orderId: string; amount: number; currency: string; keyId: string }
+  ) => {
+    const sdkLoaded = await loadRazorpayScript();
+    if (!sdkLoaded || typeof window === 'undefined' || !window.Razorpay) {
+      throw new Error(
+        'Unable to load Razorpay Checkout SDK. Please check your internet connection and try again.'
+      );
+    }
+
+    const options = {
+      key: rzpData.keyId,
+      amount: rzpData.amount,
+      currency: rzpData.currency || 'INR',
+      name: 'Bhomji Mart',
+      description: `Order #${orderObj.orderNumber}`,
+      order_id: rzpData.orderId,
+      prefill: {
+        name: user?.name,
+        email: user?.email,
+        contact: user?.phone,
+      },
+      theme: { color: '#003b1b' },
+      handler: async function (response: any) {
+        try {
+          setIsPlacingOrder(true);
+          const verifyRes = await api.verifyRazorpayPayment({
+            orderId: orderObj._id,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          });
+          if (!verifyRes.success) {
+            throw new Error(verifyRes.message || 'Payment verification failed.');
+          }
+          clearCart();
+          setPendingOrder(null);
+          showToast('Payment verified! Order confirmed.', 'success');
+          router.push(`/orders/tracking?id=${orderObj._id}&success=true`);
+        } catch (verifyErr: any) {
+          const msg =
+            verifyErr.message ||
+            'Payment verification failed. Use "Check Payment Status" or retry from My Orders.';
+          setError(msg);
+          showToast(msg, 'error');
+        } finally {
+          setIsPlacingOrder(false);
+        }
+      },
+      modal: {
+        ondismiss: function () {
+          setIsPlacingOrder(false);
+          setError(
+            `Payment window closed for Order #${orderObj.orderNumber}. Your cart is safe — click Retry Payment or Check Payment Status.`
+          );
+          showToast('Payment cancelled. You can safely retry payment.', 'info');
+        },
+      },
+    };
+
+    const razorpayInstance = new window.Razorpay(options);
+    razorpayInstance.on('payment.failed', async (failResp: any) => {
+      const reason =
+        failResp?.error?.description ||
+        failResp?.error?.reason ||
+        'Payment failed at Razorpay.';
+      setIsPlacingOrder(false);
+      setError(`Payment failed: ${reason}. You can retry safely below.`);
+      showToast(`Payment failed: ${reason}`, 'error');
+      await api
+        .markPaymentFailed({
+          orderId: orderObj._id,
+          razorpayPaymentId: failResp?.error?.metadata?.payment_id,
+          reason,
+        })
+        .catch(() => {});
+    });
+    razorpayInstance.open();
+  };
+
+  const handleCheckPendingPaymentStatus = async () => {
+    if (!pendingOrder) return;
+    setIsCheckingStatus(true);
+    setError(null);
+    try {
+      const res = await api.reconcilePaymentStatus(pendingOrder._id);
+      if (res.success && res.order?.paymentStatus === 'Paid') {
+        clearCart();
+        setPendingOrder(null);
+        showToast('Payment confirmed! Redirecting to your order...', 'success');
+        router.push(`/orders/tracking?id=${pendingOrder._id}&success=true`);
+        return;
+      }
+      const statusMsg = `Current payment status: ${res.payment?.status || 'pending'}. You can retry payment now.`;
+      setError(statusMsg);
+      showToast(statusMsg, 'info');
+    } catch (err: any) {
+      setError(err.message || 'Could not check payment status right now.');
+    } finally {
+      setIsCheckingStatus(false);
+    }
+  };
+
   const handlePlaceOrder = async () => {
     if (!selectedAddressId && !isAddingNewAddress) {
       setError('Please select or enter a valid delivery address.');
@@ -249,6 +356,23 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
+      // Reuse existing unpaid online order instead of creating duplicate orders on retry
+      if (paymentMethod === 'ONLINE' && pendingOrder) {
+        const retryRes = await api.createRazorpayOrder(pendingOrder._id);
+        if (retryRes.alreadyPaid) {
+          clearCart();
+          setPendingOrder(null);
+          showToast('Payment was already completed! Order confirmed.', 'success');
+          router.push(`/orders/tracking?id=${pendingOrder._id}&success=true`);
+          return;
+        }
+        if (!retryRes.success || !retryRes.razorpay) {
+          throw new Error(retryRes.message || 'Unable to initialize Razorpay payment');
+        }
+        await openRazorpayCheckoutModal(pendingOrder, retryRes.razorpay);
+        return;
+      }
+
       // Validate pincode delivery serviceability before order placement
       const servRes = await api.checkLocationServiceability(pinToCheck.trim()).catch(() => null);
       if (servRes && !servRes.isServiceable) {
@@ -294,73 +418,25 @@ export default function CheckoutPage() {
 
       const createdOrder = res.order;
 
-      // 2. Handle Online Payment with Razorpay
+      // 2. Handle Online Payment with Razorpay Standard Checkout
       if (paymentMethod === 'ONLINE') {
         const rzpData = res.razorpay;
-
-        if (typeof window !== 'undefined' && window.Razorpay && rzpData && !rzpData.isMock) {
-          const options = {
-            key: rzpData.keyId,
-            amount: rzpData.amount,
-            currency: rzpData.currency || 'INR',
-            name: 'Grocery Mart',
-            description: `Order #${createdOrder.orderNumber}`,
-            order_id: rzpData.orderId,
-            prefill: {
-              name: user?.name,
-              email: user?.email,
-              contact: user?.phone,
-            },
-            theme: { color: '#003b1b' },
-            handler: async function (response: any) {
-              try {
-                await api.verifyRazorpayPayment({
-                  orderId: createdOrder._id,
-                  razorpayOrderId: response.razorpay_order_id,
-                  razorpayPaymentId: response.razorpay_payment_id,
-                  razorpaySignature: response.razorpay_signature,
-                });
-                clearCart();
-                router.push(`/orders/${createdOrder._id}?success=true`);
-              } catch (verifyErr: any) {
-                showToast(verifyErr.message || 'Payment verification failed', 'error');
-                router.push(`/orders/${createdOrder._id}`);
-              }
-            },
-            modal: {
-              ondismiss: function () {
-                showToast('Payment window closed. You can complete payment in My Orders.', 'info');
-                clearCart();
-                router.push(`/orders/${createdOrder._id}`);
-              },
-            },
-          };
-
-          const razorpayInstance = new window.Razorpay(options);
-          razorpayInstance.open();
-          return;
+        if (!rzpData || !rzpData.orderId || !rzpData.keyId) {
+          throw new Error('Payment gateway order could not be initialized. Please try again.');
         }
 
-        // Mock / Local Test Mode: Automatically verify payment
-        try {
-          await api.verifyRazorpayPayment({
-            orderId: createdOrder._id,
-            razorpayOrderId: rzpData?.orderId || `mock_rzp_${Date.now()}`,
-            razorpayPaymentId: `mock_pay_${Date.now()}`,
-            razorpaySignature: 'mock_signature',
-          });
-        } catch {
-          // Simulation fallback
-        }
+        setPendingOrder({ _id: createdOrder._id, orderNumber: createdOrder.orderNumber });
+        await openRazorpayCheckoutModal(createdOrder, rzpData);
+        return;
       }
 
-      // COD or successfully confirmed order
+      // COD order confirmed
       clearCart();
       showToast('Order confirmed successfully!', 'success');
-      router.push(`/orders/${createdOrder._id}?success=true`);
+      router.push(`/orders/tracking?id=${createdOrder._id}&success=true`);
     } catch (err: any) {
       setError(err.message || 'Order placement failed. Please try again.');
-    } finally {
+      showToast(err.message || 'Order placement failed', 'error');
       setIsPlacingOrder(false);
     }
   };
@@ -1041,24 +1117,46 @@ export default function CheckoutPage() {
             {/* Place Order CTA Button */}
             <button
               type="button"
-              disabled={isPlacingOrder}
+              disabled={isPlacingOrder || isCheckingStatus}
               onClick={handlePlaceOrder}
-              className="w-full py-4 px-space-md rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50"
+              className="w-full py-4 px-space-md rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold flex items-center justify-center gap-space-sm shadow-md hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
             >
               {isPlacingOrder ? (
                 <>
                   <span className="material-symbols-outlined text-[20px] animate-spin">
                     progress_activity
                   </span>
-                  <span>Processing Order...</span>
+                  <span>Processing Payment...</span>
                 </>
               ) : (
                 <>
-                  <span>Place Order &amp; Pay</span>
+                  <span>
+                    {pendingOrder && paymentMethod === 'ONLINE'
+                      ? `Retry Razorpay Payment (#${pendingOrder.orderNumber})`
+                      : paymentMethod === 'ONLINE'
+                      ? 'Pay Securely with Razorpay'
+                      : 'Place COD Order'}
+                  </span>
                   <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
                 </>
               )}
             </button>
+
+            {pendingOrder && paymentMethod === 'ONLINE' && (
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  disabled={isCheckingStatus || isPlacingOrder}
+                  onClick={handleCheckPendingPaymentStatus}
+                  className="w-full py-2.5 px-space-md rounded-xl border border-primary/30 bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    {isCheckingStatus ? 'progress_activity' : 'sync'}
+                  </span>
+                  <span>{isCheckingStatus ? 'Checking Razorpay Status...' : 'Check Payment Status'}</span>
+                </button>
+              </div>
+            )}
 
             {/* Reassurance Badges */}
             <div className="flex flex-col gap-2 pt-space-xs text-on-surface-variant font-body-sm text-body-sm border-t border-surface-container-low">
