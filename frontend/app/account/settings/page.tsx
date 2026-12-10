@@ -314,9 +314,6 @@ export default function AccountSettingsPage() {
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isDeletingAccount) setIsDeleteModalOpen(false);
-          }}
         >
           <div className="relative w-full max-w-md bg-surface-container-lowest rounded-3xl shadow-2xl border border-surface-container p-6 sm:p-7">
             <div className="w-12 h-12 rounded-2xl bg-error-container/50 text-error flex items-center justify-center mb-4">

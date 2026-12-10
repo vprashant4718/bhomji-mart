@@ -262,11 +262,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isLoggingOut) {
-              setIsLogoutModalOpen(false);
-            }
-          }}
         >
           <div className="relative w-full max-w-md bg-surface-container-lowest rounded-3xl shadow-2xl border border-outline-variant/30 overflow-hidden animate-in zoom-in-95">
             <div className="h-1.5 w-full bg-gradient-to-r from-error via-error/80 to-amber-500" />

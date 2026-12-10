@@ -51,25 +51,16 @@ export const CartDrawer: React.FC = () => {
   const progressPercent = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
   const remainingForFree = Math.max(0, freeDeliveryThreshold - subtotal);
 
-  // Click outside drawer panel closes cart
-  const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (drawerRef.current && !drawerRef.current.contains(e.target as Node)) {
-      closeCartDrawer();
-    }
-  };
-
   return (
     <div
       className="fixed inset-0 z-50 overflow-hidden"
-      onClick={handleOverlayClick}
       role="dialog"
       aria-modal="true"
       aria-labelledby="cart-drawer-title"
     >
       {/* Semi-transparent Dimmed Backdrop */}
       <div
-        onClick={closeCartDrawer}
-        className="fixed inset-0 bg-black/55 backdrop-blur-xs transition-opacity animate-in fade-in cursor-pointer"
+        className="fixed inset-0 bg-black/55 backdrop-blur-xs transition-opacity animate-in fade-in"
         aria-hidden="true"
       />
 

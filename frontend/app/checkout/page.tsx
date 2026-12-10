@@ -865,10 +865,10 @@ export default function CheckoutPage() {
                     </span>
                   </div>
                   <h3 className="font-title-lg text-title-lg text-primary font-bold">
-                    Doorstep Express Delivery (30–45 Mins)
+                    Doorstep Delivery
                   </h3>
                   <p className="font-body-sm text-body-sm text-on-surface-variant">
-                    All items are hand-picked from the shelves of <strong>Grocery Mart</strong> and dispatched directly to your doorstep.
+                    All items are hand-picked from <strong>Bhomji Mart</strong> and delivered to your doorstep.
                   </p>
                   <p className="text-xs text-on-surface-variant flex items-center gap-1 pt-1">
                     <span className="material-symbols-outlined text-[15px] text-secondary">schedule</span>
@@ -882,10 +882,10 @@ export default function CheckoutPage() {
                   Estimated Arrival
                 </p>
                 <p className="font-headline-sm text-headline-sm text-primary font-bold mt-0.5">
-                  Today, within 45 mins
+                  Same Day Delivery
                 </p>
                 <span className="inline-block mt-1 text-[11px] font-bold text-secondary bg-secondary-container/30 px-2 py-0.5 rounded-full">
-                  Direct from Grocery Mart
+                  Direct from Bhomji Mart
                 </span>
               </div>
             </div>
@@ -931,7 +931,7 @@ export default function CheckoutPage() {
               </div>
               <span className="inline-flex items-center gap-1 text-on-surface-variant font-label-md text-label-md font-semibold">
                 <span className="material-symbols-outlined text-secondary text-[18px]">lock</span>
-                256-Bit Bank Encryption
+                Secure Payment
               </span>
             </div>
 
@@ -1248,7 +1248,7 @@ export default function CheckoutPage() {
                   onClick={handleCheckPendingPaymentStatus}
                   className="w-full py-2.5 px-space-md rounded-xl border border-primary/30 bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[18px]">
+                  <span className={`material-symbols-outlined text-[18px] ${isCheckingStatus ? 'animate-spin' : ''}`}>
                     {isCheckingStatus ? 'progress_activity' : 'sync'}
                   </span>
                   <span>{isCheckingStatus ? 'Checking Razorpay Status...' : 'Check Payment Status'}</span>

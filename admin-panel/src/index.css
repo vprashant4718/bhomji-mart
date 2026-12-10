@@ -61,8 +61,9 @@
   --spacing-gutter-mobile: 0.75rem;
 
   /* Font Families */
-  --font-headline: "Plus Jakarta Sans", sans-serif;
-  --font-body: "Inter", sans-serif;
+  --font-headline: "Outfit", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
 }
 
 /* Material Symbols Outlined settings */
@@ -84,87 +85,87 @@
 
 /* Typography Utility Classes */
 .font-display-lg {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 22px;
   line-height: 28px;
   letter-spacing: -0.015em;
   font-weight: 700;
 }
 .font-display-lg-mobile {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 20px;
   line-height: 26px;
   letter-spacing: -0.015em;
   font-weight: 700;
 }
 .font-headline-lg {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 18px;
   line-height: 24px;
   letter-spacing: -0.015em;
   font-weight: 700;
 }
 .font-headline-md {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 15px;
   line-height: 20px;
   letter-spacing: -0.01em;
   font-weight: 600;
 }
 .font-headline-sm {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
 }
 .font-title-md {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
 }
 .font-price-display {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 13px;
   line-height: 18px;
   letter-spacing: -0.01em;
   font-weight: 700;
 }
 .font-label-lg {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.01em;
   font-weight: 600;
 }
 .font-label-md {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 11px;
   line-height: 15px;
   letter-spacing: 0.02em;
   font-weight: 600;
 }
 .font-label-sm {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Outfit", sans-serif;
   font-size: 10px;
   line-height: 14px;
   letter-spacing: 0.03em;
   font-weight: 600;
 }
 .font-body-lg {
-  font-family: "Inter", sans-serif;
+  font-family: "DM Sans", sans-serif;
   font-size: 13px;
   line-height: 18px;
   font-weight: 400;
 }
 .font-body-md {
-  font-family: "Inter", sans-serif;
+  font-family: "DM Sans", sans-serif;
   font-size: 12px;
   line-height: 16px;
   font-weight: 400;
 }
 .font-body-sm {
-  font-family: "Inter", sans-serif;
+  font-family: "DM Sans", sans-serif;
   font-size: 11px;
   line-height: 15px;
   font-weight: 400;

@@ -420,13 +420,13 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
                 )}
               </div>
               <p className="text-[11px] text-on-surface-variant truncate">
-                Drag pin to your exact building entrance or rooftop.
+                Move the map or search to set your delivery pin.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Layer Switcher: Street vs Satellite Rooftop */}
+            {/* Layer Switcher: Street vs Satellite */}
             <div className="flex items-center bg-surface-container-low p-0.5 rounded-xl border border-surface-container">
               <button
                 type="button"
@@ -437,7 +437,7 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
-                🗺️ Street
+                Street
               </button>
               <button
                 type="button"
@@ -448,22 +448,9 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
-                🛰️ Satellite
+                Satellite
               </button>
             </div>
-
-            {/* Google Maps Activation Button */}
-            {!googleKey && (
-              <button
-                type="button"
-                onClick={() => setShowKeyModal(true)}
-                className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-800 border border-amber-500/30 text-[11px] font-bold hover:bg-amber-500/20 transition cursor-pointer"
-                title="Connect Google Maps JavaScript API for exact rooftop search"
-              >
-                <span className="material-symbols-outlined text-[14px]">map</span>
-                <span>Google Maps</span>
-              </button>
-            )}
           </div>
         </div>
 
@@ -480,7 +467,7 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
               setShowSearchResults(true);
             }}
             onFocus={() => setShowSearchResults(true)}
-            placeholder="Search Jaipur society, area (e.g. Manglam Grand City, Mahindra SEZ)..."
+            placeholder="Search area, street or landmark..."
             className="w-full bg-surface-container-low pl-9 pr-8 py-1.5 rounded-xl text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-surface-container transition-all"
           />
           {searchQuery && (
@@ -519,40 +506,6 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
           )}
         </div>
       </div>
-
-      {/* Quick Hub Jump Shortcuts Bar */}
-      <div className="bg-surface-container-low px-4 py-1.5 border-b border-surface-container flex items-center gap-1.5 overflow-x-auto z-10">
-        <span className="text-[10px] font-extrabold uppercase tracking-wider text-outline shrink-0 pr-1">
-          Quick Hubs:
-        </span>
-        {JAIPUR_HUBS.map((hub) => (
-          <button
-            key={hub.name}
-            type="button"
-            onClick={() => handleSnapToHub(hub.lat, hub.lng)}
-            className="px-2.5 py-0.5 rounded-full bg-surface-container-lowest hover:bg-primary hover:text-white border border-surface-container text-[11px] font-semibold text-on-surface transition-all cursor-pointer shrink-0 shadow-2xs"
-          >
-            📍 {hub.name}
-          </button>
-        ))}
-      </div>
-
-      {/* Notice Banner if coarse desktop WiFi was sanitized */}
-      {coarseNotice && (
-        <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-1.5 flex items-center justify-between gap-2 text-xs text-amber-800 z-10 animate-in fade-in">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="material-symbols-outlined text-[16px] text-amber-600 shrink-0">info</span>
-            <span className="truncate">{coarseNotice}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setCoarseNotice(null)}
-            className="text-[11px] font-bold underline shrink-0 hover:text-amber-950 cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Map Canvas Area */}
       <div className="relative flex-1 w-full min-h-[300px] sm:min-h-[360px] bg-surface-container">
@@ -650,7 +603,7 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
               {isServiceable ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary text-[11px] font-bold">
                   <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
-                  <span>30–45m Express</span>
+                  <span>Deliverable</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container text-[11px] font-bold">

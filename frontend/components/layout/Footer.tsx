@@ -77,9 +77,6 @@ export const Footer: React.FC = () => {
                 <span className="text-2xl sm:text-3xl font-black text-primary tracking-tight leading-none">
                   Bhomji Mart
                 </span>
-                <span className="text-[10px] text-secondary font-bold uppercase tracking-widest bg-secondary-container/30 px-2 py-0.5 rounded-full w-max mt-1">
-                  Grocery Express
-                </span>
               </div>
             </Link>
 
@@ -229,8 +226,8 @@ export const Footer: React.FC = () => {
                 <span className="material-symbols-outlined text-[20px]">verified_user</span>
               </div>
               <div className="text-[11px] text-on-surface-variant">
-                <strong className="text-on-surface block font-semibold">256-Bit SSL Encrypted</strong>
-                All transactions &amp; cards protected by bank-grade security.
+                <strong className="text-on-surface block font-semibold">Secure Checkout</strong>
+                Safe online payments &amp; Cash on Delivery.
               </div>
             </div>
           </div>

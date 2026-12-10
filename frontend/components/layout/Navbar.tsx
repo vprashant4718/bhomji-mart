@@ -109,9 +109,6 @@ export const Navbar: React.FC = () => {
                 <span className="font-headline text-sm sm:text-base md:text-headline-sm text-primary tracking-tight leading-none font-bold whitespace-nowrap">
                   {storeName}
                 </span>
-                <span className="font-label-sm text-[8px] sm:text-[9px] md:text-label-sm text-secondary leading-none uppercase tracking-widest mt-0.5 font-semibold">
-                  Grocery Express
-                </span>
               </div>
             </Link>
 

@@ -42,11 +42,6 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
       aria-labelledby="logout-dialog-title"
       aria-describedby="logout-dialog-desc"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isLoading) {
-          onCancel();
-        }
-      }}
     >
       <div className="relative w-full max-w-md bg-surface-container-lowest rounded-3xl shadow-2xl border border-surface-container overflow-hidden animate-scale-up">
         {/* Header accent strip */}
