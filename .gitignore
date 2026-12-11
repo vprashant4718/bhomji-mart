@@ -60,3 +60,6 @@ ehthumbs.db
 
 # Hosting & Deployment
 .vercel
+
+# Local QA Discovery Docs
+docs/
