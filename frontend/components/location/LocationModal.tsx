@@ -338,9 +338,6 @@ export const LocationModal: React.FC = () => {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
-      onClick={() => {
-        if (canDirectlyClose) closeLocationModal();
-      }}
     >
       <div
         className={`bg-surface-container-lowest rounded-3xl w-full shadow-2xl border border-surface-container relative flex flex-col transition-all duration-200 ${
@@ -388,6 +385,14 @@ export const LocationModal: React.FC = () => {
                   </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={canDirectlyClose ? closeLocationModal : skipLocation}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition cursor-pointer shrink-0"
+                aria-label="Close modal"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
             </div>
 
             {/* Resolved GPS Pin preview strip */}
@@ -559,10 +564,10 @@ export const LocationModal: React.FC = () => {
                     id="location-modal-title"
                     className="font-headline text-base sm:text-lg md:text-xl font-extrabold text-on-surface tracking-tight"
                   >
-                    Where should we deliver your groceries?
+                    Where should we deliver?
                   </h2>
                   <p className="text-xs text-on-surface-variant font-medium mt-0.5 leading-relaxed">
-                    Select your delivery address to see live stock, store availability, and 30–45 min delivery.
+                    Select your delivery location to browse available products.
                   </p>
                 </div>
               </div>
@@ -597,21 +602,21 @@ export const LocationModal: React.FC = () => {
                 className="w-full group flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-primary hover:bg-primary/95 text-on-primary transition-all text-left shadow-xs hover:shadow-md active:scale-[0.99] cursor-pointer disabled:opacity-60"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={`w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shadow-xs shrink-0 ${
-                      isDetecting ? 'animate-pulse' : ''
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[22px]">
+                  <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shadow-xs shrink-0">
+                    <span
+                      className={`material-symbols-outlined text-[22px] ${
+                        isDetecting ? 'animate-spin' : ''
+                      }`}
+                    >
                       {isDetecting ? 'progress_activity' : 'my_location'}
                     </span>
                   </div>
                   <div className="truncate">
                     <span className="font-label-md text-xs sm:text-sm font-extrabold text-white block">
-                      {isDetecting ? 'Detecting high-precision GPS...' : 'Use My Current Location'}
+                      {isDetecting ? 'Detecting your location...' : 'Use My Current Location'}
                     </span>
                     <span className="text-[11px] text-white/80 block truncate">
-                      Using device GPS for precise 30–45 min local delivery
+                      Automatically detect your area via GPS
                     </span>
                   </div>
                 </div>
@@ -868,11 +873,8 @@ export const LocationModal: React.FC = () => {
               <div className="mt-4 pt-3.5 border-t border-surface-container">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
-                    Store Serviceable Delivery Zones
+                    Serviceable Areas
                   </h3>
-                  <span className="text-[10px] text-secondary font-bold">
-                    Configured in Admin
-                  </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {Array.from(new Set(serviceableZones)).map((code) => {
@@ -904,18 +906,14 @@ export const LocationModal: React.FC = () => {
                 onClick={skipLocation}
                 className="text-xs font-bold text-on-surface-variant hover:text-primary transition underline cursor-pointer py-1"
               >
-                Skip for now &amp; explore store
+                Skip for now
               </button>
-              <span className="text-[11px] text-on-surface-variant">
-                {isLocationSelected ? (
-                  <span className="text-secondary font-bold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-secondary inline-block" />
-                    Delivering to {location?.pincode}
-                  </span>
-                ) : (
-                  'Location: Not Selected'
-                )}
-              </span>
+              {isLocationSelected && (
+                <span className="text-[11px] text-secondary font-bold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-secondary inline-block" />
+                  Delivering to {location?.pincode}
+                </span>
+              )}
             </div>
           </>
         )}

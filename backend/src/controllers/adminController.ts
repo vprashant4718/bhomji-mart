@@ -3,6 +3,7 @@ import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { User } from '../models/User.js';
 import { Payment } from '../models/Payment.js';
+import { reconcileOrderWithRazorpay } from './paymentController.js';
 
 // GET /api/admin/stats - Executive dashboard KPI telemetry
 export const getDashboardStats = async (
@@ -154,9 +155,20 @@ export const getAdminPayments = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { status, gateway, page, limit, search } = req.query;
+    const { status, gateway, page, limit } = req.query;
     const query: any = {};
-    if (status) query.status = status;
+    if (status) {
+      const s = String(status);
+      if (s === 'Successful' || s === 'captured') {
+        query.status = { $in: ['captured', 'Successful'] };
+      } else if (s === 'Pending') {
+        query.status = { $in: ['created', 'pending', 'authorized', 'Pending'] };
+      } else if (s === 'Failed' || s === 'failed') {
+        query.status = { $in: ['failed', 'Failed'] };
+      } else {
+        query.status = s;
+      }
+    }
     if (gateway) query.gateway = gateway;
 
     const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
@@ -165,6 +177,7 @@ export const getAdminPayments = async (
 
     const [payments, total] = await Promise.all([
       Payment.find(query)
+        .select('-razorpaySignature -rawResponse')
         .populate('order', 'orderNumber total orderStatus paymentMethod paymentStatus items')
         .populate('customer', 'name email phone')
         .sort({ createdAt: -1 })
@@ -182,6 +195,60 @@ export const getAdminPayments = async (
         limit: limitNum,
         pages: Math.ceil(total / limitNum) || 1,
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/admin/payments/:id/reconcile - Auditable gateway reconciliation via Razorpay API
+export const reconcileAdminPayment = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const payment = await Payment.findById(id);
+
+    if (!payment) {
+      res.status(404).json({ success: false, message: 'Payment record not found' });
+      return;
+    }
+
+    if (payment.gateway !== 'Razorpay' || !payment.razorpayOrderId) {
+      res.status(400).json({
+        success: false,
+        message: 'Only Razorpay payments with an associated Razorpay order ID can be reconciled.',
+      });
+      return;
+    }
+
+    const order = await Order.findById(payment.order);
+    if (!order) {
+      res.status(404).json({ success: false, message: 'Associated order not found' });
+      return;
+    }
+
+    const result = await reconcileOrderWithRazorpay(order, payment);
+
+    res.status(200).json({
+      success: true,
+      reconciled: result.reconciled,
+      message: result.reconciled
+        ? `Payment reconciled with Razorpay. Current status: ${result.payment.status}`
+        : `Checked Razorpay gateway. Status remains: ${result.payment.status}`,
+      payment: {
+        _id: result.payment._id,
+        status: result.payment.status,
+        method: result.payment.method,
+        razorpayOrderId: result.payment.razorpayOrderId,
+        razorpayPaymentId: result.payment.razorpayPaymentId,
+        paidAt: result.payment.paidAt,
+        lastReconciledAt: result.payment.lastReconciledAt,
+      },
+      orderStatus: result.order.orderStatus,
+      paymentStatus: result.order.paymentStatus,
     });
   } catch (error) {
     next(error);

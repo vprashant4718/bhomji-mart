@@ -58,6 +58,7 @@ import {
   getDashboardStats,
   getAdminCustomers,
   getAdminPayments,
+  reconcileAdminPayment,
 } from '../controllers/adminController.js';
 
 const router = Router();
@@ -73,6 +74,7 @@ router.get('/customers', getAdminCustomers);
 
 // Payments & Reconciliation
 router.get('/payments', getAdminPayments);
+router.post('/payments/:id/reconcile', reconcileAdminPayment);
 
 // Category Management
 router.get('/categories', getAdminCategories);

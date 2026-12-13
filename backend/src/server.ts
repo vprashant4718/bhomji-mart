@@ -1,7 +1,9 @@
+import http from 'http';
 import { createApp } from './app.js';
 import { connectDB } from './config/db.js';
 import { ENV } from './config/env.js';
 import { initCatalogSearchMetadata } from './services/catalogSearchInit.js';
+import { initSocketServer } from './services/socketService.js';
 
 const startServer = async () => {
   try {
@@ -11,11 +13,13 @@ const startServer = async () => {
     // 2. Initialize Catalog Search Metadata and Synonyms (Idempotent)
     await initCatalogSearchMetadata();
 
-    // 3. Initialize App
+    // 3. Initialize App & Socket.IO on shared HTTP server
     const app = createApp();
+    const httpServer = http.createServer(app);
+    initSocketServer(httpServer);
 
-    // 3. Listen on Port (bind 0.0.0.0 for containerized / Render environments)
-    const server = app.listen(ENV.PORT, '0.0.0.0', () => {
+    // 4. Listen on Port (bind 0.0.0.0 for containerized / Render environments)
+    const server = httpServer.listen(ENV.PORT, '0.0.0.0', () => {
       console.log(`
 ======================================================
   🛒  BHOMJI MART BACKEND SERVICE STARTED

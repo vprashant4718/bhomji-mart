@@ -1,6 +1,6 @@
 import OrderTrackingPage from './OrderTrackingClient';
 
-export const dynamicParams = true;
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return [

@@ -189,6 +189,11 @@ export const apiGetAdminPayments = (params?: {
   return apiRequest(`/admin/payments${qStr ? `?${qStr}` : ''}`);
 };
 
+export const apiReconcileAdminPayment = (paymentId: string) =>
+  apiRequest(`/admin/payments/${paymentId}/reconcile`, {
+    method: 'POST',
+  });
+
 // Store Settings
 export const apiGetSettings = () => apiRequest('/settings');
 

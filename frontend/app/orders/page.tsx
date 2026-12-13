@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
+import { connectCustomerSocket } from '../../lib/socket';
 import { Order } from '../../lib/types';
 import { AccountPageLayout } from '../../components/account/AccountPageLayout';
 
@@ -49,6 +50,35 @@ export default function OrdersHistoryPage() {
       loadOrders();
     }
   }, [user, isAuthLoading, router]);
+
+  // Live order status updates in My Orders list
+  useEffect(() => {
+    if (!user) return;
+    const socket = connectCustomerSocket();
+
+    const handleOrderUpdate = (payload: any) => {
+      if (!payload?.orderId) return;
+      setOrders((prev) =>
+        prev.map((o) =>
+          o._id === payload.orderId
+            ? {
+                ...o,
+                orderStatus: payload.orderStatus || o.orderStatus,
+                paymentStatus: payload.paymentStatus || o.paymentStatus,
+              }
+            : o
+        )
+      );
+    };
+
+    socket.on('order:status_updated', handleOrderUpdate);
+    socket.on('payment:confirmed', handleOrderUpdate);
+
+    return () => {
+      socket.off('order:status_updated', handleOrderUpdate);
+      socket.off('payment:confirmed', handleOrderUpdate);
+    };
+  }, [user]);
 
   const filteredOrders = orders.filter((order) => {
     // Tab filter
@@ -330,7 +360,7 @@ export default function OrdersHistoryPage() {
                       </div>
 
                       <Link
-                        href={`/orders/${order._id}`}
+                        href={`/orders/tracking?id=${order._id}`}
                         className="px-4 py-2 bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold hover:bg-primary-container transition shadow-xs flex items-center gap-1 self-stretch sm:self-auto justify-center"
                       >
                         <span>Track Live</span>
@@ -424,7 +454,7 @@ export default function OrdersHistoryPage() {
                       </button>
 
                       <Link
-                        href={`/orders/${order._id}`}
+                        href={`/orders/tracking?id=${order._id}`}
                         className={`px-4 py-1.5 rounded-xl font-label-md text-xs sm:text-sm font-bold transition flex items-center gap-1 ${
                           isLive
                             ? 'bg-primary text-on-primary hover:bg-primary-container shadow-2xs'

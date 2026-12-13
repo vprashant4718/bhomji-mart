@@ -344,9 +344,6 @@ export default function AddressesPage() {
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isSubmitting) setIsModalOpen(false);
-          }}
         >
           <div className="relative w-full max-w-lg bg-surface-container-lowest rounded-3xl shadow-2xl border border-surface-container overflow-hidden max-h-[90vh] flex flex-col">
             <div className="p-6 border-b border-surface-container flex items-center justify-between bg-surface-container-low/50">
@@ -593,9 +590,6 @@ export default function AddressesPage() {
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isDeleting) setDeleteTargetId(null);
-          }}
         >
           <div className="relative w-full max-w-sm bg-surface-container-lowest rounded-3xl shadow-2xl border border-surface-container p-6 text-center">
             <div className="w-12 h-12 rounded-2xl bg-error-container/40 text-error flex items-center justify-center mx-auto mb-3">

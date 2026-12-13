@@ -12,7 +12,8 @@ import {
   decrementProductStock,
   restoreProductStock,
 } from '../services/orderService.js';
-import { createRazorpayOrder } from '../services/razorpayService.js';
+import { createRazorpayOrder, validateRazorpayConfig } from '../services/razorpayService.js';
+import { emitToAdmins, emitToUser } from '../services/socketService.js';
 
 // Public: Validate delivery pincode
 export const validatePincode = async (
@@ -226,6 +227,18 @@ export const createOrder = async (
     const effectiveSubtotal = Math.max(0, cart.subtotal - discountAmount);
     const total = effectiveSubtotal + deliveryFee;
 
+    // 5b. Validate Razorpay configuration before reserving inventory for ONLINE orders
+    if (paymentMethod === 'ONLINE') {
+      const rzpConfig = validateRazorpayConfig();
+      if (!rzpConfig.configured) {
+        res.status(503).json({
+          success: false,
+          message: rzpConfig.reason || 'Online payment gateway is currently unavailable.',
+        });
+        return;
+      }
+    }
+
     // 6. Decrement Stock atomically
     await decrementProductStock(cart.items);
 
@@ -249,22 +262,33 @@ export const createOrder = async (
       notes,
     });
 
-    // 8. Handle Razorpay initiation if ONLINE
+    // 8b. Handle Razorpay initiation if ONLINE
     let razorpayDetails = null;
     if (paymentMethod === 'ONLINE') {
-      const rzpOrder = await createRazorpayOrder(total, orderNumber);
-      razorpayDetails = rzpOrder;
+      try {
+        const rzpOrder = await createRazorpayOrder(total, orderNumber, {
+          internalOrderId: order._id.toString(),
+          orderNumber,
+          customerId: String(userId),
+        });
+        razorpayDetails = rzpOrder;
 
-      // Save Initial Payment Log
-      await Payment.create({
-        order: order._id,
-        customer: userId,
-        amount: total,
-        currency: 'INR',
-        gateway: 'Razorpay',
-        razorpayOrderId: rzpOrder.orderId,
-        status: 'Pending',
-      });
+        // Save Initial Payment Log
+        await Payment.create({
+          order: order._id,
+          customer: userId,
+          amount: total,
+          currency: 'INR',
+          gateway: 'Razorpay',
+          razorpayOrderId: rzpOrder.orderId,
+          status: 'created',
+        });
+      } catch (rzpErr: any) {
+        // Rollback reserved stock and remove orphaned order if Razorpay order creation fails
+        await restoreProductStock(cart.items);
+        await Order.findByIdAndDelete(order._id);
+        throw new Error(rzpErr.message || 'Unable to initiate Razorpay payment');
+      }
     } else {
       // Save COD Payment Log
       await Payment.create({
@@ -273,18 +297,29 @@ export const createOrder = async (
         amount: total,
         currency: 'INR',
         gateway: 'COD',
-        status: 'Pending',
+        method: 'cod',
+        status: 'pending',
       });
-    }
 
-    // 9. Notify Admin of new order
-    await Notification.create({
-      type: 'NEW_ORDER',
-      title: 'New Order Received',
-      message: `Order #${orderNumber} placed for ₹${total} (${paymentMethod})`,
-      referenceId: order._id.toString(),
-      isRead: false,
-    });
+      // Notify Admin immediately for COD orders
+      const adminNotif = await Notification.create({
+        type: 'NEW_ORDER',
+        title: 'New Order Received',
+        message: `Order #${orderNumber} placed for ₹${total} (COD)`,
+        referenceId: order._id.toString(),
+        isRead: false,
+      });
+
+      emitToAdmins('order:new', {
+        orderId: order._id.toString(),
+        orderNumber,
+        total,
+        paymentMethod,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+      });
+      emitToAdmins('notification:new', { notification: adminNotif });
+    }
 
     res.status(201).json({
       success: true,
@@ -383,8 +418,10 @@ export const getOrderById = async (
       return;
     }
 
-    // Fetch related payment if exists
-    const payment = await Payment.findOne({ order: order._id });
+    // Fetch related payment if exists (never expose signature or raw gateway payload)
+    const payment = await Payment.findOne({ order: order._id }).select(
+      '-razorpaySignature -rawResponse'
+    );
 
     res.status(200).json({
       success: true,
@@ -441,13 +478,28 @@ export const cancelCustomerOrder = async (
     order.cancelReason = reason || 'Cancelled by customer';
     await order.save();
 
-    await Notification.create({
+    const cancelNotif = await Notification.create({
       recipient: req.user?._id,
       type: 'ORDER_CANCELLED',
       title: `Order #${order.orderNumber} Cancelled`,
       message: `Your grocery order #${order.orderNumber} has been successfully cancelled.`,
       referenceId: order._id.toString(),
       isRead: false,
+    });
+
+    emitToUser(req.user?._id?.toString(), 'order:status_updated', {
+      orderId: order._id.toString(),
+      orderNumber: order.orderNumber,
+      orderStatus: order.orderStatus,
+      paymentStatus: order.paymentStatus,
+      cancelReason: order.cancelReason,
+    });
+    emitToUser(req.user?._id?.toString(), 'notification:new', { notification: cancelNotif });
+    emitToAdmins('order:updated', {
+      orderId: order._id.toString(),
+      orderNumber: order.orderNumber,
+      orderStatus: order.orderStatus,
+      paymentStatus: order.paymentStatus,
     });
 
     res.status(200).json({
@@ -577,18 +629,31 @@ export const updateOrderStatus = async (
       return;
     }
 
+    // Enforce payment confirmation before fulfillment/dispatch for ONLINE orders
+    if (
+      order.paymentMethod === 'ONLINE' &&
+      order.paymentStatus !== 'Paid' &&
+      ['Preparing', 'Out for Delivery', 'Delivered'].includes(orderStatus)
+    ) {
+      res.status(400).json({
+        success: false,
+        message: 'Cannot dispatch or fulfill an online order before payment is verified and Paid.',
+      });
+      return;
+    }
+
     // If order is transitioned to Cancelled and wasn't already cancelled, restore product stock
     if (orderStatus === 'Cancelled' && order.orderStatus !== 'Cancelled') {
       await restoreProductStock(order.items);
       order.cancelReason = cancelReason || 'Cancelled by store';
     }
 
-    // If marked Delivered on COD, update payment status to Paid
+    // If marked Delivered on COD, update payment status to Paid / captured
     if (orderStatus === 'Delivered' && order.paymentMethod === 'COD') {
       order.paymentStatus = 'Paid';
       await Payment.findOneAndUpdate(
         { order: order._id },
-        { $set: { status: 'Successful' } }
+        { $set: { status: 'captured', method: 'cod', paidAt: new Date() } }
       );
     }
 
@@ -596,15 +661,31 @@ export const updateOrderStatus = async (
     await order.save();
 
     if (order.customer) {
-      await Notification.create({
+      const custNotif = await Notification.create({
         recipient: order.customer,
         type: orderStatus === 'Cancelled' ? 'ORDER_CANCELLED' : 'ORDER_STATUS',
         title: `Order #${order.orderNumber} ${orderStatus}`,
-        message: `Your grocery order #${order.orderNumber} is now "${orderStatus}".`,
+        message: `Your Bhomji Mart order #${order.orderNumber} is now "${orderStatus}".`,
         referenceId: order._id.toString(),
         isRead: false,
       });
+
+      emitToUser(order.customer.toString(), 'order:status_updated', {
+        orderId: order._id.toString(),
+        orderNumber: order.orderNumber,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+        cancelReason: order.cancelReason,
+      });
+      emitToUser(order.customer.toString(), 'notification:new', { notification: custNotif });
     }
+
+    emitToAdmins('order:updated', {
+      orderId: order._id.toString(),
+      orderNumber: order.orderNumber,
+      orderStatus: order.orderStatus,
+      paymentStatus: order.paymentStatus,
+    });
 
     res.status(200).json({
       success: true,

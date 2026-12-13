@@ -4,6 +4,8 @@ import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { api } from '../../../lib/api';
+import { loadRazorpayScript } from '../../../lib/razorpay';
+import { connectCustomerSocket } from '../../../lib/socket';
 import { Order } from '../../../lib/types';
 import { useToast } from '../../../context/ToastContext';
 import { useCart } from '../../../context/CartContext';
@@ -22,15 +24,21 @@ function OrderTrackingContent() {
   const params = useParams();
   const searchParams = useSearchParams();
 
-  // Extract ID from params, fallback rewrite pathname, or query string
+  // Extract ID from query string (?id=...) first (for static export /orders/tracking?id=...), or fallback to route param
   const rawParamId = params?.id as string;
   const pathId = typeof window !== 'undefined' ? window.location.pathname.split('/').filter(Boolean).pop() : '';
-  const id = (rawParamId && rawParamId !== 'tracking' && rawParamId !== 'latest' ? rawParamId : pathId) || searchParams.get('id') || '';
+  const id =
+    searchParams.get('id') ||
+    (rawParamId && rawParamId !== 'tracking' && rawParamId !== 'latest' ? rawParamId : '') ||
+    (pathId && pathId !== 'tracking' && pathId !== 'latest' ? pathId : '');
   const isJustPlaced = searchParams.get('success') === 'true';
 
   const { user, isLoading: isAuthLoading } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
+  const [payment, setPayment] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRetryingPayment, setIsRetryingPayment] = useState(false);
+  const [isCheckingPayment, setIsCheckingPayment] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
 
@@ -84,7 +92,7 @@ function OrderTrackingContent() {
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      router.replace(`/login?redirect=${encodeURIComponent(`/orders/${id}`)}`);
+      router.replace(`/login?redirect=${encodeURIComponent(`/orders/tracking?id=${id}`)}`);
       return;
     }
 
@@ -95,6 +103,7 @@ function OrderTrackingContent() {
         const res = await api.getOrderById(id);
         if (res.success && res.order) {
           setOrder(res.order);
+          setPayment(res.payment || null);
         } else {
           setError('Order not found');
         }
@@ -109,6 +118,154 @@ function OrderTrackingContent() {
       loadOrder();
     }
   }, [id, user, isAuthLoading, router]);
+
+  // Real-time live order & payment status updates via Socket.IO
+  useEffect(() => {
+    if (!user || !id) return;
+    const socket = connectCustomerSocket();
+
+    const handleStatusUpdate = (payload: any) => {
+      if (payload?.orderId !== id) return;
+      setOrder((prev) =>
+        prev
+          ? {
+              ...prev,
+              orderStatus: payload.orderStatus || prev.orderStatus,
+              paymentStatus: payload.paymentStatus || prev.paymentStatus,
+              cancelReason: payload.cancelReason ?? prev.cancelReason,
+            }
+          : prev
+      );
+      if (payload.orderStatus) {
+        showToast(`Order #${payload.orderNumber || ''} is now ${payload.orderStatus}`, 'info');
+      }
+    };
+
+    const handlePaymentConfirmed = (payload: any) => {
+      if (payload?.orderId !== id) return;
+      setOrder((prev) =>
+        prev
+          ? {
+              ...prev,
+              orderStatus: payload.orderStatus || prev.orderStatus,
+              paymentStatus: payload.paymentStatus || 'Paid',
+            }
+          : prev
+      );
+      if (payload.payment) {
+        setPayment(payload.payment);
+      }
+      showToast(`Payment confirmed for Order #${payload.orderNumber || ''}!`, 'success');
+    };
+
+    socket.on('order:status_updated', handleStatusUpdate);
+    socket.on('payment:confirmed', handlePaymentConfirmed);
+
+    return () => {
+      socket.off('order:status_updated', handleStatusUpdate);
+      socket.off('payment:confirmed', handlePaymentConfirmed);
+    };
+  }, [id, user, showToast]);
+
+  const handleRetryPayment = async () => {
+    if (!order) return;
+    setIsRetryingPayment(true);
+    try {
+      const sdkLoaded = await loadRazorpayScript();
+      if (!sdkLoaded || typeof window === 'undefined' || !(window as any).Razorpay) {
+        throw new Error('Unable to load Razorpay Checkout SDK.');
+      }
+
+      const res = await api.createRazorpayOrder(order._id);
+      if (res.alreadyPaid) {
+        setOrder(res.order);
+        showToast('Payment was already completed and confirmed!', 'success');
+        return;
+      }
+      if (!res.success || !res.razorpay) {
+        throw new Error(res.message || 'Unable to initialize Razorpay payment.');
+      }
+
+      const rzp = new (window as any).Razorpay({
+        key: res.razorpay.keyId,
+        amount: res.razorpay.amount,
+        currency: res.razorpay.currency || 'INR',
+        name: 'Bhomji Mart',
+        description: `Order #${order.orderNumber}`,
+        order_id: res.razorpay.orderId,
+        prefill: {
+          name: user?.name,
+          email: user?.email,
+          contact: user?.phone,
+        },
+        theme: { color: '#003b1b' },
+        handler: async (response: any) => {
+          try {
+            const verifyRes = await api.verifyRazorpayPayment({
+              orderId: order._id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            if (verifyRes.success && verifyRes.order) {
+              setOrder(verifyRes.order);
+              if (verifyRes.payment) setPayment(verifyRes.payment);
+              showToast('Payment verified and order confirmed!', 'success');
+            }
+          } catch (err: any) {
+            showToast(err.message || 'Payment verification failed', 'error');
+          } finally {
+            setIsRetryingPayment(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsRetryingPayment(false);
+            showToast('Payment window closed.', 'info');
+          },
+        },
+      });
+
+      rzp.on('payment.failed', async (failResp: any) => {
+        setIsRetryingPayment(false);
+        const reason = failResp?.error?.description || 'Payment failed at gateway';
+        showToast(`Payment failed: ${reason}`, 'error');
+        await api
+          .markPaymentFailed({
+            orderId: order._id,
+            razorpayPaymentId: failResp?.error?.metadata?.payment_id,
+            reason,
+          })
+          .catch(() => {});
+      });
+
+      rzp.open();
+    } catch (err: any) {
+      setIsRetryingPayment(false);
+      showToast(err.message || 'Failed to launch Razorpay Checkout', 'error');
+    }
+  };
+
+  const handleCheckPaymentStatus = async () => {
+    if (!order) return;
+    setIsCheckingPayment(true);
+    try {
+      const res = await api.reconcilePaymentStatus(order._id);
+      if (res.success) {
+        if (res.order) setOrder((prev) => (prev ? { ...prev, ...res.order } : prev));
+        if (res.payment) setPayment(res.payment);
+        if (res.order?.paymentStatus === 'Paid') {
+          showToast('Payment verified and order confirmed!', 'success');
+        } else {
+          showToast(`Payment status: ${res.payment?.status || 'pending'}`, 'info');
+        }
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Could not check payment status', 'error');
+    } finally {
+      setIsCheckingPayment(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -180,18 +337,11 @@ function OrderTrackingContent() {
           <span className="text-outline-variant text-[14px]">/</span>
           <span className="text-primary font-bold">Track #{order.orderNumber}</span>
         </nav>
-
-        <div className="flex items-center gap-space-xs">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md font-semibold">
-            <span className="w-2 h-2 rounded-full bg-secondary" />
-            Live Fulfillment Updates
-          </span>
-        </div>
       </div>
 
       {/* Success Banner if Just Placed */}
       {isJustPlaced && (
-        <div className="bg-primary text-on-primary p-6 rounded-2xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in">
+        <div className="bg-primary text-on-primary p-5 sm:p-6 rounded-2xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-4 animate-in fade-in">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
               <span className="material-symbols-outlined text-[28px]">check_circle</span>
@@ -199,7 +349,7 @@ function OrderTrackingContent() {
             <div>
               <h2 className="font-headline-sm text-headline-sm font-bold">Order Placed Successfully!</h2>
               <p className="font-body-sm text-body-sm text-on-primary-container mt-0.5">
-                Thank you for ordering with Grocery Mart. We are packing your farm-fresh groceries.
+                Thank you for ordering with Bhomji Mart. We are preparing your order.
               </p>
             </div>
           </div>
@@ -220,71 +370,37 @@ function OrderTrackingContent() {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors font-label-sm text-label-sm"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors font-label-sm text-label-sm cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[15px]">content_copy</span>
                 <span>{copyFeedback ? 'Copied!' : 'Copy ID'}</span>
               </button>
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold uppercase tracking-wider">
-                <span className="material-symbols-outlined text-[14px]">bolt</span>
-                Express Doorstep Delivery
-              </span>
             </div>
             <p className="font-body-md text-body-md text-on-surface-variant">
-              Placed on <span className="text-on-surface font-medium">{dateStr}</span> • Fulfilled by{' '}
-              <span className="text-on-surface font-medium">Local Cold-Chain Hub #04</span>
+              Placed on <span className="text-on-surface font-medium">{dateStr}</span>
             </p>
           </div>
 
-          {/* Estimated Arrival Callout Widget */}
+          {/* Delivery Status Summary Widget */}
           <div className="bg-surface-container-low rounded-xl p-space-md flex items-center gap-space-md lg:max-w-md w-full sm:w-auto border border-surface-container">
-            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-on-primary shrink-0 shadow-xs">
-              <span className="material-symbols-outlined text-[26px]">schedule</span>
+            <div className="w-11 h-11 rounded-xl bg-primary flex items-center justify-center text-on-primary shrink-0 shadow-xs">
+              <span className="material-symbols-outlined text-[24px]">
+                {isCancelled ? 'cancel' : order.orderStatus === 'Delivered' ? 'check_circle' : 'local_shipping'}
+              </span>
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">
-                Estimated Delivery
+                Order Status
               </span>
               <div className="font-title-md text-title-md font-bold text-primary truncate">
-                {order.orderStatus === 'Delivered' ? 'Delivered' : 'Today, within 45 mins'}
+                {order.orderStatus}
               </div>
-              <span className="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
-                <span className="material-symbols-outlined text-[14px]">timelapse</span>
-                {order.orderStatus === 'Delivered' ? 'Completed' : 'Live dispatch active'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Current Status Highlight Banner */}
-        <div className="mt-space-md p-space-md rounded-xl bg-primary text-on-primary shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-space-md">
-          <div className="flex items-start md:items-center gap-space-sm">
-            <div className="relative flex items-center justify-center shrink-0 w-10 h-10 rounded-full bg-secondary text-on-secondary">
-              <span className="material-symbols-outlined text-[22px]">
-                {isCancelled ? 'cancel' : 'inventory_2'}
-              </span>
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-headline-sm text-headline-sm font-bold text-on-primary">
-                  {isCancelled ? 'Order Cancelled' : `Status: ${order.orderStatus}`}
+              {isCancelled && order.cancelReason && (
+                <span className="font-label-sm text-label-sm text-error font-medium truncate">
+                  {order.cancelReason}
                 </span>
-                {!isCancelled && (
-                  <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold">
-                    Step {currentStepIndex + 1} of 5
-                  </span>
-                )}
-              </div>
-              <p className="font-body-md text-body-md text-on-primary-container mt-0.5">
-                {isCancelled
-                  ? order.cancelReason || 'This order was cancelled.'
-                  : 'Fulfillment Hub is ensuring strict temperature-controlled packing in plastic-free crates.'}
-              </p>
+              )}
             </div>
-          </div>
-          <div className="flex items-center gap-2 self-start md:self-auto shrink-0 bg-primary-container px-3 py-1.5 rounded-lg text-on-primary-container font-label-md text-label-md">
-            <span className="material-symbols-outlined text-[18px]">severe_cold</span>
-            <span>Chilled safety active</span>
           </div>
         </div>
       </section>
@@ -294,14 +410,11 @@ function OrderTrackingContent() {
         <section className="bg-surface-container-lowest rounded-2xl shadow-xs border border-surface-container p-space-md sm:p-space-lg">
           <div className="flex items-center justify-between mb-space-lg">
             <div>
-              <h2 className="font-title-md text-title-md font-bold text-on-surface">Milestone Progress</h2>
+              <h2 className="font-title-md text-title-md font-bold text-on-surface">Order Progress</h2>
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                Live store fulfillment and delivery checkpoints
+                Track your order from confirmation to delivery
               </p>
             </div>
-            <span className="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wider bg-surface-container px-3 py-1 rounded-full">
-              Standard Checkpoint Mode
-            </span>
           </div>
 
           <div className="relative">
@@ -445,8 +558,59 @@ function OrderTrackingContent() {
 
             <div className="bg-surface-container-low p-2.5 rounded-xl text-body-sm font-body-sm flex items-center justify-between border border-surface-container">
               <span>Payment Mode:</span>
-              <strong className="text-primary uppercase">{order.paymentMethod}</strong>
+              <strong className="text-primary uppercase">
+                {order.paymentMethod}
+                {payment?.method ? ` (${payment.method})` : ''}
+              </strong>
             </div>
+
+            <div className="bg-surface-container-low p-2.5 rounded-xl text-body-sm font-body-sm flex items-center justify-between border border-surface-container">
+              <span>Payment Status:</span>
+              <strong
+                className={`uppercase ${
+                  order.paymentStatus === 'Paid'
+                    ? 'text-secondary'
+                    : order.paymentStatus === 'Failed'
+                    ? 'text-error'
+                    : 'text-amber-700'
+                }`}
+              >
+                {order.paymentStatus}
+              </strong>
+            </div>
+
+            {payment?.razorpayPaymentId && (
+              <div className="text-[11px] text-on-surface-variant font-mono truncate">
+                Txn ID: {payment.razorpayPaymentId}
+              </div>
+            )}
+
+            {order.paymentMethod === 'ONLINE' &&
+              order.paymentStatus !== 'Paid' &&
+              order.orderStatus !== 'Cancelled' && (
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={isRetryingPayment}
+                    onClick={handleRetryPayment}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary text-on-primary hover:bg-primary-container text-xs font-bold shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[17px]">credit_card</span>
+                    <span>
+                      {isRetryingPayment ? 'Opening Razorpay...' : 'Complete / Retry Payment'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isCheckingPayment}
+                    onClick={handleCheckPaymentStatus}
+                    className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl border border-primary/30 text-primary hover:bg-surface-container text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">sync</span>
+                    <span>{isCheckingPayment ? 'Checking...' : 'Check Payment Status'}</span>
+                  </button>
+                </div>
+              )}
           </div>
 
           {/* Quick Actions Card */}
@@ -513,9 +677,6 @@ function OrderTrackingContent() {
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isCancelling) setIsCancelModalOpen(false);
-          }}
         >
           <div className="relative w-full max-w-md bg-surface-container-lowest rounded-3xl shadow-2xl border border-surface-container p-6 sm:p-7">
             <div className="w-12 h-12 rounded-2xl bg-error-container/40 text-error flex items-center justify-center mb-4">

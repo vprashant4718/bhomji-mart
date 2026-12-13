@@ -359,9 +359,6 @@ function LoginForm() {
             <span className="font-headline text-sm sm:text-base md:text-headline-sm text-primary tracking-tight leading-none font-bold whitespace-nowrap">
               {storeName}
             </span>
-            <span className="font-label-sm text-[9px] sm:text-[10px] text-secondary leading-none uppercase tracking-widest mt-0.5 font-semibold">
-              Grocery Express
-            </span>
           </div>
         </Link>
 
@@ -708,12 +705,12 @@ function LoginForm() {
           <div className="pt-5 mt-6 flex items-center justify-center gap-4 text-[11px] text-outline border-t border-surface-container">
             <span className="flex items-center gap-1">
               <span className="material-symbols-outlined text-[15px] text-secondary">verified_user</span>
-              <span>256-Bit SSL Encrypted</span>
+              <span>Secure Login</span>
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
               <span className="material-symbols-outlined text-[15px] text-secondary">local_shipping</span>
-              <span>45-Min Express Hub</span>
+              <span>Doorstep Delivery</span>
             </span>
           </div>
         </div>
@@ -721,7 +718,7 @@ function LoginForm() {
 
       {/* Auth Footer */}
       <footer className="relative z-10 w-full py-4 text-center text-xs text-outline border-t border-surface-container/40 bg-surface-container-lowest/50 backdrop-blur-xs">
-        <p>© {new Date().getFullYear()} {storeName} Grocery Express. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} {storeName}. All rights reserved.</p>
       </footer>
     </div>
   );

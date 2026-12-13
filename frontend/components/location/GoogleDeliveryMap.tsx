@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { api } from '../../lib/api';
 import { DeliveryLocation } from '../../lib/types';
-import { JAIPUR_GOOGLE_BOUNDS, JAIPUR_HUBS, DEFAULT_JAIPUR_CENTER } from './mapConstants';
+import { JAIPUR_GOOGLE_BOUNDS, DEFAULT_JAIPUR_CENTER, POPULAR_JAIPUR_PLACES } from './mapConstants';
 
 interface GoogleDeliveryMapProps {
   apiKey: string;
@@ -22,6 +22,7 @@ declare global {
   interface Window {
     google: any;
     initGoogleMapsCallback?: () => void;
+    gm_authFailure?: () => void;
   }
 }
 
@@ -38,11 +39,12 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
   onSwitchToStandardMap,
 }) => {
   const mapElementRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const mapInstanceRef = useRef<any>(null);
-  const geocoderRef = useRef<any>(null);
   const isMapMovingRef = useRef(false);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const lastGeocodedRef = useRef<{ lat: number; lng: number } | null>(null);
+  const onSwitchRef = useRef(onSwitchToStandardMap);
+  onSwitchRef.current = onSwitchToStandardMap;
 
   const [mapType, setMapType] = useState<'roadmap' | 'hybrid'>('roadmap');
   const [currentCoords, setCurrentCoords] = useState<{ lat: number; lng: number }>({
@@ -57,9 +59,22 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
   const [isResolving, setIsResolving] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
 
-  // Load Google Maps JavaScript API script
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<Array<{ name: string; subtext: string; lat: number; lng: number }>>([]);
+  const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+
+  // Load Google Maps JavaScript API script (constant dependency array)
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    window.gm_authFailure = () => {
+      if (onSwitchRef.current) {
+        onSwitchRef.current();
+      } else {
+        setScriptError('Map service unavailable. Please search or enter your address manually.');
+      }
+    };
 
     if (window.google && window.google.maps) {
       setIsScriptLoaded(true);
@@ -68,128 +83,80 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
 
     const existingScript = document.getElementById('google-maps-script');
     if (existingScript) {
-      existingScript.addEventListener('load', () => setIsScriptLoaded(true));
-      return;
+      const onLoad = () => setIsScriptLoaded(true);
+      existingScript.addEventListener('load', onLoad);
+      return () => existingScript.removeEventListener('load', onLoad);
     }
 
     const script = document.createElement('script');
     script.id = 'google-maps-script';
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places,geometry&v=weekly`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&loading=async&v=weekly`;
     script.async = true;
     script.defer = true;
     script.onload = () => setIsScriptLoaded(true);
     script.onerror = () => {
-      setScriptError('Failed to load Google Maps SDK. Please check API Key and network connection.');
+      if (onSwitchRef.current) {
+        onSwitchRef.current();
+      } else {
+        setScriptError('Failed to load map. Please check your network connection.');
+      }
     };
 
     document.head.appendChild(script);
   }, [apiKey]);
 
-  // Reverse geocode with Google Geocoder API
+  // Reverse geocode via backend service (skips redundant calls for <5m jitter)
   const reverseGeocodeGoogle = useCallback(
-    (lat: number, lng: number) => {
-      if (!window.google || !window.google.maps) return;
-
-      if (!geocoderRef.current) {
-        geocoderRef.current = new window.google.maps.Geocoder();
+    async (lat: number, lng: number, force = false) => {
+      const prev = lastGeocodedRef.current;
+      if (
+        !force &&
+        prev &&
+        Math.abs(lat - prev.lat) < 0.00005 &&
+        Math.abs(lng - prev.lng) < 0.00005
+      ) {
+        return;
       }
+      lastGeocodedRef.current = { lat, lng };
 
       setIsResolving(true);
       setResolveError(null);
 
-      geocoderRef.current.geocode(
-        { location: { lat, lng } },
-        (results: any[], status: string) => {
-          if (status === 'OK' && results && results.length > 0) {
-            setIsResolving(false);
-            const top = results[0];
-            let houseNo = '';
-            let building = '';
-            let street = '';
-            let sublocality = '';
-            let area = '';
-            let city = 'Jaipur';
-            let state = 'Rajasthan';
-            let pincode = '';
+      try {
+        const backendRes = await api.reverseGeocode(lat, lng, 10);
+        if (backendRes.success && backendRes.location) {
+          const loc = backendRes.location;
+          const isInsideJaipur =
+            lat >= JAIPUR_GOOGLE_BOUNDS.south &&
+            lat <= JAIPUR_GOOGLE_BOUNDS.north &&
+            lng >= JAIPUR_GOOGLE_BOUNDS.west &&
+            lng <= JAIPUR_GOOGLE_BOUNDS.east;
+          const isZoneServiceable =
+            isInsideJaipur && Boolean(loc.pincode) && serviceableZones.includes(loc.pincode);
 
-            // Search components across all returned results for building and pincode
-            for (const r of results) {
-              for (const c of r.address_components || []) {
-                const types = c.types || [];
-                if (!houseNo && types.includes('street_number')) houseNo = c.long_name;
-                if (!building && (types.includes('premise') || types.includes('subpremise'))) building = c.long_name;
-                if (!street && types.includes('route')) street = c.long_name;
-                if (!sublocality && (types.includes('sublocality_level_1') || types.includes('sublocality'))) sublocality = c.long_name;
-                if (!area && types.includes('neighborhood')) area = c.long_name;
-                if (types.includes('locality')) city = c.long_name;
-                if (types.includes('administrative_area_level_1')) state = c.long_name;
-                if (!pincode && types.includes('postal_code') && /^\d{6}$/.test(c.long_name.trim())) {
-                  pincode = c.long_name.trim();
-                }
-              }
-            }
-
-            // Fallback pincode by known Jaipur zone if Google didn't return a 6-digit postal code
-            if (!pincode) {
-              if (lat >= 26.79 && lat <= 26.90 && lng >= 75.60 && lng <= 75.72) {
-                pincode = '302026'; // Mahapura / Ajmer Rd / SEZ
-              } else if (lat >= 26.83 && lat <= 26.89 && lng >= 75.73 && lng <= 75.79) {
-                pincode = '302020'; // Mansarovar
-              } else if (lat >= 26.88 && lat <= 26.94 && lng >= 75.71 && lng <= 75.77) {
-                pincode = '302021'; // Vaishali Nagar
-              }
-            }
-
-            const primaryArea = area || sublocality || street || building || 'Detected Location';
-            const isInsideJaipur =
-              lat >= JAIPUR_GOOGLE_BOUNDS.south &&
-              lat <= JAIPUR_GOOGLE_BOUNDS.north &&
-              lng >= JAIPUR_GOOGLE_BOUNDS.west &&
-              lng <= JAIPUR_GOOGLE_BOUNDS.east;
-            const isZoneServiceable = isInsideJaipur && Boolean(pincode) && serviceableZones.includes(pincode);
-
-            setResolvedLocation({
-              pincode,
-              area: primaryArea,
-              locality: sublocality || primaryArea,
-              city,
-              state,
-              formattedAddress: top.formatted_address || `${primaryArea}, ${city}`,
-              latitude: lat,
-              longitude: lng,
-              accuracy: 10,
-              houseNo: houseNo || undefined,
-              building: building || undefined,
-              street: street || undefined,
-              isServiceable: isZoneServiceable,
-              provider: 'google',
-            });
-          } else {
-            // Gracefully fallback to backend reverse geocode service
-            api.reverseGeocode(lat, lng, 10)
-              .then((backendRes) => {
-                if (backendRes.success && backendRes.location) {
-                  setResolvedLocation(backendRes.location);
-                } else {
-                  setResolveError('Could not resolve exact building address. Please move the pin or enter your pincode.');
-                }
-              })
-              .catch(() => {
-                setResolveError('Could not resolve exact building address. Please move the pin or enter your pincode.');
-              })
-              .finally(() => {
-                setIsResolving(false);
-              });
-          }
+          setResolvedLocation({
+            ...loc,
+            isServiceable: isZoneServiceable,
+          });
+        } else {
+          setResolveError('Could not resolve address here. Please move the pin or enter your pincode.');
         }
-      );
+      } catch {
+        setResolveError('Could not resolve address here. Please move the pin or enter your pincode.');
+      } finally {
+        setIsResolving(false);
+      }
     },
     [serviceableZones]
   );
 
-  // Initialize Google Map
+  const reverseGeocodeRef = useRef(reverseGeocodeGoogle);
+  reverseGeocodeRef.current = reverseGeocodeGoogle;
+
+  // Initialize Google Map ONCE when script loads (never recreate on pan/zone updates)
   useEffect(() => {
     if (!isScriptLoaded || !mapElementRef.current || !window.google || !window.google.maps) return;
+    if (mapInstanceRef.current) return;
 
     const startLat = initialLat || DEFAULT_JAIPUR_CENTER[0];
     const startLng = initialLng || DEFAULT_JAIPUR_CENTER[1];
@@ -213,7 +180,6 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
 
     mapInstanceRef.current = map;
 
-    // Center pin listener: When map drags/pans, get center coordinates on idle
     map.addListener('dragstart', () => {
       isMapMovingRef.current = true;
     });
@@ -229,40 +195,70 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
 
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
-        reverseGeocodeGoogle(lat, lng);
-      }, 350);
+        reverseGeocodeRef.current(lat, lng);
+      }, 450);
     });
 
-    // Attach Google Places Autocomplete to the search input
-    if (searchInputRef.current && window.google.maps.places) {
-      const autocomplete = new window.google.maps.places.Autocomplete(searchInputRef.current, {
-        componentRestrictions: { country: 'in' },
-        bounds: new window.google.maps.LatLngBounds(
-          { lat: JAIPUR_GOOGLE_BOUNDS.south, lng: JAIPUR_GOOGLE_BOUNDS.west },
-          { lat: JAIPUR_GOOGLE_BOUNDS.north, lng: JAIPUR_GOOGLE_BOUNDS.east }
-        ),
-        fields: ['geometry', 'name', 'formatted_address', 'address_components'],
-      });
-
-      autocomplete.addListener('place_changed', () => {
-        const place = autocomplete.getPlace();
-        if (place.geometry && place.geometry.location) {
-          const newPos = place.geometry.location;
-          map.panTo(newPos);
-          map.setZoom(18);
-          setCurrentCoords({ lat: newPos.lat(), lng: newPos.lng() });
-          reverseGeocodeGoogle(newPos.lat(), newPos.lng());
-        }
-      });
-    }
-
-    // Initial reverse geocode
-    reverseGeocodeGoogle(startLat, startLng);
+    reverseGeocodeRef.current(startLat, startLng, true);
 
     return () => {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     };
-  }, [isScriptLoaded, initialLat, initialLng, reverseGeocodeGoogle]);
+  }, [isScriptLoaded]);
+
+  // Pan smoothly if GPS retry updates initialLat/initialLng externally
+  useEffect(() => {
+    if (!mapInstanceRef.current || !initialLat || !initialLng) return;
+    const prev = lastGeocodedRef.current;
+    if (prev && Math.abs(initialLat - prev.lat) < 0.0001 && Math.abs(initialLng - prev.lng) < 0.0001) {
+      return;
+    }
+    mapInstanceRef.current.panTo({ lat: initialLat, lng: initialLng });
+    mapInstanceRef.current.setZoom(17);
+    setCurrentCoords({ lat: initialLat, lng: initialLng });
+    reverseGeocodeRef.current(initialLat, initialLng, true);
+  }, [initialLat, initialLng]);
+
+  // Search places via backend + Jaipur popular places (zero Google Places billing errors)
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q || q.length < 2) {
+      setSearchResults([]);
+      return;
+    }
+
+    const localMatches = POPULAR_JAIPUR_PLACES.filter(
+      (p) =>
+        p.label.toLowerCase().includes(q.toLowerCase()) ||
+        p.pin.toLowerCase().includes(q.toLowerCase())
+    ).map((p) => ({ name: p.label, subtext: `Jaipur - ${p.pin}`, lat: p.lat, lng: p.lng }));
+
+    setSearchResults(localMatches);
+
+    const timer = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const res = await api.searchLocation(q);
+        if (res.success && Array.isArray(res.suggestions)) {
+          const remote = res.suggestions
+            .filter((s) => typeof s.latitude === 'number' && typeof s.longitude === 'number')
+            .map((s) => ({
+              name: s.area || s.description,
+              subtext: s.description || `${s.city}${s.pincode ? ` - ${s.pincode}` : ''}`,
+              lat: s.latitude as number,
+              lng: s.longitude as number,
+            }));
+          setSearchResults([...localMatches, ...remote].slice(0, 6));
+        }
+      } catch {
+        // Keep local matches
+      } finally {
+        setIsSearching(false);
+      }
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   // Switch map type: Road vs Satellite
   const toggleMapType = (type: 'roadmap' | 'hybrid') => {
@@ -348,25 +344,11 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h3 className="text-xs sm:text-sm font-extrabold text-on-surface truncate">
-                  Pinpoint Exact Delivery Location
+                  Confirm Delivery Location
                 </h3>
-                <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full shrink-0 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  Google Maps
-                </span>
-                {onSwitchToStandardMap && (
-                  <button
-                    type="button"
-                    onClick={onSwitchToStandardMap}
-                    className="text-[10px] font-bold text-on-surface-variant hover:text-primary underline cursor-pointer shrink-0"
-                    title="Switch back to OpenStreetMap / Esri view"
-                  >
-                    Use standard map
-                  </button>
-                )}
               </div>
               <p className="text-[11px] text-on-surface-variant truncate">
-                Search building or move the map under the pin for doorstep delivery.
+                Move the map or search to set your delivery pin.
               </p>
             </div>
           </div>
@@ -382,7 +364,7 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
-              🗺️ Street
+              Street
             </button>
             <button
               type="button"
@@ -393,40 +375,75 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
-              🛰️ Satellite (Rooftops)
+              Satellite
             </button>
           </div>
         </div>
 
-        {/* Google Places Search Box */}
+        {/* Search Box */}
         <div className="relative">
           <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">
             search
           </span>
           <input
-            ref={searchInputRef}
             type="text"
-            placeholder="Search apartment, society, street or landmark (e.g. Manglam Grand City, Mahapura)..."
-            className="w-full bg-surface-container-low pl-9 pr-4 py-2 rounded-xl text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-surface-container transition-all"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setShowSearchDropdown(true);
+            }}
+            onFocus={() => setShowSearchDropdown(true)}
+            placeholder="Search area, street or landmark..."
+            className="w-full bg-surface-container-low pl-9 pr-9 py-2 rounded-xl text-xs text-on-surface outline-none focus:ring-2 focus:ring-primary border border-surface-container transition-all"
           />
-        </div>
-      </div>
+          {isSearching ? (
+            <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-primary text-[16px] animate-spin">
+              progress_activity
+            </span>
+          ) : searchQuery ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSearchResults([]);
+                setShowSearchDropdown(false);
+              }}
+              className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface text-[16px] cursor-pointer"
+            >
+              close
+            </button>
+          ) : null}
 
-      {/* Quick Hub Shortcuts */}
-      <div className="bg-surface-container-low px-4 py-1.5 border-b border-surface-container flex items-center gap-1.5 overflow-x-auto z-10">
-        <span className="text-[10px] font-extrabold uppercase tracking-wider text-outline shrink-0 pr-1">
-          Quick Hubs:
-        </span>
-        {JAIPUR_HUBS.map((hub) => (
-          <button
-            key={hub.name}
-            type="button"
-            onClick={() => handleSnapToHub(hub.lat, hub.lng)}
-            className="px-2.5 py-0.5 rounded-full bg-surface-container-lowest hover:bg-primary hover:text-white border border-surface-container text-[11px] font-semibold text-on-surface transition-all cursor-pointer shrink-0 shadow-2xs"
-          >
-            📍 {hub.name}
-          </button>
-        ))}
+          {showSearchDropdown && searchResults.length > 0 && (
+            <div className="absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest rounded-xl border border-surface-container shadow-xl max-h-52 overflow-y-auto z-30 divide-y divide-surface-container">
+              {searchResults.map((item, idx) => (
+                <button
+                  key={`${item.name}-${idx}`}
+                  type="button"
+                  onClick={() => {
+                    setShowSearchDropdown(false);
+                    setSearchQuery(item.name);
+                    if (mapInstanceRef.current) {
+                      mapInstanceRef.current.panTo({ lat: item.lat, lng: item.lng });
+                      mapInstanceRef.current.setZoom(18);
+                    }
+                    setCurrentCoords({ lat: item.lat, lng: item.lng });
+                    reverseGeocodeRef.current(item.lat, item.lng, true);
+                  }}
+                  className="w-full px-3.5 py-2.5 text-left hover:bg-surface-container-low transition flex items-start gap-2 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[16px] text-primary shrink-0 mt-0.5">
+                    location_on
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-on-surface truncate">{item.name}</div>
+                    <div className="text-[11px] text-on-surface-variant truncate">{item.subtext}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Map Canvas with Center Pin Drop */}
@@ -514,7 +531,7 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
               </div>
               <p className="text-[11px] sm:text-xs text-on-surface-variant line-clamp-2 mt-0.5 leading-relaxed">
                 {isResolving
-                  ? 'Querying Google Geocoding for building and street...'
+                  ? 'Finding address...'
                   : resolveError
                   ? resolveError
                   : resolvedLocation?.formattedAddress ||
@@ -529,7 +546,7 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
               {isServiceable ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container/60 text-secondary text-[11px] font-bold">
                   <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
-                  <span>30–45m Express</span>
+                  <span>Deliverable</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container text-[11px] font-bold">
@@ -583,8 +600,8 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
               {isResolving
                 ? 'Verifying Location...'
                 : isServiceable
-                ? 'Confirm Delivery Location & Enter House No.'
-                : 'Delivery Unavailable Outside Jaipur'}
+                ? 'Confirm Location'
+                : 'Delivery Unavailable Here'}
             </span>
             <span className="material-symbols-outlined text-[16px]">
               {isServiceable ? 'arrow_forward' : 'block'}

@@ -8,6 +8,7 @@ import { ENV } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import apiRouter from './routes/index.js';
+import webhookRoutes from './routes/webhookRoutes.js';
 
 export const createApp = (): Application => {
   const app = express();
@@ -58,6 +59,9 @@ export const createApp = (): Application => {
       allowedHeaders: ['Content-Type', 'Authorization'],
     })
   );
+
+  // Mount webhook routes BEFORE global JSON parser to preserve raw body for signature verification
+  app.use('/api/webhooks', webhookRoutes);
 
   // Request body and cookie parsing
   app.use(express.json({ limit: '10mb' }));
