@@ -193,3 +193,32 @@ export async function validateAndApplyCoupon(
     message: `Coupon "${cleanCode}" applied! You saved ₹${discountAmount}.`,
   };
 }
+
+/**
+ * Atomically increments coupon usage only if usageLimit has not been exceeded.
+ * Prevents concurrent race-condition redemptions.
+ */
+export async function redeemCouponAtomically(couponId: any): Promise<boolean> {
+  const updated = await Promotion.findOneAndUpdate(
+    {
+      _id: couponId,
+      isActive: true,
+      $or: [
+        { usageLimit: { $exists: false } },
+        { usageLimit: null },
+        { $expr: { $lt: ['$usedCount', '$usageLimit'] } },
+      ],
+    },
+    { $inc: { usedCount: 1 } },
+    { new: true }
+  );
+  return Boolean(updated);
+}
+
+export async function rollbackCouponRedemption(couponId: any): Promise<void> {
+  if (!couponId) return;
+  await Promotion.findOneAndUpdate(
+    { _id: couponId, usedCount: { $gt: 0 } },
+    { $inc: { usedCount: -1 } }
+  );
+}

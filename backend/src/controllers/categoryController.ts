@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { Category } from '../models/Category.js';
 import { Product } from '../models/Product.js';
 import { generateSlug } from '../utils/slugify.js';
+import { escapeRegex } from '../utils/sanitize.js';
 
 // Public: Get all active categories
 export const getCategories = async (
@@ -35,7 +36,7 @@ export const getAdminCategories = async (
     const query: Record<string, any> = {};
 
     if (search && String(search).trim()) {
-      query.name = { $regex: String(search).trim(), $options: 'i' };
+      query.name = { $regex: escapeRegex(search), $options: 'i' };
     }
 
     if (page !== undefined || limit !== undefined) {

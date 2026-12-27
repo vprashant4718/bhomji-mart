@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { Promotion, IPromotion } from '../models/Promotion.js';
 import { validateAndApplyCoupon, getActiveCampaigns } from '../services/promotionService.js';
+import { escapeRegex } from '../utils/sanitize.js';
 
 // ==========================================
 // ADMIN ENDPOINTS (Require admin role)
@@ -37,7 +38,7 @@ export const getAdminPromotions = async (
     }
 
     if (search && String(search).trim()) {
-      const term = String(search).trim();
+      const term = escapeRegex(search);
       filter.$or = [
         { title: { $regex: term, $options: 'i' } },
         { code: { $regex: term, $options: 'i' } },

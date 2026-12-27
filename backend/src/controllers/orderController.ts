@@ -4,7 +4,7 @@ import { Address } from '../models/Address.js';
 import { Notification } from '../models/Notification.js';
 import { Payment } from '../models/Payment.js';
 import { Promotion } from '../models/Promotion.js';
-import { validateAndApplyCoupon } from '../services/promotionService.js';
+import { validateAndApplyCoupon, redeemCouponAtomically, rollbackCouponRedemption } from '../services/promotionService.js';
 import {
   getStoreSettings,
   generateOrderNumber,
@@ -201,17 +201,25 @@ export const createOrder = async (
       return;
     }
 
-    // 4. Validate and apply coupon if provided
+    // 4. Validate and atomically redeem coupon if provided
     let discountAmount = 0;
     let appliedCouponCode: string | undefined = undefined;
+    let redeemedCouponId: any = null;
 
     if (couponCode) {
       try {
         const cRes = await validateAndApplyCoupon(couponCode, cart.subtotal);
+        const redeemed = await redeemCouponAtomically(cRes.coupon._id);
+        if (!redeemed) {
+          res.status(400).json({
+            success: false,
+            message: `Coupon code "${cRes.coupon.code}" has reached its maximum redemptions.`,
+          });
+          return;
+        }
         discountAmount = cRes.discountAmount;
         appliedCouponCode = cRes.coupon.code;
-        // Atomically increment coupon usage
-        await Promotion.findByIdAndUpdate(cRes.coupon._id, { $inc: { usedCount: 1 } });
+        redeemedCouponId = cRes.coupon._id;
       } catch (cErr: any) {
         res.status(400).json({
           success: false,
@@ -284,8 +292,9 @@ export const createOrder = async (
           status: 'created',
         });
       } catch (rzpErr: any) {
-        // Rollback reserved stock and remove orphaned order if Razorpay order creation fails
+        // Rollback reserved stock, coupon redemption, and remove orphaned order if Razorpay order creation fails
         await restoreProductStock(cart.items);
+        await rollbackCouponRedemption(redeemedCouponId);
         await Order.findByIdAndDelete(order._id);
         throw new Error(rzpErr.message || 'Unable to initiate Razorpay payment');
       }
@@ -535,7 +544,7 @@ export const getAdminOrders = async (
       const escaped = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       query.$or = [
         { orderNumber: { $regex: escaped, $options: 'i' } },
-        { 'shippingAddress.fullName': { $regex: escaped, $options: 'i' } },
+        { 'shippingAddress.recipientName': { $regex: escaped, $options: 'i' } },
         { 'shippingAddress.phone': { $regex: escaped, $options: 'i' } },
       ];
     }

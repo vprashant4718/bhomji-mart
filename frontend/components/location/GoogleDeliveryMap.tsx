@@ -153,55 +153,76 @@ export const GoogleDeliveryMap: React.FC<GoogleDeliveryMapProps> = ({
   const reverseGeocodeRef = useRef(reverseGeocodeGoogle);
   reverseGeocodeRef.current = reverseGeocodeGoogle;
 
-  // Initialize Google Map ONCE when script loads (never recreate on pan/zone updates)
+  // Initialize Google Map ONCE when script loads (supports both legacy & loading=async importLibrary)
   useEffect(() => {
     if (!isScriptLoaded || !mapElementRef.current || !window.google || !window.google.maps) return;
     if (mapInstanceRef.current) return;
 
-    const startLat = initialLat || DEFAULT_JAIPUR_CENTER[0];
-    const startLng = initialLng || DEFAULT_JAIPUR_CENTER[1];
+    let cancelled = false;
 
-    const map = new window.google.maps.Map(mapElementRef.current, {
-      center: { lat: startLat, lng: startLng },
-      zoom: 17,
-      minZoom: 11,
-      maxZoom: 21,
-      mapTypeId: mapType,
-      mapTypeControl: false,
-      streetViewControl: false,
-      fullscreenControl: false,
-      zoomControl: false,
-      gestureHandling: 'greedy',
-      restriction: {
-        latLngBounds: JAIPUR_GOOGLE_BOUNDS,
-        strictBounds: false,
-      },
+    const initMap = async () => {
+      let MapConstructor = window.google?.maps?.Map;
+      if (typeof MapConstructor !== 'function' && typeof window.google?.maps?.importLibrary === 'function') {
+        const mapsLib = await window.google.maps.importLibrary('maps');
+        MapConstructor = mapsLib?.Map;
+      }
+
+      if (cancelled || typeof MapConstructor !== 'function' || !mapElementRef.current || mapInstanceRef.current) {
+        return;
+      }
+
+      const startLat = initialLat || DEFAULT_JAIPUR_CENTER[0];
+      const startLng = initialLng || DEFAULT_JAIPUR_CENTER[1];
+
+      const map = new MapConstructor(mapElementRef.current, {
+        center: { lat: startLat, lng: startLng },
+        zoom: 17,
+        minZoom: 11,
+        maxZoom: 21,
+        mapTypeId: mapType,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+        zoomControl: false,
+        gestureHandling: 'greedy',
+        restriction: {
+          latLngBounds: JAIPUR_GOOGLE_BOUNDS,
+          strictBounds: false,
+        },
+      });
+
+      mapInstanceRef.current = map;
+
+      map.addListener('dragstart', () => {
+        isMapMovingRef.current = true;
+      });
+
+      map.addListener('idle', () => {
+        isMapMovingRef.current = false;
+        const center = map.getCenter();
+        if (!center) return;
+
+        const lat = center.lat();
+        const lng = center.lng();
+        setCurrentCoords({ lat, lng });
+
+        if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = setTimeout(() => {
+          reverseGeocodeRef.current(lat, lng);
+        }, 450);
+      });
+
+      reverseGeocodeRef.current(startLat, startLng, true);
+    };
+
+    initMap().catch(() => {
+      if (!cancelled && onSwitchRef.current) {
+        onSwitchRef.current();
+      }
     });
-
-    mapInstanceRef.current = map;
-
-    map.addListener('dragstart', () => {
-      isMapMovingRef.current = true;
-    });
-
-    map.addListener('idle', () => {
-      isMapMovingRef.current = false;
-      const center = map.getCenter();
-      if (!center) return;
-
-      const lat = center.lat();
-      const lng = center.lng();
-      setCurrentCoords({ lat, lng });
-
-      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = setTimeout(() => {
-        reverseGeocodeRef.current(lat, lng);
-      }, 450);
-    });
-
-    reverseGeocodeRef.current(startLat, startLng, true);
 
     return () => {
+      cancelled = true;
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     };
   }, [isScriptLoaded]);

@@ -28,11 +28,15 @@ export const generateRefreshToken = (payload: TokenPayload): string => {
 };
 
 export const verifyToken = (token: string): TokenPayload => {
-  return jwt.verify(token, ENV.JWT_SECRET) as TokenPayload;
+  return jwt.verify(token, ENV.JWT_SECRET, {
+    algorithms: ['HS256'],
+  }) as TokenPayload;
 };
 
 export const verifyRefreshToken = (token: string): TokenPayload => {
-  return jwt.verify(token, ENV.JWT_REFRESH_SECRET) as TokenPayload;
+  return jwt.verify(token, ENV.JWT_REFRESH_SECRET, {
+    algorithms: ['HS256'],
+  }) as TokenPayload;
 };
 
 /**

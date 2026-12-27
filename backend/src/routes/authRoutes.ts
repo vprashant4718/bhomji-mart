@@ -18,6 +18,7 @@ import {
   updateProfileSchema,
   requestOtpSchema,
   verifyOtpSchema,
+  changePasswordSchema,
 } from '../validations/authValidation.js';
 
 import { authLimiter } from '../middleware/rateLimiter.js';
@@ -49,7 +50,7 @@ router.get('/session', optionalAuth, (req, res) => {
 });
 router.get('/me', requireAuth, getMe);
 router.put('/profile', requireAuth, validateRequest(updateProfileSchema), updateProfile);
-router.put('/change-password', requireAuth, changePassword);
+router.put('/change-password', requireAuth, validateRequest(changePasswordSchema), changePassword);
 router.delete('/account', requireAuth, deleteAccount);
 
 export default router;

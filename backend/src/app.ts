@@ -9,9 +9,40 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import apiRouter from './routes/index.js';
 import webhookRoutes from './routes/webhookRoutes.js';
+import { stripDangerousKeys } from './utils/sanitize.js';
+
+export const isOriginAllowed = (origin?: string): boolean => {
+  if (!origin) return true; // Non-browser clients (curl, mobile, server-to-server)
+  const rawOrigins = [
+    ...(ENV.CLIENT_URL ? ENV.CLIENT_URL.split(',') : []),
+    ...(ENV.ADMIN_URL ? ENV.ADMIN_URL.split(',') : []),
+    ...(ENV.NODE_ENV !== 'production' ? ['http://localhost:3000', 'http://localhost:5173'] : []),
+  ];
+  const allowedOrigins = rawOrigins
+    .map((url) => url.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  const normalizedOrigin = origin.trim().replace(/\/+$/, '');
+
+  if (allowedOrigins.includes(normalizedOrigin) || normalizedOrigin.endsWith('.onrender.com')) {
+    return true;
+  }
+
+  if (
+    ENV.NODE_ENV !== 'production' &&
+    (normalizedOrigin.includes('localhost') || normalizedOrigin.includes('127.0.0.1'))
+  ) {
+    return true;
+  }
+
+  return false;
+};
 
 export const createApp = (): Application => {
   const app = express();
+
+  // Trust first reverse proxy (Render/Nginx) for accurate rate-limit IP detection
+  app.set('trust proxy', 1);
 
   // Security headers
   app.use(
@@ -20,43 +51,20 @@ export const createApp = (): Application => {
     })
   );
 
-  // CORS configuration for Frontend, Admin Panel, and Render Cloud URLs
-  const rawOrigins = [
-    ...(ENV.CLIENT_URL ? ENV.CLIENT_URL.split(',') : []),
-    ...(ENV.ADMIN_URL ? ENV.ADMIN_URL.split(',') : []),
-    'http://localhost:3000',
-    'http://localhost:5173',
-  ];
-  const allowedOrigins = rawOrigins
-    .map((url) => url.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
-
+  // Strict CORS configuration for Frontend, Admin Panel, and Render Cloud URLs
   app.use(
     cors({
       origin: (origin, callback) => {
-        // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
-        if (!origin) {
+        if (isOriginAllowed(origin)) {
           return callback(null, true);
         }
-
-        const normalizedOrigin = origin.trim().replace(/\/+$/, '');
-
-        // Allow explicitly configured origins, local development, and Render domains
-        if (
-          allowedOrigins.includes(normalizedOrigin) ||
-          normalizedOrigin.endsWith('.onrender.com') ||
-          normalizedOrigin.includes('localhost') ||
-          normalizedOrigin.includes('127.0.0.1')
-        ) {
-          return callback(null, true);
-        }
-
-        // Allow during staging/development
-        return callback(null, true);
+        const corsErr: any = new Error('Not allowed by CORS');
+        corsErr.statusCode = 403;
+        return callback(corsErr);
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Client-App'],
     })
   );
 
@@ -67,6 +75,38 @@ export const createApp = (): Application => {
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
   app.use(cookieParser());
+
+  // Sanitize request body & query against NoSQL operator injection ($) and prototype pollution
+  app.use((req: Request, _res: Response, next) => {
+    if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+      req.body = stripDangerousKeys(req.body);
+    }
+    if (req.query && typeof req.query === 'object') {
+      const sanitizedQuery = stripDangerousKeys(req.query);
+      for (const key of Object.keys(req.query)) {
+        if (!(key in sanitizedQuery)) {
+          delete req.query[key];
+        }
+      }
+    }
+    next();
+  });
+
+  // CSRF Origin validation for state-changing browser requests using cookies
+  app.use('/api', (req: Request, res: Response, next) => {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+      return next();
+    }
+    const origin = req.headers.origin;
+    if (origin && !isOriginAllowed(origin)) {
+      res.status(403).json({
+        success: false,
+        message: 'Cross-origin state-changing request rejected.',
+      });
+      return;
+    }
+    return next();
+  });
 
   // Logging
   if (ENV.NODE_ENV !== 'test') {

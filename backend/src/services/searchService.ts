@@ -1,6 +1,7 @@
 import { Product, IProduct } from '../models/Product.js';
 import { Category, ICategory } from '../models/Category.js';
 import { enrichProductsList } from './promotionService.js';
+import { escapeHtml } from '../utils/sanitize.js';
 
 // ==========================================
 // 1. INDIAN GROCERY SYNONYM & TRANSLITERATION DICTIONARY
@@ -800,13 +801,13 @@ export async function getFastSearchSuggestions(
     const name = p.name;
     const lowerName = name.toLowerCase();
     const queryTerm = cleanQuery.toLowerCase();
-    let highlightedName = name;
+    let highlightedName = escapeHtml(name);
 
     const matchIdx = lowerName.indexOf(queryTerm);
     if (matchIdx !== -1) {
-      const before = name.slice(0, matchIdx);
-      const match = name.slice(matchIdx, matchIdx + queryTerm.length);
-      const after = name.slice(matchIdx + queryTerm.length);
+      const before = escapeHtml(name.slice(0, matchIdx));
+      const match = escapeHtml(name.slice(matchIdx, matchIdx + queryTerm.length));
+      const after = escapeHtml(name.slice(matchIdx + queryTerm.length));
       highlightedName = `${before}<mark class="bg-primary/20 text-primary font-bold rounded-xs px-0.5">${match}</mark>${after}`;
     }
 

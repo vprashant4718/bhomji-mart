@@ -29,11 +29,19 @@ export const createAddress = async (
   try {
     const addressCount = await Address.countDocuments({ user: req.user?._id });
     const isFirstAddress = addressCount === 0;
+    const shouldBeDefault = isFirstAddress ? true : Boolean(req.body.isDefault);
+
+    if (shouldBeDefault && !isFirstAddress) {
+      await Address.updateMany(
+        { user: req.user?._id },
+        { $set: { isDefault: false } }
+      );
+    }
 
     const address = await Address.create({
       ...req.body,
       user: req.user?._id,
-      isDefault: isFirstAddress ? true : req.body.isDefault || false,
+      isDefault: shouldBeDefault,
     });
 
     res.status(201).json({

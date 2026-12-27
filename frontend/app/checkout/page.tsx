@@ -394,6 +394,12 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
+      // If switching from an unpaid pending ONLINE order to COD, cancel the unpaid order first to prevent duplicates & stock leaks
+      if (paymentMethod === 'COD' && pendingOrder) {
+        await api.cancelOrder(pendingOrder._id, 'Switched to Cash on Delivery').catch(() => {});
+        setPendingOrder(null);
+      }
+
       // Reuse existing unpaid online order instead of creating duplicate orders on retry
       if (paymentMethod === 'ONLINE' && pendingOrder) {
         const retryRes = await api.createRazorpayOrder(pendingOrder._id);

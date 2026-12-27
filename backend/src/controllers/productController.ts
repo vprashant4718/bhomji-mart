@@ -13,6 +13,7 @@ import {
   getFastSearchSuggestions,
   getTrendingSearches,
 } from '../services/searchService.js';
+import { escapeRegex } from '../utils/sanitize.js';
 
 // Public: Get active products with search, category filtering & pagination
 export const getProducts = async (
@@ -68,7 +69,7 @@ export const getProducts = async (
 
     // Filter by Brand
     if (brand) {
-      query.brand = { $regex: new RegExp(`^${String(brand).trim()}$`, 'i') };
+      query.brand = { $regex: new RegExp(`^${escapeRegex(brand)}$`, 'i') };
     }
 
     // Filter by Price range
@@ -188,7 +189,7 @@ export const getAdminProducts = async (
     const query: Record<string, any> = {};
 
     if (search) {
-      query.name = { $regex: String(search), $options: 'i' };
+      query.name = { $regex: escapeRegex(search), $options: 'i' };
     }
 
     if (category && mongoose.Types.ObjectId.isValid(String(category))) {

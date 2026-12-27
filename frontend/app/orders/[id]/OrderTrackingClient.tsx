@@ -97,10 +97,27 @@ function OrderTrackingContent() {
     }
 
     async function loadOrder() {
-      if (!id || !user) return;
+      if (!user) return;
+      let targetOrderId = id;
+      if (!targetOrderId && rawParamId === 'latest') {
+        setIsLoading(true);
+        try {
+          const latestRes = await api.getMyOrders({ limit: 1 });
+          targetOrderId = latestRes?.orders?.[0]?._id || '';
+        } catch {
+          targetOrderId = '';
+        }
+      }
+
+      if (!targetOrderId) {
+        setError('Order not found');
+        setIsLoading(false);
+        return;
+      }
+
       setIsLoading(true);
       try {
-        const res = await api.getOrderById(id);
+        const res = await api.getOrderById(targetOrderId);
         if (res.success && res.order) {
           setOrder(res.order);
           setPayment(res.payment || null);
@@ -117,7 +134,7 @@ function OrderTrackingContent() {
     if (user) {
       loadOrder();
     }
-  }, [id, user, isAuthLoading, router]);
+  }, [id, rawParamId, user, isAuthLoading, router]);
 
   // Real-time live order & payment status updates via Socket.IO
   useEffect(() => {

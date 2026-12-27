@@ -35,7 +35,7 @@ export default function OrdersHistoryPage() {
       if (!user) return;
       setIsLoading(true);
       try {
-        const res = await api.getMyOrders();
+        const res = await api.getMyOrders({ limit: 50 });
         if (res.success && res.orders) {
           setOrders(res.orders);
         }

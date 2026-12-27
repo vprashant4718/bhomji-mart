@@ -72,6 +72,10 @@ export const validateAndCalculateCart = async (
   const campaigns = await getActiveCampaigns();
 
   for (const raw of rawItems) {
+    if (!Number.isInteger(raw.quantity) || raw.quantity < 1 || raw.quantity > 99) {
+      throw new Error('Item quantity must be a whole number between 1 and 99.');
+    }
+
     const rawProduct = await Product.findById(raw.productId);
 
     if (!rawProduct) {
@@ -110,10 +114,27 @@ export const validateAndCalculateCart = async (
 };
 
 export const decrementProductStock = async (items: IOrderItem[]): Promise<void> => {
+  const decremented: IOrderItem[] = [];
   for (const item of items) {
-    await Product.findByIdAndUpdate(item.product, {
-      $inc: { stockQuantity: -item.quantity },
-    });
+    const updated = await Product.findOneAndUpdate(
+      {
+        _id: item.product,
+        isActive: true,
+        stockQuantity: { $gte: item.quantity },
+      },
+      {
+        $inc: { stockQuantity: -item.quantity },
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      // Rollback previously decremented items in this batch
+      await restoreProductStock(decremented);
+      throw new Error(`Insufficient stock for "${item.name}". Please review your cart.`);
+    }
+
+    decremented.push(item);
   }
 };
 

@@ -86,7 +86,7 @@ export const markAsRead = async (
   }
 };
 
-// Customer: Get notifications for current user
+// Customer: Get notifications for current user with pagination (never expose admin-only NEW_ORDER notifications)
 export const getCustomerNotifications = async (
   req: Request,
   res: Response,
@@ -94,20 +94,20 @@ export const getCustomerNotifications = async (
 ): Promise<void> => {
   try {
     const userId = req.user?._id;
-    const { limit = '30' } = req.query;
-    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 30));
+    const { page = '1', limit = '20', unreadOnly } = req.query;
+    const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 20));
+    const skip = (pageNum - 1) * limitNum;
 
-    const query = {
-      $or: [
-        { recipient: userId },
-        { recipient: { $exists: false } },
-        { recipient: null },
-      ],
-    };
+    const query: Record<string, any> = { recipient: userId };
+    if (unreadOnly === 'true') {
+      query.isRead = false;
+    }
 
-    const [notifications, unreadCount] = await Promise.all([
-      Notification.find(query).sort({ createdAt: -1 }).limit(limitNum),
-      Notification.countDocuments({ ...query, isRead: false }),
+    const [notifications, total, unreadCount] = await Promise.all([
+      Notification.find(query).sort({ createdAt: -1 }).skip(skip).limit(limitNum),
+      Notification.countDocuments(query),
+      Notification.countDocuments({ recipient: userId, isRead: false }),
     ]);
 
     res.status(200).json({
@@ -115,6 +115,12 @@ export const getCustomerNotifications = async (
       unreadCount,
       count: notifications.length,
       notifications,
+      pagination: {
+        total,
+        page: pageNum,
+        limit: limitNum,
+        pages: Math.ceil(total / limitNum) || 1,
+      },
     });
   } catch (error) {
     next(error);

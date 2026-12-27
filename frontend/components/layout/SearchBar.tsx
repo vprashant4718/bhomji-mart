@@ -563,10 +563,22 @@ const SearchBarInner: React.FC<SearchBarProps> = ({
 
                           <div className="min-w-0 flex-1 text-left">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <h4
-                                className="font-label-md text-xs sm:text-sm text-on-surface font-semibold truncate group-hover:text-primary transition-colors"
-                                dangerouslySetInnerHTML={{ __html: item.highlightedName || item.name }}
-                              />
+                              <h4 className="font-label-md text-xs sm:text-sm text-on-surface font-semibold truncate group-hover:text-primary transition-colors">
+                                {(() => {
+                                  const q = query.trim().toLowerCase();
+                                  const idx = q ? item.name.toLowerCase().indexOf(q) : -1;
+                                  if (idx === -1) return item.name;
+                                  return (
+                                    <>
+                                      {item.name.slice(0, idx)}
+                                      <mark className="bg-primary/20 text-primary font-bold rounded-xs px-0.5">
+                                        {item.name.slice(idx, idx + q.length)}
+                                      </mark>
+                                      {item.name.slice(idx + q.length)}
+                                    </>
+                                  );
+                                })()}
+                              </h4>
                               {item.brand && (
                                 <span className="inline-block px-1.5 py-0.2 rounded bg-surface-container text-primary font-bold text-[9px] border border-surface-container-high shrink-0">
                                   {item.brand}

@@ -4,7 +4,7 @@ import { Payment, IPayment } from '../models/Payment.js';
 import { Notification } from '../models/Notification.js';
 import { Address } from '../models/Address.js';
 import { Promotion } from '../models/Promotion.js';
-import { validateAndApplyCoupon } from '../services/promotionService.js';
+import { validateAndApplyCoupon, redeemCouponAtomically, rollbackCouponRedemption } from '../services/promotionService.js';
 import {
   getStoreSettings,
   generateOrderNumber,
@@ -381,18 +381,32 @@ export const createRazorpayOrderEndpoint = async (
 
       let discountAmount = 0;
       let appliedCouponCode: string | undefined;
+      let redeemedCouponId: any = null;
       if (couponCode) {
         const cRes = await validateAndApplyCoupon(couponCode, cart.subtotal);
+        const redeemed = await redeemCouponAtomically(cRes.coupon._id);
+        if (!redeemed) {
+          res.status(400).json({
+            success: false,
+            message: `Coupon code "${cRes.coupon.code}" has reached its maximum redemptions.`,
+          });
+          return;
+        }
         discountAmount = cRes.discountAmount;
         appliedCouponCode = cRes.coupon.code;
-        await Promotion.findByIdAndUpdate(cRes.coupon._id, { $inc: { usedCount: 1 } });
+        redeemedCouponId = cRes.coupon._id;
       }
 
       const deliveryFee =
         cart.subtotal >= settings.freeDeliveryThreshold ? 0 : settings.deliveryCharge;
       const total = Math.max(0, cart.subtotal - discountAmount) + deliveryFee;
 
-      await decrementProductStock(cart.items);
+      try {
+        await decrementProductStock(cart.items);
+      } catch (stockErr) {
+        await rollbackCouponRedemption(redeemedCouponId);
+        throw stockErr;
+      }
       const orderNumber = generateOrderNumber();
 
       try {
@@ -413,6 +427,7 @@ export const createRazorpayOrderEndpoint = async (
         });
       } catch (err) {
         await restoreProductStock(cart.items);
+        await rollbackCouponRedemption(redeemedCouponId);
         throw err;
       }
     } else {

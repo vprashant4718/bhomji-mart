@@ -24,4 +24,18 @@ export const ENV = {
   TWILIO_PHONE_NUMBER: process.env.TWILIO_PHONE_NUMBER || '',
   MSG91_AUTH_KEY: process.env.MSG91_AUTH_KEY || '',
   MSG91_TEMPLATE_ID: process.env.MSG91_TEMPLATE_ID || '',
+  // Meta WhatsApp Cloud API Webhook configuration
+  WHATSAPP_WEBHOOK_VERIFY_TOKEN: process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || '',
+  WHATSAPP_APP_SECRET: process.env.WHATSAPP_APP_SECRET || '',
 };
+
+if (
+  ENV.NODE_ENV === 'production' &&
+  (!process.env.JWT_SECRET ||
+    ENV.JWT_SECRET.includes('default_secret_key_change_in_production') ||
+    ENV.JWT_SECRET.length < 32)
+) {
+  throw new Error(
+    '[Security] FATAL: JWT_SECRET must be set to a strong (>=32 char) secret in production.'
+  );
+}

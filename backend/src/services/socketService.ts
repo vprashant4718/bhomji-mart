@@ -1,6 +1,6 @@
 import http from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
-import { ENV } from '../config/env.js';
+import { isOriginAllowed } from '../app.js';
 import { verifyToken, TokenPayload } from '../utils/jwt.js';
 
 let ioInstance: SocketIOServer | null = null;
@@ -43,30 +43,11 @@ const extractSocketToken = (socket: Socket): string | null => {
 };
 
 export const initSocketServer = (httpServer: http.Server): SocketIOServer => {
-  const rawOrigins = [
-    ...(ENV.CLIENT_URL ? ENV.CLIENT_URL.split(',') : []),
-    ...(ENV.ADMIN_URL ? ENV.ADMIN_URL.split(',') : []),
-    'http://localhost:3000',
-    'http://localhost:5173',
-  ];
-  const allowedOrigins = rawOrigins
-    .map((url) => url.trim().replace(/\/+$/, ''))
-    .filter(Boolean);
-
   const io = new SocketIOServer(httpServer, {
     cors: {
       origin: (origin, callback) => {
-        if (!origin) return callback(null, true);
-        const normalized = origin.trim().replace(/\/+$/, '');
-        if (
-          allowedOrigins.includes(normalized) ||
-          normalized.endsWith('.onrender.com') ||
-          normalized.includes('localhost') ||
-          normalized.includes('127.0.0.1')
-        ) {
-          return callback(null, true);
-        }
-        return callback(null, true);
+        if (isOriginAllowed(origin)) return callback(null, true);
+        return callback(new Error('Not allowed by CORS'));
       },
       credentials: true,
       methods: ['GET', 'POST'],

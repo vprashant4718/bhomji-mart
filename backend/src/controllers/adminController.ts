@@ -4,6 +4,7 @@ import { Product } from '../models/Product.js';
 import { User } from '../models/User.js';
 import { Payment } from '../models/Payment.js';
 import { reconcileOrderWithRazorpay } from './paymentController.js';
+import { escapeRegex } from '../utils/sanitize.js';
 
 // GET /api/admin/stats - Executive dashboard KPI telemetry
 export const getDashboardStats = async (
@@ -37,8 +38,9 @@ export const getDashboardStats = async (
     const yesterdaySales = yesterdayOrders.reduce((sum, order) => sum + (order.total || 0), 0);
 
     // Catalog & Customer stats
-    const [totalProducts, lowStockProducts, totalCustomers, recentOrders] = await Promise.all([
+    const [totalProducts, lowStockCount, lowStockProducts, totalCustomers, recentOrders] = await Promise.all([
       Product.countDocuments({ isActive: true }),
+      Product.countDocuments({ stockQuantity: { $lte: 10 } }),
       Product.find({ stockQuantity: { $lte: 10 } })
         .populate('category', 'name')
         .limit(10),
@@ -59,7 +61,7 @@ export const getDashboardStats = async (
         todayOrderCount,
         totalProducts,
         totalCustomers,
-        lowStockCount: lowStockProducts.length,
+        lowStockCount,
         lowStockProducts,
         recentOrders,
       },
@@ -80,7 +82,7 @@ export const getAdminCustomers = async (
 
     const query: Record<string, any> = { role: 'customer' };
     if (search && String(search).trim()) {
-      const term = String(search).trim();
+      const term = escapeRegex(search);
       query.$or = [
         { name: { $regex: term, $options: 'i' } },
         { email: { $regex: term, $options: 'i' } },

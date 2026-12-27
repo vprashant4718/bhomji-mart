@@ -51,6 +51,10 @@ import {
   createBannerSchema,
   updateBannerSchema,
 } from '../validations/bannerValidation.js';
+import {
+  createPromotionSchema,
+  updatePromotionSchema,
+} from '../validations/promotionValidation.js';
 import { updateOrderStatusSchema } from '../validations/orderValidation.js';
 import { updateSettingsSchema } from '../validations/settingsValidation.js';
 
@@ -99,8 +103,8 @@ router.put('/settings', validateRequest(updateSettingsSchema), updateSettings);
 // Promotions & Discounts (Blinkit-style Campaigns & Coupons)
 router.get('/promotions', getAdminPromotions);
 router.get('/promotions/:id', getAdminPromotionById);
-router.post('/promotions', createAdminPromotion);
-router.put('/promotions/:id', updateAdminPromotion);
+router.post('/promotions', validateRequest(createPromotionSchema), createAdminPromotion);
+router.put('/promotions/:id', validateRequest(updatePromotionSchema), updateAdminPromotion);
 router.patch('/promotions/:id/toggle', toggleAdminPromotionStatus);
 router.delete('/promotions/:id', deleteAdminPromotion);
 
