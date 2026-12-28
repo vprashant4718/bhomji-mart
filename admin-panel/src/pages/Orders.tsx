@@ -6,6 +6,7 @@ import { connectAdminSocket } from '../lib/socket';
 
 interface OrdersProps {
   initialOrderId?: string;
+  initialSearch?: string;
 }
 
 interface ActionConfig {
@@ -51,11 +52,17 @@ const ACTION_CONFIGS: Record<string, ActionConfig> = {
   },
 };
 
-export const Orders: React.FC<OrdersProps> = ({ initialOrderId }) => {
+export const Orders: React.FC<OrdersProps> = ({ initialOrderId, initialSearch }) => {
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeStatus, setActiveStatus] = useState('All');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch || '');
+
+  useEffect(() => {
+    if (initialSearch !== undefined) {
+      setSearch(initialSearch);
+    }
+  }, [initialSearch]);
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
 
   // Global store status metrics across all orders (persists regardless of active tab filter)

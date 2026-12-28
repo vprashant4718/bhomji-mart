@@ -17,11 +17,12 @@ interface RequestOptions extends RequestInit {
 }
 
 let isRefreshing = false;
-let refreshSubscribers: ((token: string) => void)[] = [];
+let refreshSubscribers: Array<(token: string | null) => void> = [];
 
-function onRefreshed(token: string) {
-  refreshSubscribers.forEach((callback) => callback(token));
+function onRefreshed(token: string | null) {
+  const subs = [...refreshSubscribers];
   refreshSubscribers = [];
+  subs.forEach((callback) => callback(token));
 }
 
 async function request<T>(endpoint: string, options: RequestOptions = {}, isRetry = false): Promise<T> {
@@ -99,17 +100,23 @@ async function request<T>(endpoint: string, options: RequestOptions = {}, isRetr
           if (typeof window !== 'undefined') {
             localStorage.removeItem('bm_token');
           }
+          onRefreshed(null);
         }
       } catch {
         isRefreshing = false;
         if (typeof window !== 'undefined') {
           localStorage.removeItem('bm_token');
         }
+        onRefreshed(null);
       }
     } else {
       // Queue requests while token refresh is in flight
       return new Promise<T>((resolve, reject) => {
-        refreshSubscribers.push((newToken: string) => {
+        refreshSubscribers.push((newToken: string | null) => {
+          if (!newToken) {
+            reject(new Error('Session expired. Please log in again.'));
+            return;
+          }
           const retriedOptions = {
             ...options,
             headers: {

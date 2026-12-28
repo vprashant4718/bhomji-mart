@@ -74,7 +74,7 @@ export const Customers: React.FC = () => {
           <div className="flex items-center gap-2 mb-0.5">
             <h1 className="text-lg sm:text-xl font-bold text-primary tracking-tight">Customers</h1>
             <span className="text-[10px] bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full font-semibold">
-              {loading ? '...' : `${customers.length} Registered`}
+              {loading ? '...' : `${totalCount} Registered`}
             </span>
           </div>
           <p className="text-xs text-on-surface-variant max-w-2xl">

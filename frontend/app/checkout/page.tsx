@@ -114,6 +114,19 @@ export default function CheckoutPage() {
     loadActiveCoupons();
   }, []);
 
+  // Auto-apply coupon carried over from /cart page
+  useEffect(() => {
+    if (subtotal <= 0 || appliedCoupon) return;
+    try {
+      const savedCoupon = sessionStorage.getItem('bm_applied_coupon');
+      if (savedCoupon) {
+        handleApplyCoupon(savedCoupon);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [subtotal]);
+
   const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState(500);
   const [deliveryCharge, setDeliveryCharge] = useState(25);
 

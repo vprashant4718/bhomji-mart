@@ -46,7 +46,9 @@ const AdminApp: React.FC = () => {
   return (
     <AdminLayout currentTab={currentTab} onNavigate={handleNavigate}>
       {currentTab === 'dashboard' && <Dashboard onNavigate={handleNavigate} />}
-      {currentTab === 'orders' && <Orders initialOrderId={navParams?.orderId} />}
+      {currentTab === 'orders' && (
+        <Orders initialOrderId={navParams?.orderId} initialSearch={navParams?.search} />
+      )}
       {currentTab === 'products' && <Products onNavigate={handleNavigate} />}
       {currentTab === 'product-edit' && (
         <ProductEdit product={navParams?.product} onNavigate={handleNavigate} />

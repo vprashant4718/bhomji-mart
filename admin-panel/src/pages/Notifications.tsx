@@ -41,11 +41,12 @@ export const Notifications: React.FC<NotificationsProps> = ({ onNavigate }) => {
   };
 
   const handleMarkAllRead = async () => {
-    const unread = notifications.filter((n) => !n.isRead);
-    for (const n of unread) {
-      await apiMarkNotificationRead(n._id).catch(() => {});
+    try {
+      await apiMarkNotificationRead('all');
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    } catch (err) {
+      console.error('Failed to mark all notifications as read:', err);
     }
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
   };
 
   const filtered =
@@ -133,7 +134,9 @@ export const Notifications: React.FC<NotificationsProps> = ({ onNavigate }) => {
                   }`}
                 >
                   <span className="material-symbols-outlined text-[18px]">
-                    {n.type === 'order' ? 'shopping_bag' : 'notifications'}
+                    {['NEW_ORDER', 'ORDER_CANCELLED', 'ORDER_STATUS', 'order'].includes(n.type)
+                      ? 'shopping_bag'
+                      : 'notifications'}
                   </span>
                 </div>
                 <div>
@@ -153,10 +156,14 @@ export const Notifications: React.FC<NotificationsProps> = ({ onNavigate }) => {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                {n.relatedOrder && onNavigate && (
+                {(n.referenceId || n.order?._id || n.relatedOrder) && onNavigate && (
                   <button
                     type="button"
-                    onClick={() => onNavigate('orders', { orderId: n.relatedOrder })}
+                    onClick={() =>
+                      onNavigate('orders', {
+                        orderId: n.referenceId || n.order?._id || n.relatedOrder,
+                      })
+                    }
                     className="px-2.5 py-1 rounded-md border border-outline-variant/30 text-xs font-semibold text-primary hover:bg-primary-fixed/20 cursor-pointer"
                   >
                     View Order

@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { Notification } from '../models/Notification.js';
 
-// Admin: Get notifications with pagination
+// Admin: Get admin-only notifications with pagination
 export const getNotifications = async (
   req: Request,
   res: Response,
@@ -10,10 +10,8 @@ export const getNotifications = async (
   try {
     const { unreadOnly, page = '1', limit = '10' } = req.query;
 
-    const query: Record<string, any> = {};
-    if (unreadOnly === 'true') {
-      query.isRead = false;
-    }
+    const adminScope = { $or: [{ recipient: null }, { recipient: { $exists: false } }] };
+    const query: Record<string, any> = unreadOnly === 'true' ? { ...adminScope, isRead: false } : adminScope;
 
     const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
     const limitNum = Math.min(100, Math.max(1, parseInt(String(limit), 10) || 10));
@@ -22,7 +20,7 @@ export const getNotifications = async (
     const [notifications, total, unreadCount] = await Promise.all([
       Notification.find(query).sort({ createdAt: -1 }).skip(skip).limit(limitNum),
       Notification.countDocuments(query),
-      Notification.countDocuments({ isRead: false }),
+      Notification.countDocuments({ ...adminScope, isRead: false }),
     ]);
 
     const pages = Math.ceil(total / limitNum) || 1;
@@ -52,9 +50,10 @@ export const markAsRead = async (
 ): Promise<void> => {
   try {
     const { id } = req.params;
+    const adminScope = { $or: [{ recipient: null }, { recipient: { $exists: false } }] };
 
     if (id === 'all') {
-      await Notification.updateMany({ isRead: false }, { $set: { isRead: true } });
+      await Notification.updateMany({ ...adminScope, isRead: false }, { $set: { isRead: true } });
       res.status(200).json({
         success: true,
         message: 'All notifications marked as read',

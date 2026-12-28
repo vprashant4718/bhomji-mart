@@ -70,9 +70,9 @@ export const Settings: React.FC = () => {
         setClosingTime(s.closingTime || '10:00 PM');
         setIsStoreOpen(s.isStoreOpen ?? true);
 
-        setDeliveryFee(String(s.deliveryFee ?? 30));
-        setFreeDeliveryThreshold(String(s.freeDeliveryThreshold ?? 499));
-        setMinOrderValue(String(s.minOrderValue ?? 150));
+        setDeliveryFee(String(s.deliveryCharge ?? s.deliveryFee ?? 25));
+        setFreeDeliveryThreshold(String(s.freeDeliveryThreshold ?? 500));
+        setMinOrderValue(String(s.minimumOrderValue ?? s.minOrderValue ?? 100));
 
         if (Array.isArray(s.serviceablePincodes)) {
           setServiceablePincodes(s.serviceablePincodes);

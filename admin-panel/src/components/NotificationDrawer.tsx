@@ -181,16 +181,17 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                 <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">{item.message}</p>
 
                 <div className="mt-2.5 pt-2 border-t border-outline-variant/20 flex items-center justify-between">
-                  {item.order?._id && onSelectOrder ? (
+                  {(item.order?._id || ((item as any).referenceId && ['NEW_ORDER', 'ORDER_CANCELLED', 'ORDER_STATUS'].includes(item.type))) && onSelectOrder ? (
                     <button
                       onClick={() => {
-                        onSelectOrder(item.order!._id);
+                        const targetId = item.order?._id || (item as any).referenceId;
+                        if (targetId) onSelectOrder(targetId);
                         if (!item.isRead) markRead(item._id);
                         onClose();
                       }}
-                      className="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:underline font-semibold"
+                      className="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:underline font-semibold cursor-pointer"
                     >
-                      <span>View Order #{item.order.orderNumber}</span>
+                      <span>{item.order?.orderNumber ? `View Order #${item.order.orderNumber}` : 'View Order'}</span>
                       <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
                     </button>
                   ) : (

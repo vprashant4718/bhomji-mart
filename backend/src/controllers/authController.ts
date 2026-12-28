@@ -143,8 +143,13 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
 };
 
 export const refreshSession = async (req: Request, res: Response): Promise<void> => {
+  const isAdminClient = req.headers['x-client-app'] === 'admin-panel';
   try {
-    const rawRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
+    const rawRefreshToken =
+      (isAdminClient ? req.cookies?.admin_refreshToken : req.cookies?.refreshToken) ||
+      req.cookies?.refreshToken ||
+      req.cookies?.admin_refreshToken ||
+      req.body?.refreshToken;
 
     if (!rawRefreshToken) {
       res.status(401).json({
@@ -158,7 +163,7 @@ export const refreshSession = async (req: Request, res: Response): Promise<void>
     try {
       decoded = verifyRefreshToken(rawRefreshToken);
     } catch {
-      clearAuthCookies(res);
+      clearAuthCookies(res, isAdminClient);
       res.status(401).json({
         success: false,
         message: 'Invalid or expired refresh token. Please sign in again.',
@@ -168,7 +173,7 @@ export const refreshSession = async (req: Request, res: Response): Promise<void>
 
     const user = await User.findById(decoded.userId).select('+refreshToken');
     if (!user || user.status === 'blocked') {
-      clearAuthCookies(res);
+      clearAuthCookies(res, isAdminClient);
       res.status(401).json({
         success: false,
         message: 'User account not found or suspended.',
@@ -178,7 +183,7 @@ export const refreshSession = async (req: Request, res: Response): Promise<void>
 
     // Verify stored refresh token matches (if token was recorded in DB)
     if (user.refreshToken && user.refreshToken !== rawRefreshToken) {
-      clearAuthCookies(res);
+      clearAuthCookies(res, isAdminClient);
       res.status(401).json({
         success: false,
         message: 'Refresh token has been revoked.',
@@ -204,7 +209,7 @@ export const refreshSession = async (req: Request, res: Response): Promise<void>
     user.refreshToken = newRefreshToken;
     await user.save();
 
-    sendAuthCookies(res, newAccessToken, newRefreshToken);
+    sendAuthCookies(res, newAccessToken, newRefreshToken, isAdminClient || decoded.role === 'admin');
 
     res.status(200).json({
       success: true,

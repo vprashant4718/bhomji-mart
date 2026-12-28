@@ -24,10 +24,14 @@ export const getAdminPromotions = async (
     }
 
     const now = new Date();
+    const andConditions: Record<string, any>[] = [];
+
     if (status === 'active') {
       filter.isActive = true;
       filter.startDate = { $lte: now };
-      filter.$or = [{ endDate: { $exists: false } }, { endDate: null }, { endDate: { $gte: now } }];
+      andConditions.push({
+        $or: [{ endDate: { $exists: false } }, { endDate: null }, { endDate: { $gte: now } }],
+      });
     } else if (status === 'scheduled') {
       filter.isActive = true;
       filter.startDate = { $gt: now };
@@ -39,11 +43,17 @@ export const getAdminPromotions = async (
 
     if (search && String(search).trim()) {
       const term = escapeRegex(search);
-      filter.$or = [
-        { title: { $regex: term, $options: 'i' } },
-        { code: { $regex: term, $options: 'i' } },
-        { badgeText: { $regex: term, $options: 'i' } },
-      ];
+      andConditions.push({
+        $or: [
+          { title: { $regex: term, $options: 'i' } },
+          { code: { $regex: term, $options: 'i' } },
+          { badgeText: { $regex: term, $options: 'i' } },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      filter.$and = andConditions;
     }
 
     const total = await Promotion.countDocuments(filter);
