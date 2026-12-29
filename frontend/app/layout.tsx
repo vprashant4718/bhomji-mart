@@ -42,6 +42,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="facebook-domain-verification" content="322ljsbxhqk177dp9f29w5a8cd3qzu" />
         {/* Google Fonts: Outfit (Headlines & Prices), DM Sans (Body), and Material Symbols Outlined */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
