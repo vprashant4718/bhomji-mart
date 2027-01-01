@@ -71,7 +71,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-4 flex flex-col gap-3">
             <Link href="/" className="flex items-center gap-3 group w-max">
               <div className="h-12 w-12 rounded-2xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden p-1 group-hover:scale-105 transition-transform shrink-0">
-                <img src="/images/logo.png" alt="Bhomji Mart" className="h-full w-full object-contain" />
+                <img src="/images/logo.png" alt="" width={48} height={48} loading="lazy" className="h-full w-full object-contain" />
               </div>
               <div className="flex flex-col">
                 <span className="text-2xl sm:text-3xl font-black text-primary tracking-tight leading-none">
@@ -243,7 +243,7 @@ export const Footer: React.FC = () => {
 
           {/* Payment Badges */}
           <div className="flex items-center gap-1.5 flex-wrap justify-center">
-            <span className="text-[10px] font-medium mr-1 text-on-surface-variant/70 uppercase tracking-wider">Payments:</span>
+            <span className="text-[10px] font-medium mr-1 text-on-surface-variant uppercase tracking-wider">Payments:</span>
             <span className="px-2 py-0.5 rounded-md bg-surface-container-lowest border border-surface-container text-[10px] font-bold text-on-surface shadow-2xs">
               UPI
             </span>

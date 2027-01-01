@@ -112,7 +112,7 @@ export const ProductShelf: React.FC<ProductShelfProps> = ({
             href={viewAllLink}
             className="inline-flex items-center justify-center gap-2 px-5 sm:px-8 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-surface-container-low hover:bg-primary hover:text-on-primary text-primary font-bold text-xs sm:text-sm border border-surface-container hover:border-primary shadow-xs hover:shadow-md transition-all active:scale-[0.98] group cursor-pointer max-w-full"
           >
-            <span>View All {products.length} Products</span>
+            <span>{viewAllText ? `${viewAllText} (${products.length})` : `View All ${products.length} Products`}</span>
             <span className="material-symbols-outlined text-[16px] sm:text-[18px] group-hover:translate-x-1.5 transition-transform shrink-0">
               arrow_forward
             </span>

@@ -62,9 +62,9 @@
   --spacing-gutter-mobile: 0.75rem;
 
   /* Font Families */
-  --font-headline: "Outfit", sans-serif;
-  --font-body: "DM Sans", sans-serif;
-  --font-sans: "DM Sans", sans-serif;
+  --font-headline: var(--font-outfit), "Outfit", sans-serif;
+  --font-body: var(--font-dm-sans), "DM Sans", sans-serif;
+  --font-sans: var(--font-dm-sans), "DM Sans", sans-serif;
 }
 
 /* Material Symbols Outlined settings */

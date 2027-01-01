@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { Banner } from '../../lib/types';
+import { optimizeImageUrl } from '../../lib/image';
 
 interface HeroCarouselProps {
   banners?: Banner[];
@@ -106,10 +107,14 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ banners = [] }) => {
                 title={banner.title || 'Promotional Offer'}
               >
                 <img
-                  src={banner.image}
+                  src={optimizeImageUrl(banner.image, 1280, 75)}
                   alt={banner.imageAlt || banner.title || 'Bhomji Mart Promotional Banner'}
+                  width={1280}
+                  height={400}
                   className="w-full h-full object-cover object-center select-none"
                   loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  decoding={index === 0 ? 'sync' : 'async'}
                   draggable={false}
                 />
               </Link>
@@ -145,7 +150,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ banners = [] }) => {
             </button>
 
             {/* Slide Indicators (Pills / Dots) */}
-            <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 bg-surface-container-lowest/75 backdrop-blur-md px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-surface-container/80 shadow-xs">
+            <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 bg-surface-container-lowest/80 backdrop-blur-md px-2 py-0.5 rounded-full border border-surface-container/80 shadow-xs">
               {activeBanners.map((_, index) => {
                 const isActive = index === currentSlide;
                 return (
@@ -157,12 +162,16 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ banners = [] }) => {
                       setCurrentSlide(index);
                     }}
                     aria-label={`Go to slide ${index + 1}`}
-                    className={`transition-all duration-300 rounded-full cursor-pointer ${
-                      isActive
-                        ? 'w-5 sm:w-7 h-1.5 sm:h-2 bg-primary'
-                        : 'w-1.5 sm:w-2 h-1.5 sm:h-2 bg-outline/40 hover:bg-outline/70'
-                    }`}
-                  />
+                    className="p-1.5 flex items-center justify-center cursor-pointer"
+                  >
+                    <span
+                      className={`block transition-all duration-300 rounded-full ${
+                        isActive
+                          ? 'w-5 sm:w-7 h-1.5 sm:h-2 bg-primary'
+                          : 'w-1.5 sm:w-2 h-1.5 sm:h-2 bg-outline/50 hover:bg-outline/80'
+                      }`}
+                    />
+                  </button>
                 );
               })}
             </div>

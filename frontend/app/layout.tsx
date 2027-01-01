@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
+import { DM_Sans, Outfit } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '../context/ToastContext';
 import { AuthProvider } from '../context/AuthContext';
@@ -7,6 +7,20 @@ import { LocationProvider } from '../context/LocationContext';
 import { CartProvider } from '../context/CartContext';
 import { ClientLayout } from '../components/layout/ClientLayout';
 import { PwaInstallPrompt } from '../components/pwa/PwaInstallPrompt';
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+});
+
+const outfit = Outfit({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-outfit',
+  display: 'swap',
+});
 
 export const viewport: Viewport = {
   themeColor: '#003b1b',
@@ -40,23 +54,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${dmSans.variable} ${outfit.variable}`}>
       <head>
         <meta name="facebook-domain-verification" content="322ljsbxhqk177dp9f29w5a8cd3qzu" />
-        {/* Google Fonts: Outfit (Headlines & Prices), DM Sans (Body), and Material Symbols Outlined */}
+        {/* Preconnect to backend API and image CDNs */}
+        <link rel="preconnect" href="https://bhomji-mart-backend.onrender.com" />
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link rel="preconnect" href="https://res.cloudinary.com" />
+        {/* Material Symbols Outlined (static weight 400 to avoid 3.9MB variable font download) */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
           rel="stylesheet"
         />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-          rel="stylesheet"
-        />
-
-        {/* Razorpay Client Checkout SDK */}
-        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       </head>
       <body
         suppressHydrationWarning

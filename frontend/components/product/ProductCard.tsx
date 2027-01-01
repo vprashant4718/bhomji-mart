@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Product } from '../../lib/types';
 import { useCart } from '../../context/CartContext';
+import { optimizeImageUrl } from '../../lib/image';
 
 interface ProductCardProps {
   product: Product;
@@ -52,15 +53,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           ) : null}
 
           <img
-            src={
+            src={optimizeImageUrl(
               product.images?.[0] ||
-              'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500'
-            }
+                'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400',
+              400,
+              75
+            )}
             alt={product.name}
+            width={300}
+            height={300}
+            loading="lazy"
+            decoding="async"
             className="w-4/5 h-4/5 object-contain group-hover:scale-105 transition-transform duration-300"
             onError={(e) => {
               (e.target as HTMLImageElement).src =
-                'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500';
+                'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&auto=format&fit=crop&q=75';
             }}
           />
         </Link>
@@ -94,7 +101,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               ₹{product.sellingPrice}
             </span>
             {product.mrp > product.sellingPrice && (
-              <span className="text-[10px] sm:text-xs text-outline line-through">
+              <span className="text-[10px] sm:text-xs text-on-surface-variant line-through">
                 ₹{product.mrp}
               </span>
             )}

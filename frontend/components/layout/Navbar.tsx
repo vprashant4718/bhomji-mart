@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useLocation } from '../../context/LocationContext';
 import { api } from '../../lib/api';
+import { optimizeImageUrl } from '../../lib/image';
 import { SearchBar } from './SearchBar';
 import { SupportModal } from './SupportModal';
 
@@ -97,8 +98,10 @@ export const Navbar: React.FC = () => {
             <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
               <div className="h-9 w-9 sm:h-10 sm:w-10 md:h-11 md:w-11 rounded-xl bg-white flex items-center justify-center shadow-xs border border-surface-container overflow-hidden group-hover:scale-105 transition-transform p-0.5">
                 <img
-                  src={storeLogo}
-                  alt={storeName}
+                  src={optimizeImageUrl(storeLogo, 128, 80)}
+                  alt=""
+                  width={44}
+                  height={44}
                   className="h-full w-full object-contain"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = '/images/logo.png';

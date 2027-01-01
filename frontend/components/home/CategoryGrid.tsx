@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Category } from '../../lib/types';
+import { optimizeImageUrl } from '../../lib/image';
 
 interface CategoryGridProps {
   categories: Category[];
@@ -39,13 +40,16 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ categories }) => {
           >
             <div className="w-13 h-13 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-surface-container-low group-hover:bg-surface-container-lowest flex items-center justify-center overflow-hidden mb-1.5 shadow-inner p-1">
               <img
-                src={cat.img}
-                alt={cat.name}
+                src={optimizeImageUrl(cat.img, 160, 75)}
+                alt=""
+                width={64}
+                height={64}
                 className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
                 loading="lazy"
+                decoding="async"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src =
-                    'https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&auto=format&fit=crop&q=80';
+                    'https://images.unsplash.com/photo-1542838132-92c53300491e?w=160&auto=format&fit=crop&q=75';
                 }}
               />
             </div>
